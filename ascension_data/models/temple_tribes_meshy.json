@@ -1,0 +1,295 @@
+{
+ "set": "temple_tribes",
+ "models": [
+  "obj133",
+  "obj134",
+  "obj135",
+  "obj136"
+ ],
+ "mask_lo": 0.0392156862745098,
+ "mask_hi": 0.09411764705882353,
+ "tribes": [
+  {
+   "tile": 16,
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "dark": [
+    28,
+    35,
+    112
+   ]
+  },
+  {
+   "tile": 17,
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "dark": [
+    90,
+    10,
+    0
+   ]
+  },
+  {
+   "tile": 18,
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "dark": [
+    90,
+    65,
+    10
+   ]
+  },
+  {
+   "tile": 19,
+   "bright": [
+    35,
+    139,
+    79
+   ],
+   "dark": [
+    19,
+    76,
+    43
+   ]
+  }
+ ],
+ "per_tribe": [
+  {
+   "model": "obj133",
+   "material": "temple_tribes_t0_tribe",
+   "models": [
+    "obj133",
+    "obj134",
+    "obj135",
+    "obj136"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.2081,
+   "panel_luma_hi": 0.3798,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_a8jmo6pg/temple_tribes_t0_low.glb",
+   "source_tris": 11989,
+   "fit_scale": [
+    2.402,
+    2.402,
+    2.402
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -2.25
+    ],
+    "deepest_x": 0.197,
+    "deepest_z": -1.111,
+    "front_median_z": -0.911
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 11989
+  },
+  {
+   "model": "obj134",
+   "material": "temple_tribes_t1_tribe",
+   "models": [
+    "obj133",
+    "obj134",
+    "obj135",
+    "obj136"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_a8jmo6pg/temple_tribes_t1_low.glb",
+   "source_tris": 11979,
+   "fit_scale": [
+    1.9207,
+    1.9207,
+    1.9207
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -2.25
+    ],
+    "deepest_x": 0.525,
+    "deepest_z": -0.941,
+    "front_median_z": -0.804
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 11979
+  },
+  {
+   "model": "obj135",
+   "material": "temple_tribes_t2_tribe",
+   "models": [
+    "obj133",
+    "obj134",
+    "obj135",
+    "obj136"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_a8jmo6pg/temple_tribes_t2_low.glb",
+   "source_tris": 11963,
+   "fit_scale": [
+    1.9299,
+    1.9299,
+    1.9299
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -2.25
+    ],
+    "deepest_x": -0.079,
+    "deepest_z": -0.842,
+    "front_median_z": -0.851
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 11963
+  },
+  {
+   "model": "obj136",
+   "material": "temple_tribes_t3_tribe",
+   "models": [
+    "obj133",
+    "obj134",
+    "obj135",
+    "obj136"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_a8jmo6pg/temple_tribes_t3_low.glb",
+   "source_tris": 11978,
+   "fit_scale": [
+    2.3072,
+    2.307,
+    2.3072
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -2.25
+    ],
+    "deepest_x": -0.548,
+    "deepest_z": -1.309,
+    "front_median_z": -1.224
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 11978
+  }
+ ],
+ "roof_match": {
+  "reference": "obj123",
+  "reference_mean_rgb": [
+   108.5999984741211,
+   89.5999984741211,
+   73.80000305175781
+  ],
+  "per_model": {
+   "obj133": [
+    [
+     123.9000015258789,
+     90.69999694824219,
+     67.69999694824219
+    ],
+    [
+     108.5999984741211,
+     89.5999984741211,
+     73.80000305175781
+    ],
+    61363
+   ],
+   "obj134": [
+    [
+     111.5999984741211,
+     84.9000015258789,
+     61.70000076293945
+    ],
+    [
+     108.69999694824219,
+     89.5999984741211,
+     73.9000015258789
+    ],
+    83968
+   ],
+   "obj135": [
+    [
+     115.5999984741211,
+     85.30000305175781,
+     63.0
+    ],
+    [
+     108.69999694824219,
+     89.5999984741211,
+     73.9000015258789
+    ],
+    85565
+   ],
+   "obj136": [
+    [
+     90.0999984741211,
+     73.5,
+     57.79999923706055
+    ],
+    [
+     108.5999984741211,
+     89.5999984741211,
+     73.80000305175781
+    ],
+    61146
+   ]
+  }
+ },
+ "tone_grade": {
+  "strength": 1.0,
+  "sat_gain": 0.8,
+  "val_gain": 0.72,
+  "hue_shift": 4.0
+ }
+}

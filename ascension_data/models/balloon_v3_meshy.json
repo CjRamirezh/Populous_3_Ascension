@@ -1,0 +1,103 @@
+{
+ "model": "obj182",
+ "material": "balloon_v3_tribe",
+ "source": "scratchpad/fit_balloon/balloon_v3_low.glb",
+ "source_tris": 1210000,
+ "turn": 180.0,
+ "fit_scale": [
+  1.1651,
+  1.3859,
+  1.1339
+ ],
+ "bbox": [
+  [
+   -0.488,
+   0.0,
+   -0.477
+  ],
+  [
+   0.488,
+   2.651,
+   0.477
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -0.488,
+   0.0,
+   -0.477
+  ],
+  [
+   0.488,
+   2.651,
+   0.477
+  ]
+ ],
+ "mask_lo": 0.0392156862745098,
+ "mask_hi": 0.09411764705882353,
+ "panel_luma_lo": 0.1164,
+ "panel_luma_hi": 0.2332,
+ "tribes": [
+  {
+   "tile": 16,
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "dark": [
+    28,
+    35,
+    112
+   ]
+  },
+  {
+   "tile": 17,
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "dark": [
+    90,
+    10,
+    0
+   ]
+  },
+  {
+   "tile": 18,
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "dark": [
+    90,
+    65,
+    10
+   ]
+  },
+  {
+   "tile": 19,
+   "bright": [
+    35,
+    139,
+    79
+   ],
+   "dark": [
+    19,
+    76,
+    43
+   ]
+  }
+ ],
+ "normal_map": "balloon_v3_tribe_normal.png",
+ "nodes": {
+  "obj182": {
+   "part": "whole"
+  }
+ },
+ "tris": {
+  "obj182": 9000
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "source": "tools/blender/measure_anchors.py",
+ "frame": "mesh frame of each node: game axes, mirrored like ModelLoader, base y 0, cells",
+ "nodes": {
+  "obj117": {
+   "occupant": [
+    0.0,
+    1.69,
+    0.0
+   ],
+   "popup": [
+    -0.0,
+    2.5875,
+    0.3125
+   ],
+   "occupant_pull": 0.45
+  },
+  "obj118": {
+   "occupant": [
+    0.0,
+    1.67,
+    0.0
+   ],
+   "popup": [
+    -0.0,
+    2.6674,
+    0.3125
+   ],
+   "occupant_pull": 0.45
+  },
+  "obj119": {
+   "occupant": [
+    0.0,
+    1.67,
+    0.0
+   ],
+   "popup": [
+    -0.0,
+    2.5248,
+    0.3125
+   ],
+   "occupant_pull": 0.45
+  },
+  "obj120": {
+   "occupant": [
+    0.0,
+    1.76,
+    0.0
+   ],
+   "popup": [
+    -0.0,
+    2.7098,
+    0.3125
+   ],
+   "occupant_pull": 0.45
+  }
+ }
+}

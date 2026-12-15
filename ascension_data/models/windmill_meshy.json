@@ -1,0 +1,69 @@
+{
+ "model": "obj090",
+ "material": "windmill_meshy",
+ "source": "ascension/meshy/windmill_concept_v1/windmill_3d.glb",
+ "source_tris": 2973,
+ "turn": 180,
+ "fit_scale": [
+  0.6952,
+  0.6926,
+  0.6531
+ ],
+ "bbox": [
+  [
+   -0.366,
+   0.0,
+   -0.303
+  ],
+  [
+   0.366,
+   1.318,
+   0.303
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -0.366,
+   0.0,
+   -0.303
+  ],
+  [
+   0.366,
+   1.318,
+   0.303
+  ]
+ ],
+ "normal_map": "windmill_meshy_normal.png",
+ "nodes": {
+  "obj090": {
+   "part": "whole"
+  }
+ },
+ "spin": {
+  "centre": [
+   0.0,
+   0.9418,
+   -0.2381
+  ],
+  "axis": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "turns_per_s": 0.35,
+  "vertices": 3434,
+  "sail_plane_z": -0.236,
+  "radius": 0.381,
+  "original_sail": {
+   "centre": [
+    0.0,
+    0.9277,
+    -0.3003
+   ],
+   "half": 0.3662
+  }
+ },
+ "tris": {
+  "obj090": 2973
+ }
+}

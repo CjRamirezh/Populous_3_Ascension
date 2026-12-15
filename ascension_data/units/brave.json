@@ -1,0 +1,480 @@
+{
+ "unit": "brave",
+ "rig": "brave_rigged_fixed.glb",
+ "vat_width": 1560,
+ "rig_vertices": 5882,
+ "vat_height": 719,
+ "mesh_vertices": 5882,
+ "triangles": 3133,
+ "source_triangles": 3133,
+ "height_m": 1.7,
+ "clips": {
+  "stand": {
+   "row": 0,
+   "frames": 24,
+   "loop": true,
+   "src": "brave_clips_a.glb#Idle",
+   "fps": 6.0,
+   "travel": 0.0009
+  },
+  "run": {
+   "row": 24,
+   "frames": 15,
+   "loop": true,
+   "src": "brave_run.glb",
+   "fps": 23.684210637764917,
+   "travel": 0.0161
+  },
+  "chop": {
+   "row": 39,
+   "frames": 24,
+   "loop": true,
+   "src": "brave_clips_a.glb#Axe@80-112",
+   "fps": 18.0,
+   "travel": 0.1732
+  },
+  "hammer": {
+   "row": 63,
+   "frames": 24,
+   "loop": true,
+   "src": "brave_clips_a.glb#Hammer@6-41",
+   "fps": 16.457142857142856,
+   "travel": 0.0571
+  },
+  "carry": {
+   "row": 87,
+   "frames": 24,
+   "loop": true,
+   "src": "brave_clips_a.glb#Carry@6-58",
+   "fps": 11.076923076923077,
+   "travel": 0.013
+  },
+  "die": {
+   "row": 111,
+   "frames": 24,
+   "loop": false,
+   "src": "brave_clips_a.glb#dying",
+   "fps": 10.909090278562472,
+   "travel": 0.4236
+  },
+  "fly": {
+   "row": 135,
+   "frames": 24,
+   "loop": true,
+   "src": "brave_clips_a.glb#Fall1",
+   "fps": 5.333333333333333,
+   "travel": 0.0058
+  },
+  "knocked": {
+   "row": 159,
+   "frames": 24,
+   "loop": false,
+   "src": "brave_clips_a.glb#falling_down",
+   "fps": 10.588234997125653,
+   "travel": 0.4675
+  },
+  "swim": {
+   "row": 183,
+   "frames": 24,
+   "loop": true,
+   "src": "brave_clips_a.glb#Swim",
+   "fps": 5.333333333333333,
+   "travel": 0.9562
+  },
+  "sit": {
+   "row": 207,
+   "frames": 24,
+   "loop": true,
+   "src": "brave_clips_a.glb#Sit",
+   "fps": 9.6,
+   "travel": 0.0
+  },
+  "punch": {
+   "row": 231,
+   "frames": 10,
+   "loop": false,
+   "src": "brave_new.glb#mx_punch",
+   "fps": 10.000000347693772,
+   "travel": 0.0
+  },
+  "kick": {
+   "row": 241,
+   "frames": 10,
+   "loop": false,
+   "src": "brave_new.glb#mx_kick",
+   "fps": 4.687500006548362,
+   "travel": 0.0
+  },
+  "flinch": {
+   "row": 251,
+   "frames": 8,
+   "loop": false,
+   "src": "brave_new.glb#mx_flinch",
+   "fps": 6.857142594395862,
+   "travel": 0.0
+  },
+  "push": {
+   "row": 259,
+   "frames": 2,
+   "loop": false,
+   "src": "brave_new.glb#mx_push",
+   "fps": 59.999994635582446,
+   "travel": 0.0
+  },
+  "pushed": {
+   "row": 261,
+   "frames": 10,
+   "loop": false,
+   "src": "brave_new.glb#mx_pushed",
+   "fps": 3.333333195359624,
+   "travel": 0.0
+  },
+  "jump": {
+   "row": 271,
+   "frames": 10,
+   "loop": false,
+   "src": "brave_new.glb#mx_jump",
+   "fps": 3.797468358728103,
+   "travel": 0.6399
+  },
+  "throw": {
+   "row": 281,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#mx_throw",
+   "fps": 5.454545619566583,
+   "travel": 0.0
+  },
+  "electric": {
+   "row": 293,
+   "frames": 10,
+   "loop": true,
+   "src": "brave_new.glb#mx_electrocuted@1-80",
+   "fps": 3.037974683544304,
+   "travel": 0.0715
+  },
+  "paddle": {
+   "row": 303,
+   "frames": 12,
+   "loop": true,
+   "src": "brave_new.glb#mx_paddle",
+   "fps": 1.6589860883075385,
+   "travel": 0.0012
+  },
+  "cheer": {
+   "row": 315,
+   "frames": 12,
+   "loop": true,
+   "src": "brave_clips_a.glb#Cheer",
+   "fps": 6.42857153804935,
+   "travel": 0.0061
+  },
+  "cheer_a": {
+   "row": 327,
+   "frames": 10,
+   "loop": true,
+   "src": "brave_new.glb#mx_cheer_a",
+   "fps": 3.448275790014204,
+   "travel": 0.0008
+  },
+  "cheer_b": {
+   "row": 337,
+   "frames": 12,
+   "loop": true,
+   "src": "brave_new.glb#mx_cheer_b",
+   "fps": 3.185840818034112,
+   "travel": 0.0001
+  },
+  "cheer_c": {
+   "row": 349,
+   "frames": 8,
+   "loop": true,
+   "src": "brave_new.glb#mx_cheer_c",
+   "fps": 6.857142594395862,
+   "travel": 0.0004
+  },
+  "death": {
+   "row": 357,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#mx_death",
+   "fps": 2.6666665930806874,
+   "travel": 0.4764
+  },
+  "pushups": {
+   "row": 369,
+   "frames": 12,
+   "loop": true,
+   "src": "brave_new.glb#mx_pushups",
+   "fps": 7.826086484980296,
+   "travel": 0.0076
+  },
+  "push_out": {
+   "row": 381,
+   "frames": 12,
+   "loop": true,
+   "src": "brave_new.glb#mx_push_out_building",
+   "fps": 2.2499999476131065,
+   "travel": 0.4917
+  },
+  "push_stop": {
+   "row": 393,
+   "frames": 10,
+   "loop": false,
+   "src": "brave_new.glb#mx_push_stop",
+   "fps": 1.9354839435353142,
+   "travel": 0.3814
+  },
+  "pray": {
+   "row": 403,
+   "frames": 16,
+   "loop": true,
+   "src": "brave_new.glb#sm_pray",
+   "fps": 4.033613448408682,
+   "travel": 0.0154
+  },
+  "spirit": {
+   "row": 419,
+   "frames": 8,
+   "loop": true,
+   "src": "brave_new.glb#sm_spirit",
+   "fps": 2.016806724204341,
+   "travel": 0.0157
+  },
+  "scratch": {
+   "row": 427,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#Confused_Scratch@24-80",
+   "fps": 5.142857142857143,
+   "travel": 0.1513
+  },
+  "look": {
+   "row": 439,
+   "frames": 10,
+   "loop": true,
+   "src": "brave_new.glb#Short_Breathe_and_Look_Around",
+   "fps": 1.595744583713577,
+   "travel": 0.012
+  },
+  "idle3": {
+   "row": 449,
+   "frames": 12,
+   "loop": true,
+   "src": "brave_new.glb#Idle_3",
+   "fps": 1.5062761746694042,
+   "travel": 0.0209
+  },
+  "idle7": {
+   "row": 461,
+   "frames": 12,
+   "loop": true,
+   "src": "brave_new.glb#Idle_7",
+   "fps": 1.7224880697166054,
+   "travel": 0.0039
+  },
+  "stretch_arms": {
+   "row": 473,
+   "frames": 12,
+   "loop": true,
+   "src": "brave_new.glb#mx_idle_stretch_arms",
+   "fps": 1.3533835173279967,
+   "travel": 0.0011
+  },
+  "stretch_neck": {
+   "row": 485,
+   "frames": 10,
+   "loop": true,
+   "src": "brave_new.glb#mx_idle_stretch_neck",
+   "fps": 3.125000064998556,
+   "travel": 0.0035
+  },
+  "getup": {
+   "row": 495,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#mx_getup",
+   "fps": 4.444444554005797,
+   "travel": 0.0229
+  },
+  "carry_run": {
+   "row": 507,
+   "frames": 48,
+   "loop": true,
+   "src": "brave_new.glb#sm_carry_run@6-54",
+   "fps": 24.0,
+   "travel": 1.6722
+  },
+  "carry_stand": {
+   "row": 555,
+   "frames": 24,
+   "loop": true,
+   "src": "brave_new.glb#sm_carry_stand@1-96",
+   "fps": 6.063157894736842,
+   "travel": 0.0403
+  },
+  "drown": {
+   "row": 579,
+   "frames": 20,
+   "loop": true,
+   "src": "brave_new.glb#sm_drown@40-60",
+   "fps": 24.0,
+   "travel": 0.0391
+  },
+  "die_back_thrown": {
+   "row": 599,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#sm_d_back_thrown@13-43",
+   "fps": 9.6,
+   "travel": 1.5025
+  },
+  "die_back_stagger": {
+   "row": 611,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#sm_d_back_stagger@22-55",
+   "fps": 8.727272727272727,
+   "travel": 0.6532
+  },
+  "die_knees_side": {
+   "row": 623,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#sm_d_knees_side@25-55",
+   "fps": 9.6,
+   "travel": 0.3949
+  },
+  "die_twist_face": {
+   "row": 635,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#sm_d_twist_face@4-24",
+   "fps": 14.4,
+   "travel": 0.513
+  },
+  "die_crumple": {
+   "row": 647,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#sm_d_crumple@1-24",
+   "fps": 12.521739130434783,
+   "travel": 0.6907
+  },
+  "die_lightning": {
+   "row": 659,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#sm_d_lightning@22-52",
+   "fps": 9.6,
+   "travel": 0.665
+  },
+  "die_fire": {
+   "row": 671,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#sm_d_fire@30-66",
+   "fps": 8.0,
+   "travel": 0.3892
+  },
+  "die_melee": {
+   "row": 683,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#sm_d_melee@17-50",
+   "fps": 8.727272727272727,
+   "travel": 0.7655
+  },
+  "die_blast": {
+   "row": 695,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#sm_d_blast@1-34",
+   "fps": 8.727272727272727,
+   "travel": 1.0163
+  },
+  "die_swarm": {
+   "row": 707,
+   "frames": 12,
+   "loop": false,
+   "src": "brave_new.glb#sm_d_swarm@25-64",
+   "fps": 7.384615384615385,
+   "travel": 0.3391
+  }
+ },
+ "bounds": [
+  [
+   -0.7702,
+   -0.0727,
+   -0.8463
+  ],
+  [
+   0.6487,
+   1.5281,
+   0.6865
+  ]
+ ],
+ "mask_lo": 0.023529411764705882,
+ "mask_hi": 0.0784313725490196,
+ "panel_luma_lo": 0.1483,
+ "panel_luma_hi": 0.25,
+ "tribes": [
+  {
+   "tile": 16,
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "dark": [
+    28,
+    35,
+    112
+   ]
+  },
+  {
+   "tile": 17,
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "dark": [
+    90,
+    10,
+    0
+   ]
+  },
+  {
+   "tile": 18,
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "dark": [
+    90,
+    65,
+    10
+   ]
+  },
+  {
+   "tile": 19,
+   "bright": [
+    35,
+    139,
+    79
+   ],
+   "dark": [
+    19,
+    76,
+    43
+   ]
+  }
+ ],
+ "files": {
+  "mesh": "brave_mesh.bin",
+  "vat": "brave_vat.bin",
+  "albedo": "brave_albedo.png"
+ }
+}

@@ -1,0 +1,233 @@
+{
+ "set": "spyhut_tribes",
+ "models": [
+  "obj129",
+  "obj130",
+  "obj131",
+  "obj132"
+ ],
+ "mask_lo": 0.0392156862745098,
+ "mask_hi": 0.09411764705882353,
+ "tribes": [
+  {
+   "tile": 16,
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "dark": [
+    28,
+    35,
+    112
+   ]
+  },
+  {
+   "tile": 17,
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "dark": [
+    90,
+    10,
+    0
+   ]
+  },
+  {
+   "tile": 18,
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "dark": [
+    90,
+    65,
+    10
+   ]
+  },
+  {
+   "tile": 19,
+   "bright": [
+    35,
+    139,
+    79
+   ],
+   "dark": [
+    19,
+    76,
+    43
+   ]
+  }
+ ],
+ "per_tribe": [
+  {
+   "model": "obj129",
+   "material": "spyhut_tribes_t0_tribe",
+   "models": [
+    "obj129",
+    "obj130",
+    "obj131",
+    "obj132"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.3086,
+   "panel_luma_hi": 0.4863,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_3rhjmc_v/spyhut_tribes_t0_low.glb",
+   "source_tris": 5975,
+   "fit_scale": [
+    1.0326,
+    1.0326,
+    1.0326
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -1.125
+    ],
+    "deepest_x": -0.585,
+    "deepest_z": -0.342,
+    "front_median_z": -0.423
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 5975
+  },
+  {
+   "model": "obj130",
+   "material": "spyhut_tribes_t1_tribe",
+   "models": [
+    "obj129",
+    "obj130",
+    "obj131",
+    "obj132"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_3rhjmc_v/spyhut_tribes_t1_low.glb",
+   "source_tris": 5906,
+   "fit_scale": [
+    0.9738,
+    1.1199,
+    0.9738
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -1.125
+    ],
+    "deepest_x": -0.578,
+    "deepest_z": -0.128,
+    "front_median_z": -0.419
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 5906
+  },
+  {
+   "model": "obj131",
+   "material": "spyhut_tribes_t2_tribe",
+   "models": [
+    "obj129",
+    "obj130",
+    "obj131",
+    "obj132"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_3rhjmc_v/spyhut_tribes_t2_low.glb",
+   "source_tris": 5930,
+   "fit_scale": [
+    0.9268,
+    0.9003,
+    0.9268
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -1.125
+    ],
+    "deepest_x": -0.117,
+    "deepest_z": -0.03,
+    "front_median_z": -0.181
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 5930
+  },
+  {
+   "model": "obj132",
+   "material": "spyhut_tribes_t3_tribe",
+   "models": [
+    "obj129",
+    "obj130",
+    "obj131",
+    "obj132"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_3rhjmc_v/spyhut_tribes_t3_low.glb",
+   "source_tris": 5907,
+   "fit_scale": [
+    0.9951,
+    0.9951,
+    0.9951
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -1.125
+    ],
+    "deepest_x": 0.591,
+    "deepest_z": -0.398,
+    "front_median_z": -0.425
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 5907
+  }
+ ],
+ "tone_grade": {
+  "strength": 1.0,
+  "sat_gain": 0.8,
+  "val_gain": 0.72,
+  "hue_shift": 4.0
+ }
+}

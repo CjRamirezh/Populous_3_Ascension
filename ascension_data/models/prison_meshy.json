@@ -1,0 +1,45 @@
+{
+ "model": "obj094",
+ "material": "prison_meshy",
+ "source": "ascension/meshy/prison_concept_v1/prison_3d.glb",
+ "source_tris": 4542,
+ "turn": 180,
+ "fit_scale": [
+  2.1349,
+  1.449,
+  1.0868
+ ],
+ "bbox": [
+  [
+   -1.343,
+   0.0,
+   -0.31
+  ],
+  [
+   1.343,
+   2.756,
+   0.31
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -1.343,
+   0.0,
+   -1.343
+  ],
+  [
+   1.343,
+   2.756,
+   1.343
+  ]
+ ],
+ "ring_half": 1.343,
+ "nodes": {
+  "obj094": {
+   "part": "whole"
+  }
+ },
+ "tris": {
+  "obj094": 9084
+ }
+}

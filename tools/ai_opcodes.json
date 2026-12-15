@@ -1,0 +1,2677 @@
+{
+ "command_base": 1028,
+ "command_count": 196,
+ "commands": {
+  "1028": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1029": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1030": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1031": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1032": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1033": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1034": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1035": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1036": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1037": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1038": {
+   "arity": 3,
+   "handler": 4771055,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1039": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1040": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1041": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1042": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1043": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1044": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1045": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1046": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1047": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1048": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1049": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1050": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1051": {
+   "arity": 1,
+   "handler": 4770964,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1052": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1053": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1054": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1055": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1056": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1057": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1058": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1059": {
+   "arity": 13,
+   "handler": 4771079,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1118,
+      1121
+     ]
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "enum",
+     "tokens": [
+      1070,
+      1071,
+      1072
+     ]
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "enum",
+     "tokens": [
+      1078,
+      1079,
+      1080
+     ]
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1060": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1061": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1062": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1063": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1064": {
+   "arity": 3,
+   "handler": 4771103,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1065": {
+   "arity": 0,
+   "handler": 4771127,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1066": {
+   "arity": 1,
+   "handler": 4771159,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1067": {
+   "arity": 1,
+   "handler": 4771224,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1068": {
+   "arity": 4,
+   "decoded": [
+    null,
+    null,
+    null,
+    {
+     "how": "dest",
+     "role": "people in marker",
+     "va": 4793984
+    }
+   ],
+   "handler": 4771289,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1058,
+      1118,
+      1121
+     ]
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1069": {
+   "arity": 2,
+   "handler": 4771313,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1070": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1071": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1072": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1073": {
+   "arity": 1,
+   "handler": 4771421,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1074": {
+   "arity": 1,
+   "handler": 4771486,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1075": {
+   "arity": 1,
+   "handler": 4771551,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1076": {
+   "arity": 3,
+   "decoded": [
+    null,
+    null,
+    {
+     "how": "dest",
+     "role": "byte player+0xc26+spell (spells cast)",
+     "va": 4794256
+    }
+   ],
+   "handler": 4771616,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1118,
+      1121
+     ]
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1077": {
+   "arity": 3,
+   "decoded": [
+    null,
+    null,
+    {
+     "how": "dest",
+     "role": "one-off charges, byte 0x96071e+0x38*p+spell & 0xf",
+     "va": 4794464
+    }
+   ],
+   "handler": 4771640,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1118,
+      1121
+     ]
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1078": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1079": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1080": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1081": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "raw_value",
+     "role": "player+0x5a8 = (short)Fields[w].Value",
+     "va": 4771664
+    }
+   ],
+   "handler": 4771664,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1082": {
+   "arity": 2,
+   "handler": 4771719,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1083": {
+   "arity": 6,
+   "decoded": [
+    {
+     "how": "eval",
+     "role": "marker",
+     "va": 4794816
+    },
+    {
+     "how": "eval",
+     "role": "count 1 (brave), clamped 0..100",
+     "va": 5137520
+    },
+    {
+     "how": "eval",
+     "role": "count 2 (warrior), clamped 0..100",
+     "va": 5137520
+    },
+    {
+     "how": "eval",
+     "role": "count 3 (firewarrior), clamped 0..100",
+     "va": 5137520
+    },
+    {
+     "how": "eval",
+     "role": "count 4 (preacher), clamped 0..100",
+     "va": 5137520
+    },
+    {
+     "how": "token",
+     "role": "GUARD_NORMAL->0, GUARD_WITH_GHOSTS->1, else the THIRD count's value",
+     "va": 4795117
+    }
+   ],
+   "handler": 4771827,
+   "note": "shared helper 0x004929c0; its third argument (pushed as 1 by handler 0x0048cff3) gates `cmp [esp+0x28],1 / jle` so the second operand is skipped. NOT confirmed by data: this command appears in no shipped script.",
+   "operands": [
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "manual"
+  },
+  "1084": {
+   "arity": 7,
+   "decoded": [
+    {
+     "how": "eval",
+     "role": "marker A",
+     "va": 4794816
+    },
+    {
+     "how": "eval",
+     "role": "marker B",
+     "va": 4794816
+    },
+    {
+     "how": "eval",
+     "role": "count 1 (brave), clamped 0..100",
+     "va": 5137520
+    },
+    {
+     "how": "eval",
+     "role": "count 2 (warrior), clamped 0..100",
+     "va": 5137520
+    },
+    {
+     "how": "eval",
+     "role": "count 3 (firewarrior), clamped 0..100",
+     "va": 5137520
+    },
+    {
+     "how": "eval",
+     "role": "count 4 (preacher), clamped 0..100",
+     "va": 5137520
+    },
+    {
+     "how": "token",
+     "role": "GUARD_NORMAL->0, GUARD_WITH_GHOSTS->1, else the THIRD count's value",
+     "va": 4795117
+    }
+   ],
+   "handler": 4771853,
+   "note": "same helper 0x004929c0, third argument pushed as 2 by handler 0x0048d00d, so the extra operand IS read.",
+   "operands": [
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "manual"
+  },
+  "1085": {
+   "arity": 2,
+   "decoded": [
+    null,
+    {
+     "how": "dest",
+     "role": "altitude at marker",
+     "va": 4794656
+    }
+   ],
+   "handler": 4771879,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1086": {
+   "arity": 1,
+   "handler": 4771903,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1087": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1088": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1089": {
+   "arity": 0,
+   "handler": 4771968,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1090": {
+   "arity": 1,
+   "handler": 4771987,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1091": {
+   "arity": 7,
+   "handler": 4772042,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1092": {
+   "arity": 4,
+   "decoded": [
+    {
+     "how": "eval",
+     "role": "SET_MARKER_ENTRY index, -1 = none",
+     "va": 4785216
+    },
+    {
+     "how": "eval",
+     "role": "SET_MARKER_ENTRY index, -1 = none",
+     "va": 4785216
+    },
+    {
+     "how": "eval",
+     "role": "SET_MARKER_ENTRY index, -1 = none",
+     "va": 4785216
+    },
+    {
+     "how": "eval",
+     "role": "SET_MARKER_ENTRY index, -1 = none",
+     "va": 4785216
+    }
+   ],
+   "handler": 4772066,
+   "note": "helper 0x00490440 fills a 4-dword local array: `lea edi,[esp+0xc]` ... `lea eax,[esp+0x1c]; cmp edi,eax; jae exit`, i.e. 0x10 bytes / 4 = 4 operands.",
+   "operands": [
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "manual"
+  },
+  "1093": {
+   "arity": 4,
+   "decoded": [
+    {
+     "how": "eval",
+     "role": "SET_MARKER_ENTRY index, -1 = none",
+     "va": 4792464
+    },
+    {
+     "how": "eval",
+     "role": "SET_MARKER_ENTRY index, -1 = none",
+     "va": 4792464
+    },
+    {
+     "how": "eval",
+     "role": "SET_MARKER_ENTRY index, -1 = none",
+     "va": 4792464
+    },
+    {
+     "how": "eval",
+     "role": "SET_MARKER_ENTRY index, -1 = none",
+     "va": 4792464
+    }
+   ],
+   "handler": 4772090,
+   "note": "helper 0x00492090 loads an explicit counter `mov ebx,4`.",
+   "operands": [
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "manual"
+  },
+  "1094": {
+   "arity": 1,
+   "handler": 4772114,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1095": {
+   "arity": 2,
+   "handler": 4772179,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1096": {
+   "arity": 2,
+   "handler": 4772287,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1097": {
+   "arity": 3,
+   "handler": 4772395,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1098": {
+   "arity": 3,
+   "decoded": [
+    null,
+    null,
+    {
+     "how": "dest",
+     "role": "1 if the availability state is 2 or 3",
+     "va": 4793600
+    }
+   ],
+   "handler": 4772419,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1099,
+      1100
+     ]
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1099": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1100": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1101": {
+   "arity": 6,
+   "handler": 4772443,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "enum",
+     "tokens": [
+      1104,
+      1105
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1102": {
+   "arity": 1,
+   "handler": 4772467,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1103": {
+   "arity": 0,
+   "handler": 4772532,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1104": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1105": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1106": {
+   "arity": 6,
+   "decoded": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    {
+     "how": "dest",
+     "role": "(dx+dy)/2 to the first BUILT building of that model within 2*r per axis, 0 if none",
+     "va": 4792896
+    }
+   ],
+   "handler": 4772564,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "enum",
+     "tokens": [
+      1118,
+      1121
+     ]
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1107": {
+   "arity": 4,
+   "handler": 4772588,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1108": {
+   "arity": 6,
+   "handler": 4772612,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1109": {
+   "arity": 0,
+   "handler": 4772636,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1110": {
+   "arity": 0,
+   "handler": 4772668,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1111": {
+   "arity": 3,
+   "handler": 4772700,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1112": {
+   "arity": 0,
+   "handler": 4772724,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1113": {
+   "arity": 0,
+   "handler": 4772779,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1114": {
+   "arity": 1,
+   "handler": 4772834,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1115": {
+   "arity": 2,
+   "handler": 4772923,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "enum",
+     "tokens": [
+      1118,
+      1121
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1116": {
+   "arity": 0,
+   "handler": 4772947,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1117": {
+   "arity": 0,
+   "handler": 4772981,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1118": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1119": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1120": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1121": {
+   "arity": null,
+   "handler": 4777827,
+   "source": "unimplemented"
+  },
+  "1122": {
+   "arity": 5,
+   "decoded": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "how": "dest",
+     "role": "NAV_CHECK result",
+     "va": 4791728
+    }
+   ],
+   "handler": 4773014,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1118,
+      1121
+     ]
+    },
+    {
+     "kind": "enum",
+     "tokens": [
+      1070,
+      1071,
+      1072
+     ]
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1123": {
+   "arity": 0,
+   "handler": 4773038,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1124": {
+   "arity": 0,
+   "handler": 4773070,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1125": {
+   "arity": 0,
+   "handler": 4773102,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1126": {
+   "arity": 0,
+   "handler": 4773134,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1127": {
+   "arity": 0,
+   "handler": 4773166,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1128": {
+   "arity": 0,
+   "handler": 4773198,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1129": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "blue player+0x93d & 0x200 (0 or 512, NOT 0/1)",
+     "va": 5188160
+    }
+   ],
+   "handler": 4773230,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1130": {
+   "arity": 4,
+   "decoded": [
+    null,
+    null,
+    null,
+    {
+     "how": "dest",
+     "role": "things type 10/model 10 in the (2r+1)^2 square",
+     "va": 5187968
+    }
+   ],
+   "handler": 4773285,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1131": {
+   "arity": 3,
+   "decoded": [
+    null,
+    null,
+    {
+     "how": "dest",
+     "role": "byte +0x6b of the first type 6/model 6 thing on the cell, else 0",
+     "va": 5187840
+    }
+   ],
+   "handler": 4773309,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1132": {
+   "arity": 1,
+   "handler": 4773333,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1133": {
+   "arity": 1,
+   "handler": 4773415,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1134": {
+   "arity": 1,
+   "handler": 4773439,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1135": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "1 if the shaman exists, +0xaf==0, and no live ATTACK (type 0x14) task slot holds her",
+     "va": 5187648
+    }
+   ],
+   "handler": 4773463,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1136": {
+   "arity": 0,
+   "handler": 4773526,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1137": {
+   "arity": 1,
+   "handler": 4773559,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1138": {
+   "arity": 2,
+   "handler": 4773628,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1118,
+      1121
+     ]
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1139": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "word[0x89c6c1] == 2",
+     "va": 4773652
+    }
+   ],
+   "handler": 4773652,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1140": {
+   "arity": 1,
+   "handler": 4773720,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1141": {
+   "arity": 0,
+   "handler": 4773783,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1142": {
+   "arity": 2,
+   "decoded": [
+    {
+     "how": "eval",
+     "role": "button id, table 0x5ae448",
+     "va": 4790288
+    },
+    {
+     "how": "token",
+     "role": "ON / OFF",
+     "va": 4790288
+    }
+   ],
+   "handler": 4773807,
+   "operands": [
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg-fork"
+  },
+  "1143": {
+   "arity": 1,
+   "handler": 4773831,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1144": {
+   "arity": 2,
+   "decoded": [
+    {
+     "how": "player",
+     "role": "tribe",
+     "va": 4790000
+    },
+    {
+     "how": "symbol",
+     "role": "spell (0x4a0-0x4b0, 0x4db-0x4de) or building (0x4b7-0x4be, 0x4c2, 0x4c4) symbol",
+     "va": 4790000
+    }
+   ],
+   "handler": 4773895,
+   "operands": [
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg-fork"
+  },
+  "1145": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "blue player+0x93d bit 10",
+     "va": 4773919
+    }
+   ],
+   "handler": 4773919,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1146": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "blue shaman +0x7a & 0x80 (0 if no shaman)",
+     "va": 4773984
+    }
+   ],
+   "handler": 4773984,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1147": {
+   "arity": 0,
+   "handler": 4774087,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1148": {
+   "arity": 0,
+   "handler": 4774116,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1149": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "blue player+0x93d bit 11",
+     "va": 4774145
+    }
+   ],
+   "handler": 4774145,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1150": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "blue player+0x93d bit 12",
+     "va": 4774210
+    }
+   ],
+   "handler": 4774210,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1151": {
+   "arity": 1,
+   "handler": 4774275,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1152": {
+   "arity": 1,
+   "handler": 4774347,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1153": {
+   "arity": 1,
+   "handler": 4774371,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1154": {
+   "arity": 0,
+   "handler": 4774448,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1155": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "blue's type-9 things with +0x92 == 0",
+     "va": 5187360
+    }
+   ],
+   "handler": 4774490,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1156": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "blue people flagged +0xc&0x800000 standing on a building whose BLDG flags & 0x20, subtype != 4",
+     "va": 5187184
+    }
+   ],
+   "handler": 4774554,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1157": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "blue player+0x93d bit 13",
+     "va": 4774618
+    }
+   ],
+   "handler": 4774618,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1158": {
+   "arity": 0,
+   "handler": 4774683,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1159": {
+   "arity": 1,
+   "handler": 4774712,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1160": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "blue people in state 0x0a/0x21 whose order is command type 6 (build)",
+     "va": 5187056
+    }
+   ],
+   "handler": 4774775,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1161": {
+   "arity": 1,
+   "handler": 4774839,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1162": {
+   "arity": 1,
+   "handler": 4774902,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1118,
+      1121
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1163": {
+   "arity": 2,
+   "decoded": [
+    {
+     "how": "player",
+     "role": "tribe",
+     "va": 4789616
+    },
+    {
+     "how": "symbol",
+     "role": "spell or building symbol, as GIVE_PLAYER_SPELL",
+     "va": 4789616
+    }
+   ],
+   "handler": 4774926,
+   "operands": [
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg-fork"
+  },
+  "1164": {
+   "arity": 1,
+   "handler": 4774950,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1165": {
+   "arity": 1,
+   "handler": 4775043,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1166": {
+   "arity": 4,
+   "handler": 4775115,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1167": {
+   "arity": 2,
+   "decoded": [
+    null,
+    {
+     "how": "dest",
+     "role": "word player+0xa1d",
+     "va": 4788128
+    }
+   ],
+   "handler": 4775139,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1118,
+      1121
+     ]
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1168": {
+   "arity": 2,
+   "decoded": [
+    null,
+    {
+     "how": "dest",
+     "role": "people of that tribe in state 0x17",
+     "va": 4789232
+    }
+   ],
+   "handler": 4775163,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1118,
+      1121
+     ]
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1169": {
+   "arity": 0,
+   "handler": 4775187,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1170": {
+   "arity": 0,
+   "handler": 4775211,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1171": {
+   "arity": 2,
+   "handler": 4775235,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1172": {
+   "arity": 1,
+   "handler": 4775342,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1173": {
+   "arity": 2,
+   "handler": 4775414,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1174": {
+   "arity": 1,
+   "handler": 4775518,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1175": {
+   "arity": 1,
+   "handler": 4775603,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1176": {
+   "arity": 1,
+   "handler": 4775688,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1177": {
+   "arity": 4,
+   "handler": 4775773,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1178": {
+   "arity": 3,
+   "handler": 4775797,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1179": {
+   "arity": 1,
+   "handler": 4775821,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1180": {
+   "arity": 0,
+   "handler": 4775917,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1181": {
+   "arity": 0,
+   "handler": 4775959,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1182": {
+   "arity": 0,
+   "handler": 4776001,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1183": {
+   "arity": 0,
+   "handler": 4776043,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1184": {
+   "arity": 0,
+   "handler": 4776085,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1185": {
+   "arity": 0,
+   "handler": 4776127,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1186": {
+   "arity": 0,
+   "handler": 4776169,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1187": {
+   "arity": 0,
+   "handler": 4776211,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1188": {
+   "arity": 1,
+   "handler": 4776253,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1189": {
+   "arity": 0,
+   "handler": 4776312,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1190": {
+   "arity": 3,
+   "handler": 4776354,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1191": {
+   "arity": 3,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "blue player+0x93d >> 31",
+     "va": 4787920
+    },
+    {
+     "how": "dest",
+     "role": "byte [0x98cecc], written ONLY if operand 1 != 0",
+     "va": 4787920
+    },
+    {
+     "how": "dest",
+     "role": "byte [0x98cecd], written ONLY if operand 1 != 0",
+     "va": 4787920
+    }
+   ],
+   "handler": 4776378,
+   "operands": [
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1192": {
+   "arity": 2,
+   "decoded": [
+    null,
+    {
+     "how": "dest",
+     "role": "word player+0xa37",
+     "va": 4787776
+    }
+   ],
+   "handler": 4776402,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1118,
+      1121
+     ]
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1193": {
+   "arity": 0,
+   "handler": 4776426,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1194": {
+   "arity": 4,
+   "decoded": [
+    null,
+    null,
+    null,
+    {
+     "how": "dest",
+     "role": "1 if that tribe's shaman is in the (2r+1)^2 square round the marker",
+     "va": 5198592
+    }
+   ],
+   "handler": 4776472,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1118,
+      1121
+     ]
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1195": {
+   "arity": 4,
+   "handler": 4776496,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1196": {
+   "arity": 1,
+   "handler": 4776520,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1197": {
+   "arity": 0,
+   "handler": 4776581,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1198": {
+   "arity": 0,
+   "handler": 4776611,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1199": {
+   "arity": 3,
+   "handler": 4776649,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1200": {
+   "arity": 1,
+   "handler": 4776673,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1201": {
+   "arity": 0,
+   "handler": 4776750,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1202": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "([0x96a860]&1) && [0x96a85c]==0",
+     "va": 4873920
+    }
+   ],
+   "handler": 4776791,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1203": {
+   "arity": 0,
+   "handler": 4776846,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1204": {
+   "arity": 1,
+   "handler": 4776878,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1205": {
+   "arity": 0,
+   "handler": 4776941,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1206": {
+   "arity": 0,
+   "handler": 4776965,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1207": {
+   "arity": 0,
+   "handler": 4776989,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1208": {
+   "arity": 1,
+   "handler": 4777013,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1209": {
+   "arity": 4,
+   "handler": 4777074,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1210": {
+   "arity": 3,
+   "handler": 4777098,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1211": {
+   "arity": 3,
+   "handler": 4777122,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1212": {
+   "arity": 4,
+   "handler": 4777146,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1213": {
+   "arity": 5,
+   "handler": 4777170,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1214": {
+   "arity": 4,
+   "handler": 4777194,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1215": {
+   "arity": 2,
+   "handler": 4777218,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1216": {
+   "arity": 3,
+   "handler": 4777331,
+   "operands": [
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    },
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1217": {
+   "arity": 0,
+   "handler": 4777355,
+   "operands": [],
+   "source": "cfg"
+  },
+  "1218": {
+   "arity": 1,
+   "handler": 4777379,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1219": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "word 0x683bae+0x2d*cur, 0 if no current message",
+     "va": 4777465
+    }
+   ],
+   "handler": 4777465,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1220": {
+   "arity": 1,
+   "handler": 4777569,
+   "operands": [
+    {
+     "kind": "value"
+    }
+   ],
+   "source": "cfg"
+  },
+  "1221": {
+   "arity": 1,
+   "handler": 4777633,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1222": {
+   "arity": 1,
+   "handler": 4777713,
+   "operands": [
+    {
+     "kind": "enum",
+     "tokens": [
+      1022,
+      1023
+     ]
+    }
+   ],
+   "source": "cfg"
+  },
+  "1223": {
+   "arity": 1,
+   "decoded": [
+    {
+     "how": "dest",
+     "role": "[0x8922e8] != 0",
+     "va": 4823392
+    }
+   ],
+   "handler": 4777782,
+   "operands": [
+    {
+     "kind": "unclassified"
+    }
+   ],
+   "source": "cfg"
+  }
+ },
+ "dispatch": 4770912,
+ "exe": "D3DPopTB.exe",
+ "jump_table": 4777840,
+ "script_exec": 4769456,
+ "unresolved": []
+}

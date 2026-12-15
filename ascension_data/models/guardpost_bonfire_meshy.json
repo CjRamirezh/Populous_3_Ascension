@@ -1,0 +1,55 @@
+{
+ "model": "obj000",
+ "material": "guardpost_bonfire_meshy",
+ "source": "ascension/meshy/guardpost_v2/Meshy_AI_Bonfire_Bundle_1102234648_texture.glb",
+ "source_tris": 2649756,
+ "turn": 180.0,
+ "fit_scale": [
+  0.3274,
+  0.3274,
+  0.3274
+ ],
+ "bbox": [
+  [
+   -0.31,
+   0.0,
+   -0.309
+  ],
+  [
+   0.31,
+   0.545,
+   0.309
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -0.366,
+   0.0,
+   -0.366
+  ],
+  [
+   0.366,
+   0.732,
+   0.366
+  ]
+ ],
+ "normal_map": "guardpost_bonfire_meshy_normal.png",
+ "nodes": {
+  "obj000": {
+   "part": "whole"
+  }
+ },
+ "tris": {
+  "obj000": 8997
+ },
+ "fire_place": {
+  "fire": {
+   "scale": 0.6329,
+   "y": 0.3379
+  },
+  "fire_low": {
+   "scale": 0.6329,
+   "y": 0.0218
+  }
+ }
+}

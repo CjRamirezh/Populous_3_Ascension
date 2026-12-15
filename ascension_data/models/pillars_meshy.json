@@ -1,0 +1,79 @@
+{
+ "model": "obj075",
+ "material": "pillars_meshy",
+ "source": "ascension/meshy/pillars_concept_v1/pillars_3d.glb",
+ "source_tris": 2621,
+ "turn": 180,
+ "fit_scale": [
+  1.2648,
+  0.8252,
+  0.7884
+ ],
+ "bbox": [
+  [
+   -0.781,
+   0.0,
+   -0.293
+  ],
+  [
+   0.781,
+   1.562,
+   0.293
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -0.781,
+   0.0,
+   -0.293
+  ],
+  [
+   0.781,
+   1.562,
+   0.293
+  ]
+ ],
+ "normal_map": "pillars_meshy_normal.png",
+ "nodes": {
+  "obj076": {
+   "part": "left",
+   "scale": 0.7828,
+   "bbox": [
+    [
+     -0.302,
+     0.0,
+     -0.229
+    ],
+    [
+     0.302,
+     1.221,
+     0.229
+    ]
+   ]
+  },
+  "obj077": {
+   "part": "right",
+   "scale": 0.6494,
+   "bbox": [
+    [
+     -0.253,
+     0.0,
+     -0.183
+    ],
+    [
+     0.253,
+     0.745,
+     0.183
+    ]
+   ]
+  },
+  "obj075": {
+   "part": "whole"
+  }
+ },
+ "tris": {
+  "obj075": 2621,
+  "obj076": 1569,
+  "obj077": 945
+ }
+}

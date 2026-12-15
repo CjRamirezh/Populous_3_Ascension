@@ -1,0 +1,45 @@
+{
+ "model": "obj019",
+ "material": "gargoyle_meshy",
+ "source": "ascension/meshy/gargoyle_v3/Meshy_AI_Gargoyle_Totem_Concep_1102222953_texture_fixed.glb",
+ "source_tris": 220325,
+ "turn": 180.0,
+ "fit_scale": [
+  1.2214,
+  1.4529,
+  1.154
+ ],
+ "bbox": [
+  [
+   -0.819,
+   0.0,
+   -0.562
+  ],
+  [
+   0.819,
+   2.761,
+   0.562
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -0.819,
+   0.0,
+   -0.562
+  ],
+  [
+   0.819,
+   2.761,
+   0.562
+  ]
+ ],
+ "normal_map": "gargoyle_meshy_normal.png",
+ "nodes": {
+  "obj019": {
+   "part": "whole"
+  }
+ },
+ "tris": {
+  "obj019": 9000
+ }
+}

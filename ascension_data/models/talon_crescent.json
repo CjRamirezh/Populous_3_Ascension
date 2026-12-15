@@ -1,0 +1,71 @@
+{
+ "model": "obj030",
+ "material": "talon_crescent_tribe",
+ "mask_lo": 0.023529411764705882,
+ "mask_hi": 0.054901960784313725,
+ "panel_luma_lo": 0.0,
+ "panel_luma_hi": 0.0,
+ "tribes": [
+  {
+   "tile": 194,
+   "dark": [
+    35,
+    51,
+    111
+   ],
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "colours": 2
+  },
+  {
+   "tile": 195,
+   "dark": [
+    95,
+    7,
+    7
+   ],
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "colours": 2
+  },
+  {
+   "tile": 196,
+   "dark": [
+    107,
+    55,
+    31
+   ],
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "colours": 2
+  },
+  {
+   "tile": 197,
+   "dark": [
+    23,
+    103,
+    63
+   ],
+   "bright": [
+    47,
+    171,
+    99
+   ],
+   "colours": 2
+  }
+ ],
+ "source_tris": 359010,
+ "panel_dot": null,
+ "variant": "crescent",
+ "yaw_deg": 180.0,
+ "band_texels": 0.0
+}

@@ -1,0 +1,387 @@
+{
+ "set": "balloonhut_tribes",
+ "models": [
+  "obj125",
+  "obj126",
+  "obj127",
+  "obj128"
+ ],
+ "mask_lo": 0.0392156862745098,
+ "mask_hi": 0.09411764705882353,
+ "tribes": [
+  {
+   "tile": 16,
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "dark": [
+    28,
+    35,
+    112
+   ]
+  },
+  {
+   "tile": 17,
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "dark": [
+    90,
+    10,
+    0
+   ]
+  },
+  {
+   "tile": 18,
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "dark": [
+    90,
+    65,
+    10
+   ]
+  },
+  {
+   "tile": 19,
+   "bright": [
+    35,
+    139,
+    79
+   ],
+   "dark": [
+    19,
+    76,
+    43
+   ]
+  }
+ ],
+ "per_tribe": [
+  {
+   "model": "obj125",
+   "material": "balloonhut_tribes_t0_tribe",
+   "models": [
+    "obj125",
+    "obj126",
+    "obj127",
+    "obj128"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1583,
+   "panel_luma_hi": 0.3621,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_rbyvsbm5/balloonhut_tribes_t0_low.glb",
+   "source_tris": 11998,
+   "fit_scale": [
+    2.6474,
+    2.6474,
+    2.6474
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -1.5,
+     -1.125
+    ],
+    "deepest_x": -1.287,
+    "deepest_z": 1.059,
+    "front_median_z": -0.312
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": [
+    {
+     "cell": [
+      -1,
+      0
+     ],
+     "centre": [
+      1.0,
+      1.0
+     ],
+     "max_top": 0.057,
+     "tops": [
+      0.053,
+      0.057,
+      0.052,
+      0.051,
+      0.056,
+      0.056,
+      0.052,
+      0.056,
+      0.055
+     ]
+    }
+   ],
+   "tris": 11998
+  },
+  {
+   "model": "obj126",
+   "material": "balloonhut_tribes_t1_tribe",
+   "models": [
+    "obj125",
+    "obj126",
+    "obj127",
+    "obj128"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_rbyvsbm5/balloonhut_tribes_t1_low.glb",
+   "source_tris": 11988,
+   "fit_scale": [
+    2.6498,
+    2.6498,
+    2.6498
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -1.5,
+     -1.125
+    ],
+    "deepest_x": -1.45,
+    "deepest_z": -0.167,
+    "front_median_z": -0.482
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": [
+    {
+     "cell": [
+      -1,
+      0
+     ],
+     "centre": [
+      1.0,
+      1.0
+     ],
+     "max_top": 0.46,
+     "tops": [
+      0.46,
+      0.46,
+      0.46,
+      0.46,
+      0.46,
+      0.46,
+      0.46,
+      0.46,
+      0.46
+     ]
+    }
+   ],
+   "tris": 11988
+  },
+  {
+   "model": "obj127",
+   "material": "balloonhut_tribes_t2_tribe",
+   "models": [
+    "obj125",
+    "obj126",
+    "obj127",
+    "obj128"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_rbyvsbm5/balloonhut_tribes_t2_low.glb",
+   "source_tris": 11989,
+   "fit_scale": [
+    2.6424,
+    2.6424,
+    2.6424
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -1.5,
+     -1.125
+    ],
+    "deepest_x": -1.348,
+    "deepest_z": 1.354,
+    "front_median_z": -0.218
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": [
+    {
+     "cell": [
+      -1,
+      0
+     ],
+     "centre": [
+      1.0,
+      1.0
+     ],
+     "max_top": 0.378,
+     "tops": [
+      0.378,
+      0.378,
+      0.378,
+      0.378,
+      0.378,
+      0.378,
+      0.378,
+      0.378,
+      0.378
+     ]
+    }
+   ],
+   "tris": 11989
+  },
+  {
+   "model": "obj128",
+   "material": "balloonhut_tribes_t3_tribe",
+   "models": [
+    "obj125",
+    "obj126",
+    "obj127",
+    "obj128"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_rbyvsbm5/balloonhut_tribes_t3_low.glb",
+   "source_tris": 12000,
+   "fit_scale": [
+    2.694,
+    2.6492,
+    2.694
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -1.5,
+     -1.125
+    ],
+    "deepest_x": -1.461,
+    "deepest_z": 0.301,
+    "front_median_z": -0.173
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": [
+    {
+     "cell": [
+      -1,
+      0
+     ],
+     "centre": [
+      1.0,
+      1.0
+     ],
+     "max_top": 0.474,
+     "tops": [
+      0.474,
+      0.474,
+      0.47,
+      0.472,
+      0.472,
+      0.469,
+      0.466,
+      0.467,
+      0.465
+     ]
+    }
+   ],
+   "tris": 12000
+  }
+ ],
+ "roof_match": {
+  "reference": "obj123",
+  "reference_mean_rgb": [
+   108.5999984741211,
+   89.5999984741211,
+   73.80000305175781
+  ],
+  "per_model": {
+   "obj125": [
+    [
+     138.60000610351562,
+     102.19999694824219,
+     80.5
+    ],
+    [
+     108.5999984741211,
+     89.5999984741211,
+     73.80000305175781
+    ],
+    101898
+   ],
+   "obj126": [
+    [
+     120.80000305175781,
+     86.5999984741211,
+     67.0999984741211
+    ],
+    [
+     108.5999984741211,
+     89.5999984741211,
+     73.80000305175781
+    ],
+    88775
+   ],
+   "obj127": [
+    [
+     118.5999984741211,
+     87.19999694824219,
+     65.5
+    ],
+    [
+     108.69999694824219,
+     89.5999984741211,
+     73.80000305175781
+    ],
+    88399
+   ],
+   "obj128": [
+    [
+     124.69999694824219,
+     97.5,
+     71.5
+    ],
+    [
+     108.5999984741211,
+     89.5999984741211,
+     73.80000305175781
+    ],
+    72984
+   ]
+  }
+ },
+ "tone_grade": {
+  "strength": 1.0,
+  "sat_gain": 0.8,
+  "val_gain": 0.72,
+  "hue_shift": 4.0
+ }
+}

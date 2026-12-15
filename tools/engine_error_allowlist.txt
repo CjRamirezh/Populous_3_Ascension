@@ -1,0 +1,11 @@
+# Engine "ERROR:" lines a CLEAN run prints today (census 2026-11-01, suite and
+# windowed shots alike). One extended regex per line; '#' lines are comments.
+# Anything else beginning "ERROR:" fails tools/run_tests.sh and
+# tools/screenshot.sh. Do not add a line to silence a NEW error: fix it.
+
+# Shutdown leak report. Godot prints these when the process quits with
+# resources (textures, meshes, materials) still referenced from the game's
+# own long-lived caches; the count varies run to run (38 in a level run, 72 in
+# the suite). Harmless at exit, and they carry no information about the run.
+^ERROR: [0-9]+ resources still in use at exit
+^ERROR: Pages in use exist at exit in PagedAllocator

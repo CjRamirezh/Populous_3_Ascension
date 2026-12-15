@@ -1,0 +1,27 @@
+#!/usr/bin/env python
+# Build the native route planner core (see native/README.md).
+#
+#   Linux:  scons -C native platform=linux   target=template_debug
+#   macOS:  scons -C native platform=macos   arch=arm64 target=template_debug
+#
+# godot-cpp is fetched (pinned) by native/fetch_godot_cpp.sh into
+# native/godot-cpp; GODOT_CPP=<dir> points elsewhere. Output goes to
+# native/bin/, which is git-ignored: commit the source, never the binary.
+import os
+
+godot_cpp = os.environ.get("GODOT_CPP", os.path.join(Dir(".").abspath, "godot-cpp"))
+if not os.path.isfile(os.path.join(godot_cpp, "SConstruct")):
+    raise SystemExit("godot-cpp not found at %s: run native/fetch_godot_cpp.sh" % godot_cpp)
+
+env = SConscript(os.path.join(godot_cpp, "SConstruct"))
+env.Append(CPPPATH=["src/"])
+sources = Glob("src/*.cpp")
+
+name = "libpopulous_native.{}.{}".format(env["platform"], env["target"])
+if env["platform"] == "macos":
+    # A plain universal-or-arm64 dylib; the .gdextension-style config names it.
+    library = env.SharedLibrary("bin/{}.{}.dylib".format(name, env["arch"]), source=sources)
+else:
+    library = env.SharedLibrary("bin/{}.{}{}".format(name, env["arch"], env["SHLIBSUFFIX"]), source=sources)
+
+Default(library)

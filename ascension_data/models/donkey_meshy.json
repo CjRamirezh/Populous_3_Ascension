@@ -1,0 +1,45 @@
+{
+ "model": "obj091",
+ "material": "donkey_meshy",
+ "source": "ascension/meshy/donkey_concept_v1/donkey_3d.glb",
+ "source_tris": 3115,
+ "turn": 90,
+ "fit_scale": [
+  0.7042,
+  0.7042,
+  0.7042
+ ],
+ "bbox": [
+  [
+   -0.546,
+   0.0,
+   -0.377
+  ],
+  [
+   0.546,
+   1.335,
+   0.377
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -0.546,
+   0.0,
+   -0.337
+  ],
+  [
+   0.546,
+   0.384,
+   0.337
+  ]
+ ],
+ "normal_map": "donkey_meshy_normal.png",
+ "nodes": {
+  "obj091": {
+   "part": "whole"
+  }
+ },
+ "tris": {
+  "obj091": 3115
+ }
+}

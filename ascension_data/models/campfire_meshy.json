@@ -1,0 +1,56 @@
+{
+ "model": "obj012",
+ "material": "campfire_meshy",
+ "source": "ascension/meshy/campfire_v1/Meshy_AI_Campfire_Stone_Circle_1102233727_texture.glb",
+ "source_tris": 1381204,
+ "turn": 180.0,
+ "ring_flatten": {
+  "ring_height": 0.1064,
+  "tallest_before": 0.2333,
+  "squash": 0.1
+ },
+ "fit_scale": [
+  0.2635,
+  0.2635,
+  0.2635
+ ],
+ "bbox": [
+  [
+   -0.25,
+   0.0,
+   -0.249
+  ],
+  [
+   0.25,
+   0.204,
+   0.249
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -0.195,
+   0.0,
+   -0.195
+  ],
+  [
+   0.195,
+   0.391,
+   0.195
+  ]
+ ],
+ "normal_map": "campfire_meshy_normal.png",
+ "nodes": {
+  "obj012": {
+   "part": "whole"
+  }
+ },
+ "tris": {
+  "obj012": 7997
+ },
+ "fire_place": {
+  "fire": {
+   "scale": 0.8704,
+   "y": 0.03
+  }
+ }
+}

@@ -1,0 +1,148 @@
+# The tester build's converter pieces that cannot be built on the Mac, and the
+# proof that they work:
+#
+#   ffmpeg-windows  minimal LGPL ffmpeg/ffprobe, cross-built with mingw-w64
+#                   (tools/release/build_ffmpeg.sh --windows)
+#   ffmpeg-macos    the same for macOS (arm64 runner), then a full --player conversion
+#                   with it (unfrozen tools/convert_all.py) held to the
+#                   committed gamedata/
+#   freeze          the converter frozen ON WINDOWS (PyInstaller cannot
+#                   cross-build) with ffmpeg-windows in converter/ffmpeg/, run on
+#                   the repo's copy of the game and held to the committed
+#                   gamedata/ byte for byte
+#
+# The repo's game copy has no Fmv/ (gamefiles/README.md), so here the ffmpeg
+# path is proven on the drone music (media/drones/); the FMV frames are checked
+# against a full copy on the Mac (docs/release/README.md 3.3).
+#
+# Artifacts: `convert_all-windows` (with ffmpeg inside) is the folder
+# tools/release/build.sh win takes as --converter; `ffmpeg-macos` is the folder
+# build.sh mac takes as --ffmpeg.
+name: windows-converter
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [release/windows-converter]
+
+jobs:
+  ffmpeg-windows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/release
+      - name: Toolchain
+        timeout-minutes: 10
+        run: |
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y -qq --no-install-recommends mingw-w64 nasm
+      - name: Build
+        timeout-minutes: 30
+        run: tools/release/build_ffmpeg.sh "$RUNNER_TEMP/ffmpeg" --windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-windows
+          path: ${{ runner.temp }}/ffmpeg
+          retention-days: 14
+
+  ffmpeg-macos:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            gamefiles/extracted
+            gamedata
+          sparse-checkout-cone-mode: true
+      - name: Build
+        timeout-minutes: 30
+        run: tools/release/build_ffmpeg.sh "$RUNNER_TEMP/ffmpeg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-macos
+          path: ${{ runner.temp }}/ffmpeg
+          retention-days: 14
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pefile capstone pillow
+      - name: Convert with it
+        run: |
+          # Only our ffmpeg on PATH: the runner image has its own.
+          export PATH="$RUNNER_TEMP/ffmpeg:$(echo "$PATH" | tr ':' '\n' | grep -v -i -e homebrew -e /usr/local/bin | paste -sd: -)"
+          command -v ffmpeg
+          python tools/convert_all.py --player --src gamefiles/extracted --out "$RUNNER_TEMP/out" | tee "$RUNNER_TEMP/convert.log"
+          grep -q '^DONE' "$RUNNER_TEMP/convert.log"
+      # media.json also lists the FMV stills, which the movie-less repo copy
+      # cannot produce. The macOS drones must match byte for byte.
+      - name: Every entry equals the committed file; the drones are produced
+        run: |
+          python tools/release/compare_conversion.py "$RUNNER_TEMP/out/gamedata.zip" \
+            --require media/drones --allow gamedata/media/media.json
+
+  freeze:
+    needs: ffmpeg-windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Byte comparison below: no CRLF conversion of the committed text files.
+      - run: git config --global core.autocrlf false
+      # The repo has a docs/ file with ':' in its name, illegal on NTFS; it is
+      # outside the sparse checkout and never written, but git refuses the
+      # whole checkout unless this check is off.
+      - run: git config --global core.protectNTFS false
+
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            gamefiles/extracted
+            gamedata
+          sparse-checkout-cone-mode: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the freeze dependencies
+        run: python -m pip install pyinstaller pefile capstone pillow
+
+      - name: Freeze
+        env:
+          PYTHON: python
+        run: tools/release/freeze_converter.sh "$RUNNER_TEMP/freeze/dist"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ffmpeg-windows
+          path: ${{ runner.temp }}/freeze/dist/convert_all/ffmpeg
+
+      - name: Convert the game with the frozen converter
+        run: |
+          "$RUNNER_TEMP/freeze/dist/convert_all/convert_all.exe" --player \
+            --src gamefiles/extracted --out "$RUNNER_TEMP/out" | tee "$RUNNER_TEMP/convert.log"
+          grep -q '^DONE' "$RUNNER_TEMP/convert.log"
+          ! grep -q 'ffmpeg/ffprobe not found' "$RUNNER_TEMP/convert.log"
+
+      # Windows re-encodes the drones a few bytes apart from macOS (floating
+      # point, x86 vs ARM): they are held to the committed audio by decoded
+      # samples instead (--near; compare_conversion.py's header).
+      - name: Every entry equals the committed file; the drones are produced
+        run: |
+          python -m pip install numpy
+          export PATH="$RUNNER_TEMP/freeze/dist/convert_all/ffmpeg:$PATH"
+          python tools/release/compare_conversion.py "$RUNNER_TEMP/out/gamedata.zip" \
+            --require media/drones --near media/drones --allow gamedata/media/media.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: convert_all-windows
+          path: ${{ runner.temp }}/freeze/dist/convert_all
+          retention-days: 14

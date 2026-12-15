@@ -1,0 +1,79 @@
+{
+ "model": "obj080",
+ "material": "magicgate_meshy",
+ "source": "ascension/meshy/magicgate_concept_v1/magicgate_3d.glb",
+ "source_tris": 3026,
+ "turn": 180,
+ "fit_scale": [
+  0.6713,
+  0.6085,
+  0.85
+ ],
+ "bbox": [
+  [
+   -0.426,
+   0.0,
+   -0.455
+  ],
+  [
+   0.426,
+   1.157,
+   0.455
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -0.426,
+   0.0,
+   -0.455
+  ],
+  [
+   0.426,
+   0.898,
+   0.455
+  ]
+ ],
+ "normal_map": "magicgate_meshy_normal.png",
+ "nodes": {
+  "obj078": {
+   "part": "whole",
+   "scale": 0.7829,
+   "bbox": [
+    [
+     -0.334,
+     0.0,
+     -0.356
+    ],
+    [
+     0.334,
+     0.906,
+     0.356
+    ]
+   ]
+  },
+  "obj079": {
+   "part": "front_left",
+   "scale": 0.9412,
+   "bbox": [
+    [
+     -0.2,
+     0.0,
+     -0.152
+    ],
+    [
+     0.191,
+     1.089,
+     0.152
+    ]
+   ]
+  },
+  "obj080": {
+   "part": "whole"
+  }
+ },
+ "tris": {
+  "obj080": 3026,
+  "obj078": 3026,
+  "obj079": 1052
+ }
+}

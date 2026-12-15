@@ -1,0 +1,38 @@
+{
+ "source": "tools/blender/measure_anchors.py",
+ "frame": "mesh frame of each node: game axes, mirrored like ModelLoader, base y 0, cells",
+ "nodes": {
+  "obj121": {
+   "door": [
+    0.01,
+    0.0,
+    -1.5252
+   ],
+   "door_width": 0.48
+  },
+  "obj122": {
+   "door": [
+    0.0,
+    0.0,
+    -1.4554
+   ],
+   "door_width": 0.26
+  },
+  "obj123": {
+   "door": [
+    -0.05,
+    0.0,
+    -1.4268
+   ],
+   "door_width": 0.28
+  },
+  "obj124": {
+   "door": [
+    0.0,
+    0.0,
+    -1.5031
+   ],
+   "door_width": 0.42
+  }
+ }
+}

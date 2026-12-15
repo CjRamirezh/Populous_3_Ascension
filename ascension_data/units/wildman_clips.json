@@ -1,0 +1,55 @@
+{
+ "_doc": "Ascension 3D WILD MAN (the retargeted caveborn titan; his own banks 0-4 and 31; eat, kneel and drink have no clip yet and stay on the sprite): which baked clip (warrior.json) plays for which engine animation. OURS (docs/ascension/units.md). Keys of 'banks' are VSTART banks (gamedata/animations.json) as UnitSprite.bank holds them; the phase into the clip is driven by the sprite's own frame counter (UnitSprite._frame, the engine's +0x39), so the model changes pose on exactly the turn the sprite would. 'cycles' = how many plays of the sprite bank make one play of the clip (a 4 s idle under a 0.5 s stand bank is 8); a loop counter on the frame wrap keeps it engine-driven. 'phase' pins a 1-frame bank to one point of a clip; 'warp' re-times a clip so its key poses land on the bank's frames (UnitModels.warp). A bank not listed, or a person not of 'subtypes', is drawn with the sprite.",
+ "unit": "wildman",
+ "subtypes": [
+  1
+ ],
+ "banks": {
+  "1": {
+   "clip": "stand",
+   "anim": "S_ANIM_WILD_STAND",
+   "cycles": 8
+  },
+  "0": {
+   "clip": "run",
+   "anim": "S_ANIM_WILD_RUN",
+   "cycles": 2
+  },
+  "31": {
+   "clip": "fly",
+   "anim": "S_ANIM_WILD_FLY",
+   "cycles": 4
+  },
+  "2": {
+   "clip": "eat",
+   "anim": "S_ANIM_WILD_EAT",
+   "cycles": 16
+  },
+  "3": {
+   "clip": "kneel",
+   "anim": "S_ANIM_WILD_KNEEL",
+   "phase": 0.6
+  },
+  "4": {
+   "clip": "drink",
+   "anim": "S_ANIM_WILD_DRINK",
+   "cycles": 12
+  }
+ },
+ "overrides": [
+  {
+   "_doc": "drowning (Person.STATE_SINK) - whatever bank the sprite holds",
+   "state": 2,
+   "clip": "drown",
+   "cycles": 4
+  }
+ ],
+ "sprite_fallback": {
+  "_doc": "wild man banks deliberately left on the sprite (no clip yet)",
+  "banks": [],
+  "anims": []
+ },
+ "kinds": [
+  "wild"
+ ]
+}

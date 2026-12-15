@@ -1,0 +1,10 @@
+# Extra allowances for tools/run_tests.sh ONLY (see engine_error_allowlist.txt).
+#
+# Empty on purpose. It used to allow `!is_inside_tree()` for four calls the suite
+# made from _init(), before the SceneTree was running (test_space_does_not_press_
+# panel_tile: grab_focus + push_input x2, which therefore did nothing and passed
+# vacuously; test_building_drown: BuildingDrown.setup reading global_transform).
+# Both tests now run in the suite's deferred phase (_finish, after a process
+# frame), where the tree is live, so the errors are gone and the run_tests.sh cap
+# on them is 0. A test that needs a running tree belongs after `await
+# process_frame` in tests/run_tests.gd `_finish()`; do not add an allowance here.

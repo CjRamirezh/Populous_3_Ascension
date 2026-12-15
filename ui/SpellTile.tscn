@@ -1,0 +1,49 @@
+[gd_scene load_steps=2 format=3]
+
+; One spell tile. Path-based ext_resource on purpose — a hand-written uid://
+; once poisoned scene resolution and stopped the game booting (CLAUDE.md).
+
+[ext_resource type="Script" path="res://ui/SpellTile.gd" id="1_spelltile"]
+
+; NO root custom_minimum_size. It used to say 46x46 (the tile's old fixed size),
+; and Control caches its combined minimum: once position/size has been touched
+; outside the tree, a later custom_minimum_size is not seen, so size = 31x43
+; was clamped UP to the stale 46x46 and every 31-wide spell cell drew 1.5
+; columns wide. Every placer (SidePanel._place_tile) sets the size itself.
+[node name="SpellTile" type="Button"]
+focus_mode = 0
+toggle_mode = true
+script = ExtResource("1_spelltile")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 2.0
+offset_right = -3.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Pips" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="Icon" type="TextureRect" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Charge" type="ProgressBar" parent="Layout"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+mouse_filter = 2
+value = 0.0
+show_percentage = false

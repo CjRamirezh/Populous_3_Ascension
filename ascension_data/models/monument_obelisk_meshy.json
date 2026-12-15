@@ -1,0 +1,57 @@
+{
+ "model": "obj001",
+ "material": "monument_obelisk_meshy",
+ "source": "ascension/meshy/obelisk_concept_v1/obelisk_3d.glb",
+ "source_tris": 3078,
+ "turn": 180,
+ "fit_scale": [
+  1.0198,
+  1.1093,
+  1.0165
+ ],
+ "bbox": [
+  [
+   -0.452,
+   0.0,
+   -0.452
+  ],
+  [
+   0.452,
+   2.095,
+   0.452
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -0.452,
+   0.0,
+   -0.452
+  ],
+  [
+   0.452,
+   2.095,
+   0.452
+  ]
+ ],
+ "normal_map": "monument_obelisk_meshy_normal.png",
+ "nodes": {
+  "obj001": {
+   "part": "whole"
+  }
+ },
+ "morph": {
+  "band": [
+   0.186,
+   0.781
+  ],
+  "angles": {
+   "obj002": 0.0,
+   "obj003": -45.0,
+   "obj004": -90.0
+  },
+  "moving_vertices": 4776
+ },
+ "tris": {
+  "obj001": 3078
+ }
+}

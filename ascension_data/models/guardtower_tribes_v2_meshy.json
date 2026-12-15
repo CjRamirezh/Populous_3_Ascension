@@ -1,0 +1,309 @@
+{
+ "set": "guardtower_tribes_v2",
+ "models": [
+  "obj117",
+  "obj118",
+  "obj119",
+  "obj120"
+ ],
+ "mask_lo": 0.0392156862745098,
+ "mask_hi": 0.09411764705882353,
+ "tribes": [
+  {
+   "tile": 16,
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "dark": [
+    28,
+    35,
+    112
+   ]
+  },
+  {
+   "tile": 17,
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "dark": [
+    90,
+    10,
+    0
+   ]
+  },
+  {
+   "tile": 18,
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "dark": [
+    90,
+    65,
+    10
+   ]
+  },
+  {
+   "tile": 19,
+   "bright": [
+    35,
+    139,
+    79
+   ],
+   "dark": [
+    19,
+    76,
+    43
+   ]
+  }
+ ],
+ "per_tribe": [
+  {
+   "model": "obj117",
+   "material": "guardtower_tribes_v2_t0_tribe",
+   "models": [
+    "obj117",
+    "obj118",
+    "obj119",
+    "obj120"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.2457,
+   "panel_luma_hi": 0.4143,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_0sq2rpjl/guardtower_tribes_v2_t0_low.glb",
+   "source_tris": 8995,
+   "fit_scale": [
+    1.5386,
+    1.5931,
+    1.5386
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -0.75
+    ],
+    "deepest_x": 0.363,
+    "deepest_z": -0.135,
+    "front_median_z": 1.845
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": {
+    "marker": [
+     -0.125,
+     1.875,
+     0.0
+    ],
+    "floor_median": 1.809,
+    "floor_within_0.15": 1.0,
+    "roof_above": 2.205,
+    "cabin_wall_from_axis_at_chest": [
+     0.836,
+     0.783,
+     0.84,
+     0.793,
+     0.849,
+     0.799,
+     0.837,
+     0.789
+    ]
+   },
+   "launch": null,
+   "tris": 8995
+  },
+  {
+   "model": "obj118",
+   "material": "guardtower_tribes_v2_t1_tribe",
+   "models": [
+    "obj117",
+    "obj118",
+    "obj119",
+    "obj120"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_0sq2rpjl/guardtower_tribes_v2_t1_low.glb",
+   "source_tris": 8980,
+   "fit_scale": [
+    1.5078,
+    1.5011,
+    1.5078
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -0.75
+    ],
+    "deepest_x": 0.492,
+    "deepest_z": -0.034,
+    "front_median_z": -0.29
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": {
+    "marker": [
+     -0.125,
+     1.875,
+     0.0
+    ],
+    "floor_median": 1.863,
+    "floor_within_0.15": 1.0,
+    "roof_above": 2.283,
+    "cabin_wall_from_axis_at_chest": [
+     0.676,
+     0.661,
+     0.677,
+     0.674,
+     0.66,
+     0.673,
+     0.65,
+     0.646
+    ]
+   },
+   "launch": null,
+   "tris": 8980
+  },
+  {
+   "model": "obj119",
+   "material": "guardtower_tribes_v2_t2_tribe",
+   "models": [
+    "obj117",
+    "obj118",
+    "obj119",
+    "obj120"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_0sq2rpjl/guardtower_tribes_v2_t2_low.glb",
+   "source_tris": 8994,
+   "fit_scale": [
+    1.2407,
+    1.5173,
+    1.2407
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -0.75
+    ],
+    "deepest_x": 0.414,
+    "deepest_z": 0.029,
+    "front_median_z": -0.185
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": {
+    "marker": [
+     -0.125,
+     1.875,
+     0.0
+    ],
+    "floor_median": 1.85,
+    "floor_within_0.15": 1.0,
+    "roof_above": 2.199,
+    "cabin_wall_from_axis_at_chest": [
+     0.736,
+     0.721,
+     0.749,
+     0.722,
+     0.732,
+     0.711,
+     0.748,
+     0.709
+    ]
+   },
+   "launch": null,
+   "tris": 8994
+  },
+  {
+   "model": "obj120",
+   "material": "guardtower_tribes_v2_t3_tribe",
+   "models": [
+    "obj117",
+    "obj118",
+    "obj119",
+    "obj120"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_0sq2rpjl/guardtower_tribes_v2_t3_low.glb",
+   "source_tris": 8999,
+   "fit_scale": [
+    1.55,
+    1.6527,
+    1.55
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -0.75
+    ],
+    "deepest_x": 0.424,
+    "deepest_z": 0.199,
+    "front_median_z": -0.002
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": {
+    "marker": [
+     -0.125,
+     1.875,
+     0.0
+    ],
+    "floor_median": 1.841,
+    "floor_within_0.15": 1.0,
+    "roof_above": 2.319,
+    "cabin_wall_from_axis_at_chest": [
+     null,
+     null,
+     0.638,
+     0.68,
+     null,
+     null,
+     0.631,
+     0.68
+    ]
+   },
+   "launch": null,
+   "tris": 8999
+  }
+ ],
+ "tone_grade": {
+  "strength": 1.0,
+  "sat_gain": 0.8,
+  "val_gain": 0.72,
+  "hue_shift": 4.0
+ }
+}

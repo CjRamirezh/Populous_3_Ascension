@@ -1,0 +1,43 @@
+# CC0 1.0 Universal — public domain dedication
+
+**This applies to `docs/` only.** The engine code, the converters in `tools/`,
+and everything else in this repository are **not** licensed for reuse — see the
+note in the top-level `README.md`.
+
+To the extent possible under law, Narsil Media has waived all copyright and
+related or neighbouring rights to the documentation in this directory. The work
+is dedicated to the public domain.
+
+Canonical legal text: <https://creativecommons.org/publicdomain/zero/1.0/>
+
+## Why these are dedicated and the code is not
+
+The format notes are reverse-engineering findings about a 1998 file format. They
+are most useful when nobody has to think about licensing to cite them — the
+popre.net wiki, other reimplementation projects, and anyone writing their own
+importer should be able to lift any of it without asking or attributing.
+
+Attribution is welcome but not required. What *is* worth carrying across, if you
+reuse a decode from here, is the **confidence level** attached to it. Several of
+these fields are marked MEDIUM or LOW for good reason, and a fact repeated
+without its uncertainty is how a plausible-looking wrong decode spreads.
+
+## Provenance, so reusers know what they are getting
+
+The findings here are original to this project except where a document says
+otherwise. Two decodes built on prior community work, both credited in place:
+
+- **`models.md`** — the `PNTS`/`OBJS`/`FACS` layout was independently confirmed
+  against ALACN's extractor, [OpenPop/pop3dobj](https://github.com/OpenPop/pop3dobj).
+- **`ai-scripts.md`** — the opcode/token table comes from the community World
+  Editor's `script.h`, which carries the original compiler's reserved-word
+  table, cross-checked against the populous3.info documentation.
+
+Opcode numbers, field offsets and struct layouts are facts about a file format,
+not creative expression, and are treated as such here. The prose, the
+measurements, the verification methods and the negative results are this
+project's own, and those are what this dedication covers.
+
+**No original game data is in this repository**, in `docs/` or anywhere else.
+Populous: The Beginning is owned by EA/Bullfrog. These are notes *about* the
+format; they are not the format's contents.

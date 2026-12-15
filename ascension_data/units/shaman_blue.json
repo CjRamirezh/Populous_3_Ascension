@@ -1,0 +1,232 @@
+{
+ "unit": "shaman_blue",
+ "rig": "shaman_blue_staff.glb",
+ "vat_width": 2688,
+ "rig_vertices": 10510,
+ "vat_height": 375,
+ "mesh_vertices": 10510,
+ "triangles": 5457,
+ "source_triangles": 5457,
+ "height_m": 1.96,
+ "clips": {
+  "stand": {
+   "row": 0,
+   "frames": 24,
+   "loop": true,
+   "src": "shaman_blue.glb#Idle",
+   "fps": 7.499999701976788,
+   "travel": 0.0008
+  },
+  "walk": {
+   "row": 24,
+   "frames": 19,
+   "loop": true,
+   "src": "shaman_blue.glb#Walk",
+   "fps": 23.749999056259828,
+   "travel": 0.0068
+  },
+  "run": {
+   "row": 43,
+   "frames": 12,
+   "loop": true,
+   "src": "shaman_blue.glb#Run",
+   "fps": 24.0,
+   "travel": 0.0121
+  },
+  "cast": {
+   "row": 55,
+   "frames": 48,
+   "loop": false,
+   "src": "shaman_blue.glb#sm_cast@0-62",
+   "fps": 18.580645161290324,
+   "travel": 0.0365
+  },
+  "pray": {
+   "row": 103,
+   "frames": 16,
+   "loop": false,
+   "src": "shaman_blue.glb#sm_pray",
+   "fps": 4.033613448408682,
+   "travel": 0.0117
+  },
+  "punch": {
+   "row": 119,
+   "frames": 10,
+   "loop": false,
+   "src": "shaman_blue.glb#mx_punch",
+   "fps": 10.000000347693772,
+   "travel": 0.0
+  },
+  "kick": {
+   "row": 129,
+   "frames": 10,
+   "loop": false,
+   "src": "shaman_blue.glb#mx_kick",
+   "fps": 4.687500006548362,
+   "travel": 0.0
+  },
+  "electric": {
+   "row": 139,
+   "frames": 10,
+   "loop": true,
+   "src": "shaman_blue.glb#mx_electrocuted@1-80",
+   "fps": 3.037974683544304,
+   "travel": 0.0668
+  },
+  "spirit": {
+   "row": 149,
+   "frames": 8,
+   "loop": true,
+   "src": "shaman_blue.glb#sm_spirit",
+   "fps": 2.016806724204341,
+   "travel": 0.0146
+  },
+  "slash": {
+   "row": 157,
+   "frames": 24,
+   "loop": false,
+   "src": "shaman_blue.glb#Charged_Slash",
+   "fps": 13.84615435402776,
+   "travel": 0.0016
+  },
+  "die": {
+   "row": 181,
+   "frames": 24,
+   "loop": false,
+   "src": "shaman_blue.glb#dying",
+   "fps": 13.84615435402776,
+   "travel": 0.3956
+  },
+  "fly": {
+   "row": 205,
+   "frames": 24,
+   "loop": true,
+   "src": "shaman_blue.glb#Fall1",
+   "fps": 6.6666671376169795,
+   "travel": 0.0054
+  },
+  "knocked": {
+   "row": 229,
+   "frames": 24,
+   "loop": false,
+   "src": "shaman_blue.glb#falling_down",
+   "fps": 13.333334275233959,
+   "travel": 0.4369
+  },
+  "swim": {
+   "row": 253,
+   "frames": 24,
+   "loop": true,
+   "src": "shaman_blue.glb#Swim",
+   "fps": 6.6666671376169795,
+   "travel": 0.8931
+  },
+  "sac_charge": {
+   "row": 277,
+   "frames": 30,
+   "loop": false,
+   "src": "shaman_blue.glb#sm_sac_charge",
+   "fps": 7.563025215766278,
+   "travel": 0.0535
+  },
+  "sac_cast": {
+   "row": 307,
+   "frames": 24,
+   "loop": false,
+   "src": "shaman_blue.glb#sm_sac_cast",
+   "fps": 8.089887648576319,
+   "travel": 0.2585
+  },
+  "shock_cast": {
+   "row": 331,
+   "frames": 24,
+   "loop": false,
+   "src": "shaman_blue.glb#mx_shockwave_cast",
+   "fps": 5.000000003104408,
+   "travel": 0.0
+  },
+  "drown": {
+   "row": 355,
+   "frames": 20,
+   "loop": true,
+   "src": "shaman_blue.glb#sm_drown@40-60",
+   "fps": 24.0,
+   "travel": 0.0365
+  }
+ },
+ "bounds": [
+  [
+   -0.7894,
+   -0.3271,
+   -0.7579
+  ],
+  [
+   0.6689,
+   1.3725,
+   0.774
+  ]
+ ],
+ "mask_lo": 0.023529411764705882,
+ "mask_hi": 0.0784313725490196,
+ "panel_luma_lo": 0.1,
+ "panel_luma_hi": 0.3,
+ "tribes": [
+  {
+   "tile": 16,
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "dark": [
+    28,
+    35,
+    112
+   ]
+  },
+  {
+   "tile": 17,
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "dark": [
+    90,
+    10,
+    0
+   ]
+  },
+  {
+   "tile": 18,
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "dark": [
+    90,
+    65,
+    10
+   ]
+  },
+  {
+   "tile": 19,
+   "bright": [
+    35,
+    139,
+    79
+   ],
+   "dark": [
+    19,
+    76,
+    43
+   ]
+  }
+ ],
+ "files": {
+  "mesh": "shaman_blue_mesh.bin",
+  "vat": "shaman_blue_vat.bin",
+  "albedo": "shaman_blue_albedo.png"
+ }
+}

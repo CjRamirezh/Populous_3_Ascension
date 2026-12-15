@@ -1,0 +1,35 @@
+{
+ "source": "tools/blender/measure_anchors.py",
+ "frame": "mesh frame of each node: game axes, mirrored like ModelLoader, base y 0, cells",
+ "nodes": {
+  "obj181": {
+   "riders": [
+    [
+     0.0781,
+     0.1227,
+     -0.25
+    ],
+    [
+     -0.0781,
+     0.0496,
+     -0.125
+    ],
+    [
+     0.0781,
+     0.232,
+     -0.0312
+    ],
+    [
+     -0.0781,
+     0.0959,
+     0.125
+    ],
+    [
+     0.0781,
+     0.1311,
+     0.25
+    ]
+   ]
+  }
+ }
+}

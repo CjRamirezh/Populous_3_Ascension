@@ -1,0 +1,480 @@
+{
+ "unit": "preacher",
+ "rig": "preacher.glb",
+ "vat_width": 2384,
+ "rig_vertices": 6447,
+ "vat_height": 692,
+ "mesh_vertices": 6370,
+ "triangles": 3300,
+ "source_triangles": 4174,
+ "height_m": 1.81,
+ "clips": {
+  "stand": {
+   "row": 0,
+   "frames": 24,
+   "loop": true,
+   "src": "preacher.glb#Idle",
+   "fps": 7.499999701976788,
+   "travel": 0.0008
+  },
+  "run": {
+   "row": 24,
+   "frames": 12,
+   "loop": true,
+   "src": "preacher.glb#Run",
+   "fps": 24.0,
+   "travel": 0.0114
+  },
+  "chop": {
+   "row": 36,
+   "frames": 24,
+   "loop": true,
+   "src": "preacher.glb#Axe@80-112",
+   "fps": 18.0,
+   "travel": 0.0608
+  },
+  "hammer": {
+   "row": 60,
+   "frames": 24,
+   "loop": true,
+   "src": "preacher.glb#Hammer@6-41",
+   "fps": 16.457142857142856,
+   "travel": 0.0759
+  },
+  "carry": {
+   "row": 84,
+   "frames": 24,
+   "loop": true,
+   "src": "preacher.glb#Carry@6-58",
+   "fps": 11.076923076923077,
+   "travel": 0.0183
+  },
+  "die": {
+   "row": 108,
+   "frames": 24,
+   "loop": false,
+   "src": "preacher.glb#dying",
+   "fps": 13.84615435402776,
+   "travel": 0.372
+  },
+  "fly": {
+   "row": 132,
+   "frames": 24,
+   "loop": true,
+   "src": "preacher.glb#Fall1",
+   "fps": 6.6666671376169795,
+   "travel": 0.005
+  },
+  "knocked": {
+   "row": 156,
+   "frames": 24,
+   "loop": false,
+   "src": "preacher.glb#falling_down",
+   "fps": 13.333334275233959,
+   "travel": 0.4108
+  },
+  "swim": {
+   "row": 180,
+   "frames": 24,
+   "loop": true,
+   "src": "preacher.glb#Swim",
+   "fps": 6.6666671376169795,
+   "travel": 0.8399
+  },
+  "sit": {
+   "row": 204,
+   "frames": 24,
+   "loop": true,
+   "src": "preacher.glb#Sit",
+   "fps": 12.0,
+   "travel": 0.0
+  },
+  "punch": {
+   "row": 228,
+   "frames": 10,
+   "loop": false,
+   "src": "preacher.glb#mx_punch",
+   "fps": 10.000000347693772,
+   "travel": 0.0
+  },
+  "kick": {
+   "row": 238,
+   "frames": 10,
+   "loop": false,
+   "src": "preacher.glb#mx_kick",
+   "fps": 4.687500006548362,
+   "travel": 0.0
+  },
+  "flinch": {
+   "row": 248,
+   "frames": 8,
+   "loop": false,
+   "src": "preacher.glb#mx_flinch",
+   "fps": 6.857142594395862,
+   "travel": 0.0
+  },
+  "push": {
+   "row": 256,
+   "frames": 2,
+   "loop": false,
+   "src": "preacher.glb#mx_push",
+   "fps": 59.999994635582446,
+   "travel": 0.0
+  },
+  "pushed": {
+   "row": 258,
+   "frames": 10,
+   "loop": false,
+   "src": "preacher.glb#mx_pushed",
+   "fps": 3.333333195359624,
+   "travel": 0.0
+  },
+  "jump": {
+   "row": 268,
+   "frames": 10,
+   "loop": false,
+   "src": "preacher.glb#mx_jump",
+   "fps": 3.797468358728103,
+   "travel": 0.562
+  },
+  "throw": {
+   "row": 278,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#mx_throw",
+   "fps": 5.454545619566583,
+   "travel": 0.0
+  },
+  "electric": {
+   "row": 290,
+   "frames": 10,
+   "loop": true,
+   "src": "preacher.glb#mx_electrocuted@1-80",
+   "fps": 3.037974683544304,
+   "travel": 0.0628
+  },
+  "paddle": {
+   "row": 300,
+   "frames": 12,
+   "loop": true,
+   "src": "preacher.glb#mx_paddle",
+   "fps": 1.6589860883075385,
+   "travel": 0.0011
+  },
+  "cheer": {
+   "row": 312,
+   "frames": 12,
+   "loop": true,
+   "src": "preacher.glb#Cheer",
+   "fps": 8.181818004482052,
+   "travel": 0.0055
+  },
+  "cheer_a": {
+   "row": 324,
+   "frames": 10,
+   "loop": true,
+   "src": "preacher.glb#mx_cheer_a",
+   "fps": 3.448275790014204,
+   "travel": 0.0007
+  },
+  "cheer_b": {
+   "row": 334,
+   "frames": 12,
+   "loop": true,
+   "src": "preacher.glb#mx_cheer_b",
+   "fps": 3.185840818034112,
+   "travel": 0.0
+  },
+  "cheer_c": {
+   "row": 346,
+   "frames": 8,
+   "loop": true,
+   "src": "preacher.glb#mx_cheer_c",
+   "fps": 6.857142594395862,
+   "travel": 0.0003
+  },
+  "death": {
+   "row": 354,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#mx_death",
+   "fps": 2.6666665930806874,
+   "travel": 0.4184
+  },
+  "pushups": {
+   "row": 366,
+   "frames": 12,
+   "loop": true,
+   "src": "preacher.glb#mx_pushups",
+   "fps": 7.826086484980296,
+   "travel": 0.0067
+  },
+  "push_out": {
+   "row": 378,
+   "frames": 12,
+   "loop": true,
+   "src": "preacher.glb#mx_push_out_building",
+   "fps": 2.2499999476131065,
+   "travel": 0.4319
+  },
+  "push_stop": {
+   "row": 390,
+   "frames": 10,
+   "loop": false,
+   "src": "preacher.glb#mx_push_stop",
+   "fps": 1.9354839435353142,
+   "travel": 0.335
+  },
+  "pray": {
+   "row": 400,
+   "frames": 16,
+   "loop": true,
+   "src": "preacher.glb#sm_pray",
+   "fps": 4.033613448408682,
+   "travel": 0.0135
+  },
+  "spirit": {
+   "row": 416,
+   "frames": 8,
+   "loop": true,
+   "src": "preacher.glb#sm_spirit",
+   "fps": 2.016806724204341,
+   "travel": 0.0138
+  },
+  "scratch": {
+   "row": 424,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#Confused_Scratch@24-80",
+   "fps": 5.142857142857143,
+   "travel": 0.1329
+  },
+  "look": {
+   "row": 436,
+   "frames": 10,
+   "loop": true,
+   "src": "preacher.glb#Short_Breathe_and_Look_Around",
+   "fps": 1.595744583713577,
+   "travel": 0.0106
+  },
+  "idle3": {
+   "row": 446,
+   "frames": 12,
+   "loop": true,
+   "src": "preacher.glb#Idle_3",
+   "fps": 1.5062761746694042,
+   "travel": 0.0184
+  },
+  "idle7": {
+   "row": 458,
+   "frames": 12,
+   "loop": true,
+   "src": "preacher.glb#Idle_7",
+   "fps": 1.7224880697166054,
+   "travel": 0.0034
+  },
+  "stretch_arms": {
+   "row": 470,
+   "frames": 12,
+   "loop": true,
+   "src": "preacher.glb#mx_idle_stretch_arms",
+   "fps": 1.3533835173279967,
+   "travel": 0.0009
+  },
+  "stretch_neck": {
+   "row": 482,
+   "frames": 10,
+   "loop": true,
+   "src": "preacher.glb#mx_idle_stretch_neck",
+   "fps": 3.125000064998556,
+   "travel": 0.0031
+  },
+  "getup": {
+   "row": 492,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#mx_getup",
+   "fps": 4.444444554005797,
+   "travel": 0.0201
+  },
+  "slash": {
+   "row": 504,
+   "frames": 24,
+   "loop": false,
+   "src": "preacher.glb#Charged_Slash",
+   "fps": 13.84615435402776,
+   "travel": 0.0015
+  },
+  "preach": {
+   "row": 528,
+   "frames": 24,
+   "loop": true,
+   "src": "preacher.glb#mx_preach_a",
+   "fps": 1.1538461540114773,
+   "travel": 0.01
+  },
+  "drown": {
+   "row": 552,
+   "frames": 20,
+   "loop": true,
+   "src": "preacher.glb#sm_drown@40-60",
+   "fps": 24.0,
+   "travel": 0.0343
+  },
+  "die_back_thrown": {
+   "row": 572,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#sm_d_back_thrown@13-43",
+   "fps": 9.6,
+   "travel": 1.3196
+  },
+  "die_back_stagger": {
+   "row": 584,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#sm_d_back_stagger@22-55",
+   "fps": 8.727272727272727,
+   "travel": 0.5737
+  },
+  "die_knees_side": {
+   "row": 596,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#sm_d_knees_side@25-55",
+   "fps": 9.6,
+   "travel": 0.3469
+  },
+  "die_twist_face": {
+   "row": 608,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#sm_d_twist_face@4-24",
+   "fps": 14.4,
+   "travel": 0.4506
+  },
+  "die_crumple": {
+   "row": 620,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#sm_d_crumple@1-24",
+   "fps": 12.521739130434783,
+   "travel": 0.6066
+  },
+  "die_lightning": {
+   "row": 632,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#sm_d_lightning@22-52",
+   "fps": 9.6,
+   "travel": 0.5841
+  },
+  "die_fire": {
+   "row": 644,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#sm_d_fire@30-66",
+   "fps": 8.0,
+   "travel": 0.3418
+  },
+  "die_melee": {
+   "row": 656,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#sm_d_melee@17-50",
+   "fps": 8.727272727272727,
+   "travel": 0.6723
+  },
+  "die_blast": {
+   "row": 668,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#sm_d_blast@1-34",
+   "fps": 8.727272727272727,
+   "travel": 0.8926
+  },
+  "die_swarm": {
+   "row": 680,
+   "frames": 12,
+   "loop": false,
+   "src": "preacher.glb#sm_d_swarm@25-64",
+   "fps": 7.384615384615385,
+   "travel": 0.2978
+  }
+ },
+ "bounds": [
+  [
+   -0.7514,
+   -0.0608,
+   -0.8288
+  ],
+  [
+   0.5625,
+   1.4746,
+   0.6246
+  ]
+ ],
+ "mask_lo": 0.023529411764705882,
+ "mask_hi": 0.0784313725490196,
+ "panel_luma_lo": 0.1675,
+ "panel_luma_hi": 0.2829,
+ "tribes": [
+  {
+   "tile": 16,
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "dark": [
+    28,
+    35,
+    112
+   ]
+  },
+  {
+   "tile": 17,
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "dark": [
+    90,
+    10,
+    0
+   ]
+  },
+  {
+   "tile": 18,
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "dark": [
+    90,
+    65,
+    10
+   ]
+  },
+  {
+   "tile": 19,
+   "bright": [
+    35,
+    139,
+    79
+   ],
+   "dark": [
+    19,
+    76,
+    43
+   ]
+  }
+ ],
+ "files": {
+  "mesh": "preacher_mesh.bin",
+  "vat": "preacher_vat.bin",
+  "albedo": "preacher_albedo.png"
+ }
+}

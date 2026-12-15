@@ -1,0 +1,463 @@
+{
+ "_doc": "Ascension 3D yellow SHAMAN (her Meshy model holding her tribe's staff): which baked clip (shaman_yellow.json) plays for which engine animation. OURS (docs/ascension/units.md 'The tribal shamans'); written by tools/make_shaman_clip_tables.py. Same rules as brave_clips.json. The shaman's art is per tribe, four consecutive VSTART banks base + tribe (SpriteIds.tribe_bank; D3DPopTB.exe 0x450ea4), so every state lists all four; 'owners' makes this renderer draw only this tribe's shaman (0 blue, 1 red, 2 yellow, 3 green). A bank not listed is drawn with the sprite. 'heading' names the unit key her facing is read from first: pface, the +0x26 drawn angle Main keeps for her (walk, cast, rite, fight).",
+ "unit": "shaman_yellow",
+ "subtypes": [
+  7
+ ],
+ "kinds": [
+  "shaman"
+ ],
+ "owners": [
+  2
+ ],
+ "heading": "pface",
+ "screen_match": 1.01,
+ "upright_banks": [
+  53,
+  54,
+  55,
+  56,
+  77,
+  78,
+  79,
+  80
+ ],
+ "banks": {
+  "53": {
+   "clip": "stand",
+   "anim": "S_ANIM_SHAMEN_STAND",
+   "cycles": 10
+  },
+  "54": {
+   "clip": "stand",
+   "anim": "S_ANIM_SHAMEN_STAND",
+   "cycles": 10
+  },
+  "55": {
+   "clip": "stand",
+   "anim": "S_ANIM_SHAMEN_STAND",
+   "cycles": 10
+  },
+  "56": {
+   "clip": "stand",
+   "anim": "S_ANIM_SHAMEN_STAND",
+   "cycles": 10
+  },
+  "57": {
+   "clip": "punch",
+   "anim": "S_ANIM_SHAMEN_PUNCH",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.33,
+     0.43
+    ],
+    [
+     0.5,
+     0.6
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "58": {
+   "clip": "punch",
+   "anim": "S_ANIM_SHAMEN_PUNCH",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.33,
+     0.43
+    ],
+    [
+     0.5,
+     0.6
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "59": {
+   "clip": "punch",
+   "anim": "S_ANIM_SHAMEN_PUNCH",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.33,
+     0.43
+    ],
+    [
+     0.5,
+     0.6
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "60": {
+   "clip": "punch",
+   "anim": "S_ANIM_SHAMEN_PUNCH",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.33,
+     0.43
+    ],
+    [
+     0.5,
+     0.6
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "61": {
+   "clip": "fly",
+   "anim": "S_ANIM_SHAMEN_FLY",
+   "cycles": 4
+  },
+  "62": {
+   "clip": "fly",
+   "anim": "S_ANIM_SHAMEN_FLY",
+   "cycles": 4
+  },
+  "63": {
+   "clip": "fly",
+   "anim": "S_ANIM_SHAMEN_FLY",
+   "cycles": 4
+  },
+  "64": {
+   "clip": "fly",
+   "anim": "S_ANIM_SHAMEN_FLY",
+   "cycles": 4
+  },
+  "65": {
+   "clip": "cast",
+   "anim": "S_ANIM_SHAMEN_LEVITATE / S_ANIM_FSHAMEN_CAST",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.164,
+     0.319
+    ],
+    [
+     0.927,
+     0.511
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "66": {
+   "clip": "cast",
+   "anim": "S_ANIM_SHAMEN_LEVITATE / S_ANIM_FSHAMEN_CAST",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.164,
+     0.319
+    ],
+    [
+     0.927,
+     0.511
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "67": {
+   "clip": "cast",
+   "anim": "S_ANIM_SHAMEN_LEVITATE / S_ANIM_FSHAMEN_CAST",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.164,
+     0.319
+    ],
+    [
+     0.927,
+     0.511
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "68": {
+   "clip": "cast",
+   "anim": "S_ANIM_SHAMEN_LEVITATE / S_ANIM_FSHAMEN_CAST",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.164,
+     0.319
+    ],
+    [
+     0.927,
+     0.511
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "69": {
+   "clip": "kick",
+   "anim": "S_ANIM_FSHAMEN_KICK",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.5,
+     0.43
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "70": {
+   "clip": "kick",
+   "anim": "S_ANIM_FSHAMEN_KICK",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.5,
+     0.43
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "71": {
+   "clip": "kick",
+   "anim": "S_ANIM_FSHAMEN_KICK",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.5,
+     0.43
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "72": {
+   "clip": "kick",
+   "anim": "S_ANIM_FSHAMEN_KICK",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.5,
+     0.43
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "73": {
+   "clip": "knocked",
+   "anim": "S_ANIM_FSHAMEN_ROLL"
+  },
+  "74": {
+   "clip": "knocked",
+   "anim": "S_ANIM_FSHAMEN_ROLL"
+  },
+  "75": {
+   "clip": "knocked",
+   "anim": "S_ANIM_FSHAMEN_ROLL"
+  },
+  "76": {
+   "clip": "knocked",
+   "anim": "S_ANIM_FSHAMEN_ROLL"
+  },
+  "77": {
+   "clip": "walk",
+   "anim": "S_ANIM_SHAMEN_RUN",
+   "cycles": 1
+  },
+  "78": {
+   "clip": "walk",
+   "anim": "S_ANIM_SHAMEN_RUN",
+   "cycles": 1
+  },
+  "79": {
+   "clip": "walk",
+   "anim": "S_ANIM_SHAMEN_RUN",
+   "cycles": 1
+  },
+  "80": {
+   "clip": "walk",
+   "anim": "S_ANIM_SHAMEN_RUN",
+   "cycles": 1
+  },
+  "85": {
+   "clip": "die",
+   "anim": "S_ANIM_FSHAMEN_FALL"
+  },
+  "86": {
+   "clip": "die",
+   "anim": "S_ANIM_FSHAMEN_FALL"
+  },
+  "87": {
+   "clip": "die",
+   "anim": "S_ANIM_FSHAMEN_FALL"
+  },
+  "88": {
+   "clip": "die",
+   "anim": "S_ANIM_FSHAMEN_FALL"
+  },
+  "93": {
+   "clip": "pray",
+   "anim": "S_ANIM_SHAMEN_PRAY",
+   "phase": 0.0
+  },
+  "94": {
+   "clip": "pray",
+   "anim": "S_ANIM_SHAMEN_PRAY",
+   "phase": 0.0
+  },
+  "95": {
+   "clip": "pray",
+   "anim": "S_ANIM_SHAMEN_PRAY",
+   "phase": 0.0
+  },
+  "96": {
+   "clip": "pray",
+   "anim": "S_ANIM_SHAMEN_PRAY",
+   "phase": 0.0
+  },
+  "201": {
+   "clip": "sac_charge",
+   "anim": "SACRIFICE_CHARGE (ours)"
+  },
+  "202": {
+   "clip": "sac_charge",
+   "anim": "SACRIFICE_CHARGE (ours)"
+  },
+  "203": {
+   "clip": "sac_charge",
+   "anim": "SACRIFICE_CHARGE (ours)"
+  },
+  "204": {
+   "clip": "sac_charge",
+   "anim": "SACRIFICE_CHARGE (ours)"
+  },
+  "205": {
+   "clip": "sac_cast",
+   "anim": "SACRIFICE_CAST (ours)"
+  },
+  "206": {
+   "clip": "sac_cast",
+   "anim": "SACRIFICE_CAST (ours)"
+  },
+  "207": {
+   "clip": "sac_cast",
+   "anim": "SACRIFICE_CAST (ours)"
+  },
+  "208": {
+   "clip": "sac_cast",
+   "anim": "SACRIFICE_CAST (ours)"
+  },
+  "209": {
+   "clip": "shock_cast",
+   "anim": "SHOCKWAVE_CAST (ours)"
+  },
+  "210": {
+   "clip": "shock_cast",
+   "anim": "SHOCKWAVE_CAST (ours)"
+  },
+  "211": {
+   "clip": "shock_cast",
+   "anim": "SHOCKWAVE_CAST (ours)"
+  },
+  "212": {
+   "clip": "shock_cast",
+   "anim": "SHOCKWAVE_CAST (ours)"
+  },
+  "98": {
+   "clip": "electric",
+   "anim": "S_ANIM_SHAMAN_ELECTRIC",
+   "cycles": 6
+  }
+ },
+ "overrides": [
+  {
+   "_doc": "drowning (Person.STATE_SINK) - whatever bank the sprite holds",
+   "state": 2,
+   "clip": "drown",
+   "cycles": 4
+  }
+ ],
+ "sprite_fallback": {
+  "_doc": "shaman banks left on the sprite (no clip yet): stuck, electrocuted; and LAY 44 / RISE 45, which only her soul plays (UnitModels.forget hands the sprite over at death)",
+  "banks": [
+   81,
+   82,
+   83,
+   84
+  ],
+  "anims": [
+   "STUCK",
+   "ELECTRIC",
+   "LAY",
+   "RISE"
+  ]
+ }
+}

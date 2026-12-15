@@ -1,0 +1,118 @@
+{
+ "model": "obj000",
+ "material": "guardpost_tribe",
+ "source": "ascension/meshy/guardpost_concept_v1/guardpost_3d.glb",
+ "source_tris": 5090,
+ "turn": 180,
+ "pit": {
+  "meshy_centre": [
+   0.072,
+   -0.854,
+   -0.231
+  ],
+  "meshy_ring_radius": 0.5335,
+  "diameter": 0.62
+ },
+ "fit_scale": [
+  0.581,
+  0.581,
+  0.581
+ ],
+ "bbox": [
+  [
+   -0.51,
+   0.0,
+   -0.299
+  ],
+  [
+   0.417,
+   1.1,
+   0.566
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -0.366,
+   0.0,
+   -0.366
+  ],
+  [
+   0.366,
+   0.732,
+   0.366
+  ]
+ ],
+ "mask_lo": 0.0392156862745098,
+ "mask_hi": 0.09411764705882353,
+ "panel_luma_lo": 0.1952,
+ "panel_luma_hi": 0.4064,
+ "tribes": [
+  {
+   "tile": 16,
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "dark": [
+    28,
+    35,
+    112
+   ]
+  },
+  {
+   "tile": 17,
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "dark": [
+    90,
+    10,
+    0
+   ]
+  },
+  {
+   "tile": 18,
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "dark": [
+    90,
+    65,
+    10
+   ]
+  },
+  {
+   "tile": 19,
+   "bright": [
+    35,
+    139,
+    79
+   ],
+   "dark": [
+    19,
+    76,
+    43
+   ]
+  }
+ ],
+ "normal_map": "guardpost_tribe_normal.png",
+ "nodes": {
+  "obj000": {
+   "part": "whole"
+  }
+ },
+ "tone_grade": {
+  "strength": 1.0,
+  "sat_gain": 0.8,
+  "val_gain": 0.72,
+  "hue_shift": 4.0
+ },
+ "tris": {
+  "obj000": 5090
+ }
+}

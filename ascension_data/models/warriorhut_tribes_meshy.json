@@ -1,0 +1,295 @@
+{
+ "set": "warriorhut_tribes",
+ "models": [
+  "obj141",
+  "obj142",
+  "obj143",
+  "obj144"
+ ],
+ "mask_lo": 0.0392156862745098,
+ "mask_hi": 0.09411764705882353,
+ "tribes": [
+  {
+   "tile": 16,
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "dark": [
+    28,
+    35,
+    112
+   ]
+  },
+  {
+   "tile": 17,
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "dark": [
+    90,
+    10,
+    0
+   ]
+  },
+  {
+   "tile": 18,
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "dark": [
+    90,
+    65,
+    10
+   ]
+  },
+  {
+   "tile": 19,
+   "bright": [
+    35,
+    139,
+    79
+   ],
+   "dark": [
+    19,
+    76,
+    43
+   ]
+  }
+ ],
+ "per_tribe": [
+  {
+   "model": "obj141",
+   "material": "warriorhut_tribes_t0_tribe",
+   "models": [
+    "obj141",
+    "obj142",
+    "obj143",
+    "obj144"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1377,
+   "panel_luma_hi": 0.3942,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_pya7tl6l/warriorhut_tribes_t0_low.glb",
+   "source_tris": 11987,
+   "fit_scale": [
+    1.5337,
+    1.5337,
+    1.5337
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     0.25,
+     -1.625
+    ],
+    "deepest_x": -0.277,
+    "deepest_z": 0.819,
+    "front_median_z": -0.748
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 11987
+  },
+  {
+   "model": "obj142",
+   "material": "warriorhut_tribes_t1_tribe",
+   "models": [
+    "obj141",
+    "obj142",
+    "obj143",
+    "obj144"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_pya7tl6l/warriorhut_tribes_t1_low.glb",
+   "source_tris": 11994,
+   "fit_scale": [
+    1.6257,
+    1.6257,
+    1.6257
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     0.25,
+     -1.625
+    ],
+    "deepest_x": -0.15,
+    "deepest_z": 0.771,
+    "front_median_z": -0.654
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 11994
+  },
+  {
+   "model": "obj143",
+   "material": "warriorhut_tribes_t2_tribe",
+   "models": [
+    "obj141",
+    "obj142",
+    "obj143",
+    "obj144"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_pya7tl6l/warriorhut_tribes_t2_low.glb",
+   "source_tris": 11996,
+   "fit_scale": [
+    1.4502,
+    1.4502,
+    1.4502
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     0.25,
+     -1.625
+    ],
+    "deepest_x": -0.254,
+    "deepest_z": 1.14,
+    "front_median_z": -0.647
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 11996
+  },
+  {
+   "model": "obj144",
+   "material": "warriorhut_tribes_t3_tribe",
+   "models": [
+    "obj141",
+    "obj142",
+    "obj143",
+    "obj144"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_pya7tl6l/warriorhut_tribes_t3_low.glb",
+   "source_tris": 11997,
+   "fit_scale": [
+    1.764,
+    1.764,
+    1.764
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     0.25,
+     -1.625
+    ],
+    "deepest_x": -0.163,
+    "deepest_z": 0.974,
+    "front_median_z": -0.835
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 11997
+  }
+ ],
+ "roof_match": {
+  "reference": "obj123",
+  "reference_mean_rgb": [
+   108.5999984741211,
+   89.5999984741211,
+   73.80000305175781
+  ],
+  "per_model": {
+   "obj141": [
+    [
+     150.8000030517578,
+     112.0999984741211,
+     82.80000305175781
+    ],
+    [
+     108.5999984741211,
+     89.5999984741211,
+     73.80000305175781
+    ],
+    15368
+   ],
+   "obj142": [
+    [
+     126.9000015258789,
+     95.5999984741211,
+     72.69999694824219
+    ],
+    [
+     108.5999984741211,
+     89.5999984741211,
+     73.80000305175781
+    ],
+    11801
+   ],
+   "obj143": [
+    [
+     135.8000030517578,
+     98.19999694824219,
+     73.9000015258789
+    ],
+    [
+     108.5999984741211,
+     89.5999984741211,
+     73.80000305175781
+    ],
+    21142
+   ],
+   "obj144": [
+    [
+     109.0,
+     84.5,
+     62.400001525878906
+    ],
+    [
+     108.5999984741211,
+     89.5999984741211,
+     73.80000305175781
+    ],
+    19554
+   ]
+  }
+ },
+ "tone_grade": {
+  "strength": 1.0,
+  "sat_gain": 0.8,
+  "val_gain": 0.72,
+  "hue_shift": 4.0
+ }
+}

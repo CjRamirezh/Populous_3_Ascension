@@ -1,0 +1,45 @@
+{
+ "model": "obj089",
+ "material": "storehut_meshy",
+ "source": "ascension/meshy/storehut_concept_v1/storehut_3d.glb",
+ "source_tris": 3847,
+ "turn": 180,
+ "fit_scale": [
+  0.4733,
+  0.5257,
+  0.496
+ ],
+ "bbox": [
+  [
+   -0.449,
+   0.0,
+   -0.468
+  ],
+  [
+   0.449,
+   0.833,
+   0.468
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -0.449,
+   0.0,
+   -0.468
+  ],
+  [
+   0.449,
+   0.833,
+   0.468
+  ]
+ ],
+ "normal_map": "storehut_meshy_normal.png",
+ "nodes": {
+  "obj089": {
+   "part": "whole"
+  }
+ },
+ "tris": {
+  "obj089": 3847
+ }
+}

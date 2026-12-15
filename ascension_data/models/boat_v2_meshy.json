@@ -1,0 +1,103 @@
+{
+ "model": "obj181",
+ "material": "boat_v2_tribe",
+ "source": "scratchpad/fit_boat/boat_v2_low.glb",
+ "source_tris": 1690679,
+ "turn": 90.0,
+ "fit_scale": [
+  0.5265,
+  0.7296,
+  0.6409
+ ],
+ "bbox": [
+  [
+   -0.28,
+   0.0,
+   -0.609
+  ],
+  [
+   0.28,
+   1.113,
+   0.609
+  ]
+ ],
+ "ref_bbox": [
+  [
+   -0.28,
+   0.0,
+   -0.609
+  ],
+  [
+   0.28,
+   1.65,
+   0.609
+  ]
+ ],
+ "mask_lo": 0.0392156862745098,
+ "mask_hi": 0.09411764705882353,
+ "panel_luma_lo": 0.1753,
+ "panel_luma_hi": 0.2761,
+ "tribes": [
+  {
+   "tile": 16,
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "dark": [
+    28,
+    35,
+    112
+   ]
+  },
+  {
+   "tile": 17,
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "dark": [
+    90,
+    10,
+    0
+   ]
+  },
+  {
+   "tile": 18,
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "dark": [
+    90,
+    65,
+    10
+   ]
+  },
+  {
+   "tile": 19,
+   "bright": [
+    35,
+    139,
+    79
+   ],
+   "dark": [
+    19,
+    76,
+    43
+   ]
+  }
+ ],
+ "normal_map": "boat_v2_tribe_normal.png",
+ "nodes": {
+  "obj181": {
+   "part": "whole"
+  }
+ },
+ "tris": {
+  "obj181": 9000
+ }
+}

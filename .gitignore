@@ -1,0 +1,51 @@
+# --- The original game: never commit it, or anything converted from it ------
+# Supply your own legally owned copy. The game's first-run Setup converts it
+# into your user folder; tools/convert_assets.sh (for development) writes the
+# converted files into gamedata/ here. Both stay on your machine.
+oldgamefiles
+oldgamefiles/
+gamefiles/
+gamedata/
+*.exe
+*.dll
+*.EXE
+*.DLL
+
+# Community Populous tools (Windows binaries) and archives
+poptools/
+*.zip
+
+# --- Godot ---
+.godot/
+*.import
+export_presets.cfg
+build_info.json
+
+# --- Python ---
+__pycache__/
+*.pyc
+
+# --- Media: recordings and reference footage stay local ---
+*.mp4
+*.mov
+
+# --- Tool output, rebuilt on demand ---
+gallery/
+gallery
+/scratchpad/
+/bench/
+build/
+ascension_data/models/pregrade/
+
+# --- Editor and OS junk ---
+.DS_Store
+*.blend1
+*.blend2
+Thumbs.db
+desktop.ini
+*.swp
+*~
+*.orig
+*.rej
+.vscode/
+.idea/

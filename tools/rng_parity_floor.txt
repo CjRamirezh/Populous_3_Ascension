@@ -1,0 +1,5 @@
+# level  furthest game turn through which the RNG streams must agree (tools/verify_rng_parity.sh)
+# 2026-11-14: compared by drawer and by the exe-id <-> our-id pairing as well as turn (rng_parity.py diff)
+1 74
+3 62
+# 2026-11-26: level 3 raised 7 -> 62 by the exe-lockstep triage (docs/audit/exe-lockstep.md §7)

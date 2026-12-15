@@ -1,0 +1,300 @@
+{
+ "_doc": "Ascension 3D brave: which baked clip (brave.json) plays for which engine animation. OURS (docs/ascension/units.md). Keys of 'banks' are VSTART banks (gamedata/animations.json) as UnitSprite.bank holds them; the phase into the clip is driven by the sprite's own frame counter (UnitSprite._frame, the engine's +0x39), so the model changes pose on exactly the turn the sprite would. 'cycles' = how many plays of the sprite bank make one play of the clip (a 4 s idle under a 0.5 s stand bank is 8); a loop counter on the frame wrap keeps it engine-driven. 'phase' pins a 1-frame bank to one point of a clip; 'warp' re-times a clip so its key poses land on the bank's frames (UnitModels.warp). A bank not listed, or a person not of 'subtypes', is drawn with the sprite.",
+ "unit": "brave",
+ "subtypes": [
+  2
+ ],
+ "banks": {
+  "6": {
+   "clip": "stand",
+   "anim": "S_ANIM_BRAVE_STAND",
+   "cycles": 8,
+   "variety": [
+    {
+     "clip": "idle3",
+     "cycles": 20
+    },
+    {
+     "clip": "idle7",
+     "cycles": 17
+    },
+    {
+     "clip": "stretch_arms",
+     "cycles": 18
+    },
+    {
+     "clip": "stretch_neck",
+     "cycles": 6
+    }
+   ],
+   "variety_odds": 0.4
+  },
+  "5": {
+   "clip": "run",
+   "anim": "S_ANIM_BRAVE_RUN",
+   "cycles": 2
+  },
+  "52": {
+   "clip": "run",
+   "anim": "S_ANIM_BRAVE_FLEE",
+   "cycles": 2
+  },
+  "8": {
+   "clip": "pray",
+   "anim": "S_ANIM_BRAVE_PRAY",
+   "cycles": 1,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.3333,
+     0.3
+    ],
+    [
+     0.8333,
+     0.64
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "11": {
+   "clip": "chop",
+   "anim": "S_ANIM_BRAVE_WORK",
+   "cycles": 2
+  },
+  "9": {
+   "clip": "carry_run",
+   "anim": "S_ANIM_BRAVE_RUN_WOOD",
+   "cycles": 1
+  },
+  "10": {
+   "clip": "carry_stand",
+   "anim": "S_ANIM_BRAVE_STAND_WOOD",
+   "phase": 0.0
+  },
+  "18": {
+   "clip": "sit",
+   "anim": "S_ANIM_BRAVE_SIT",
+   "cycles": 4
+  },
+  "19": {
+   "clip": "fly",
+   "anim": "S_ANIM_BRAVE_FLY",
+   "cycles": 4
+  },
+  "37": {
+   "clip": "knocked",
+   "anim": "S_ANIM_BRAVE_ROLL"
+  },
+  "38": {
+   "clip": "death",
+   "anim": "S_ANIM_BRAVE_FALL"
+  },
+  "39": {
+   "clip": "death",
+   "anim": "S_ANIM_BRAVE_LAY",
+   "phase": 1.0
+  },
+  "89": {
+   "clip": "scratch",
+   "anim": "S_ANIM_BRAVE_SCRATCH"
+  },
+  "12": {
+   "clip": "jump",
+   "anim": "S_ANIM_BRAVE_JUMP",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.33,
+     0.25
+    ],
+    [
+     0.67,
+     0.45
+    ],
+    [
+     1,
+     0.62
+    ]
+   ]
+  },
+  "13": {
+   "clip": "punch",
+   "anim": "S_ANIM_BRAVE_PUNCH",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.33,
+     0.43
+    ],
+    [
+     0.5,
+     0.6
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "14": {
+   "clip": "flinch",
+   "anim": "S_ANIM_BRAVE_FLINCH",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.33,
+     0.25
+    ],
+    [
+     0.67,
+     0.7
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "15": {
+   "clip": "push",
+   "anim": "S_ANIM_BRAVE_PUSH"
+  },
+  "16": {
+   "clip": "pushed",
+   "anim": "S_ANIM_BRAVE_PUSHED",
+   "phase": 0.25
+  },
+  "25": {
+   "clip": "kick",
+   "anim": "S_ANIM_BRAVE_KICK",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.5,
+     0.43
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "48": {
+   "clip": "cheer_a",
+   "anim": "S_ANIM_BRAVE_CHEER_A",
+   "cycles": 5
+  },
+  "49": {
+   "clip": "cheer_b",
+   "anim": "S_ANIM_BRAVE_CHEER_B",
+   "cycles": 4
+  },
+  "50": {
+   "clip": "cheer_c",
+   "anim": "S_ANIM_BRAVE_CHEER_C",
+   "cycles": 6
+  },
+  "51": {
+   "clip": "paddle",
+   "anim": "S_ANIM_BRAVE_PADDLE",
+   "cycles": 6
+  },
+  "97": {
+   "clip": "electric",
+   "anim": "S_ANIM_BRAVE_ELECTRIC",
+   "cycles": 6
+  },
+  "40": {
+   "clip": "getup",
+   "anim": "S_ANIM_BRAVE_RISE"
+  },
+  "17": {
+   "clip": "throw",
+   "anim": "S_ANIM_BRAVE_SET_FIRE",
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     0.5,
+     0.45
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  }
+ },
+ "overrides": [
+  {
+   "flag": "fthrown",
+   "clip": "pushed",
+   "over": 0.35,
+   "phase_to": 0.5,
+   "_doc": "a shoved fighter (Combat._knock sets fthrown while the person physics flies him): the shove-reaction clip plays over the whole slide, whatever bank the sprite holds (PUSHED for two turns, then STAND), the body keeping its heading"
+  },
+  {
+   "bank": 6,
+   "stand_sub": [
+    6,
+    7
+   ],
+   "clip": "look",
+   "beat": "look",
+   "_doc": "the look-round beat (sim/Idle.gd sub 6 -> 7: heading snap, then 4..31 turns): the look clip runs once over the sim's own timer, the body keeping its heading"
+  },
+  {
+   "bank": 11,
+   "dict": "batk",
+   "field": "a8",
+   "value": 37,
+   "clip": "push_out",
+   "cycles": 16,
+   "_doc": "pulling the occupants out of a building (BuildingAttack A8_PULL = 0x25) plays the WORK bank on the attacker; the Mixamo push replaces the hammer for that step only"
+  },
+  {
+   "_doc": "the builder's hammering and an attack on a building play the WORK bank too (Construction.gd sets hammering; BuildingAttack.gd batk_pos)",
+   "bank": 11,
+   "flag": "hammering",
+   "clip": "hammer",
+   "cycles": 2
+  },
+  {
+   "bank": 11,
+   "flag": "batk_pos",
+   "clip": "hammer",
+   "cycles": 2
+  },
+  {
+   "_doc": "drowning (Person.STATE_SINK) - whatever bank the sprite holds",
+   "state": 2,
+   "clip": "drown",
+   "cycles": 4
+  }
+ ],
+ "sprite_fallback": {
+  "_doc": "banks left on the sprite: no clip for them",
+  "banks": [],
+  "anims": []
+ }
+}

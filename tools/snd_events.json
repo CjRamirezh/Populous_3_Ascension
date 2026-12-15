@@ -1,0 +1,2828 @@
+{
+ "_provenance": [
+  "SND_EVENT_* names and ids: the community Script4 patch's API dump",
+  "(github.com/TylerTheFox/Populous-The-Beginning-Script4-Documentation-Generator,",
+  "public/script4_system_spec.json, module Script4_Sound). This is the SAME",
+  "source that supplied the S_ANIM_* names in tools/s_anim_names.json, whose",
+  "ids WERE verified against a table in the retail EXE. No equivalent",
+  "sound-event table was found in D3DPopTB.exe - see docs/formats/sdt-audio.md",
+  "'Not decoded' for what was searched. So the NAMES are sourced, but the",
+  "numeric ids are UNVERIFIED against retail, and the 'groups' join below is",
+  "inference from the sample names, not a table read out of the game.",
+  "",
+  "The reported ids also self-contradict: ten values (194-203) are claimed by",
+  "two names each, and 87, 88 and 162 have no name. Treat 'events' as a roster",
+  "of names, not as an id space you can index with."
+ ],
+ "events": {
+  "SND_EVENT_NONE": 0,
+  "SND_EVENT_CHOP_WOOD": 1,
+  "SND_EVENT_STOMP": 2,
+  "SND_EVENT_EAT": 3,
+  "SND_EVENT_SPLASH": 4,
+  "SND_EVENT_CONVERT": 5,
+  "SND_EVENT_FIRE": 6,
+  "SND_EVENT_BEAMDOWN": 7,
+  "SND_EVENT_BEAMUP": 8,
+  "SND_EVENT_LAND_OOF": 9,
+  "SND_EVENT_LIFT_WOOD": 10,
+  "SND_EVENT_DROP_WOOD": 11,
+  "SND_EVENT_CONSTRUCTION": 12,
+  "SND_EVENT_PUSH": 13,
+  "SND_EVENT_PUNCH": 14,
+  "SND_EVENT_SHAMAN_DIE": 15,
+  "SND_EVENT_DIE": 16,
+  "SND_EVENT_DROWN": 17,
+  "SND_EVENT_BLDG_EXPLODE": 18,
+  "SND_EVENT_SHRAPNEL": 19,
+  "SND_EVENT_BUILD": 20,
+  "SND_EVENT_LANDSPLIT": 21,
+  "SND_EVENT_OH": 22,
+  "SND_EVENT_FOOTSTEP": 23,
+  "SND_EVENT_SHAM_SELECTED": 24,
+  "SND_EVENT_SHAM_AFFIRM": 25,
+  "SND_EVENT_SCREAM": 26,
+  "SND_EVENT_GRUNT": 27,
+  "SND_EVENT_SPOT_AMBIENT": 28,
+  "SND_EVENT_LAND_AMB_LOOP": 29,
+  "SND_EVENT_COAST_AMB_LOOP": 30,
+  "SND_EVENT_HIGH_LAND_AMB_LOOP": 31,
+  "SND_EVENT_SEA_AMB_LOOP": 32,
+  "SND_EVENT_SPACE_AMB_LOOP": 33,
+  "SND_EVENT_GHOST_DIE": 34,
+  "SND_EVENT_FIGHT_ALARM": 35,
+  "SND_EVENT_BLDG_STAMP": 36,
+  "SND_EVENT_NOBLDG_STAMP": 37,
+  "SND_EVENT_BLDG_ROTATE": 38,
+  "SND_EVENT_SWORD": 39,
+  "SND_EVENT_BIRTH": 40,
+  "SND_EVENT_BUILD_BRIDGE": 41,
+  "SND_EVENT_HYPNOTISE": 42,
+  "SND_EVENT_FLESH_HIT": 43,
+  "SND_EVENT_W_SPLASH": 44,
+  "SND_EVENT_CHARGE1": 45,
+  "SND_EVENT_CHARGE2": 46,
+  "SND_EVENT_CHARGE3": 47,
+  "SND_EVENT_CHARGE99": 48,
+  "SND_EVENT_INVIS": 49,
+  "SND_EVENT_FLESH_OUCH": 50,
+  "SND_EVENT_PREACH": 51,
+  "SND_EVENT_WOOD_STRESS": 52,
+  "SND_EVENT_INVIS_OFF": 53,
+  "SND_EVENT_SET_ALIGHT": 54,
+  "SND_EVENT_OK1": 55,
+  "SND_EVENT_OK2": 56,
+  "SND_EVENT_OK3": 57,
+  "SND_EVENT_OK99": 58,
+  "SND_EVENT_OK1_SPY": 59,
+  "SND_EVENT_OK2_SPY": 60,
+  "SND_EVENT_OK3_SPY": 61,
+  "SND_EVENT_OK99_SPY": 62,
+  "SND_EVENT_OK1_PRE": 63,
+  "SND_EVENT_OK2_PRE": 64,
+  "SND_EVENT_OK3_PRE": 65,
+  "SND_EVENT_OK99_PRE": 66,
+  "SND_EVENT_BOW2": 67,
+  "SND_EVENT_BOW3": 68,
+  "SND_EVENT_BOW99": 69,
+  "SND_EVENT_BOW2_SPY": 70,
+  "SND_EVENT_BOW3_SPY": 71,
+  "SND_EVENT_BOW99_SPY": 72,
+  "SND_EVENT_BOW2_PRE": 73,
+  "SND_EVENT_BOW3_PRE": 74,
+  "SND_EVENT_BOW99_PRE": 75,
+  "SND_EVENT_BALLOON_BREAK": 76,
+  "SND_EVENT_BOAT_BREAK": 77,
+  "SND_EVENT_BALLOON_RIDE": 78,
+  "SND_EVENT_BOAT_RIDE": 79,
+  "SND_EVENT_SEAGULL_AMBIENT": 80,
+  "SND_EVENT_ONFIRE": 81,
+  "SND_EVENT_HEADPRAY": 82,
+  "SND_EVENT_BLDG_ONFIRE": 83,
+  "SND_EVENT_SPACE_AMB": 84,
+  "SND_EVENT_ROCK_SPLASH": 85,
+  "SND_EVENT_BOW_SPY": 86,
+  "SND_EVENT_CMD_MENU_POPUP": 89,
+  "SND_EVENT_CMD_MENU_HILITE": 90,
+  "SND_EVENT_SELECT_CMD": 91,
+  "SND_EVENT_ACCEPT_CMD": 92,
+  "SND_EVENT_DO_CMDS": 93,
+  "SND_EVENT_BLDG_MENU_POPUP": 94,
+  "SND_EVENT_BLDG_MENU_SPIN": 95,
+  "SND_EVENT_SELECT_BLDG": 96,
+  "SND_EVENT_PLACE_BLDG": 97,
+  "SND_EVENT_SELECT_PEEP": 98,
+  "SND_EVENT_SNAPSHOT": 99,
+  "SND_EVENT_GUI_CLICK": 100,
+  "SND_EVENT_OPT_HILITE": 101,
+  "SND_EVENT_OPT_SELECT": 102,
+  "SND_EVENT_PORTAL_GLOW": 103,
+  "SND_EVENT_TREE_GLOW": 104,
+  "SND_EVENT_BUILDING_GLOW": 105,
+  "SND_EVENT_CONFIRM": 106,
+  "SND_EVENT_SHAMAN_RETURN": 107,
+  "SND_EVENT_WAR_LOOP": 108,
+  "SND_EVENT_PAGETURN": 109,
+  "SND_EVENT_ZOOMIN": 110,
+  "SND_EVENT_ZOOMOUT": 111,
+  "SND_EVENT_DISCOVERY": 112,
+  "SND_EVENT_DISCOVERY_START": 113,
+  "SND_EVENT_DISCOVERY_END": 114,
+  "SND_EVENT_SPELL_CLICK": 115,
+  "SND_EVENT_SHAM_DANCE": 116,
+  "SND_EVENT_SHAM_BURN": 117,
+  "SND_EVENT_SHAM_BLAST": 118,
+  "SND_EVENT_SHAM_LGHTNG": 119,
+  "SND_EVENT_SHAM_WIND": 120,
+  "SND_EVENT_SHAM_INSECT": 121,
+  "SND_EVENT_SHAM_INVIS": 122,
+  "SND_EVENT_SHAM_HYPNO": 123,
+  "SND_EVENT_SHAM_FSTORM": 124,
+  "SND_EVENT_SHAM_GHOST": 125,
+  "SND_EVENT_SHAM_ERODE": 126,
+  "SND_EVENT_SHAM_SWAMP": 127,
+  "SND_EVENT_SHAM_BRDGE": 128,
+  "SND_EVENT_SHAM_ANGEL": 129,
+  "SND_EVENT_SHAM_QUAKE": 130,
+  "SND_EVENT_SHAM_FLATTEN": 131,
+  "SND_EVENT_SHAM_VOLCANO": 132,
+  "SND_EVENT_SHAM_CONVERT": 133,
+  "SND_EVENT_SHAM_WRATH": 134,
+  "SND_EVENT_SHAM_SHIELD": 135,
+  "SND_EVENT_SHAM_BLOODLUST": 136,
+  "SND_EVENT_SHAM_TELEPORT": 137,
+  "SND_EVENT_ESHAMAN_DIE": 138,
+  "SND_EVENT_ESCREAM": 139,
+  "SND_EVENT_ESHAM_DANCE": 140,
+  "SND_EVENT_ESHAM_BURN": 141,
+  "SND_EVENT_ESHAM_BLAST": 142,
+  "SND_EVENT_ESHAM_LGHTNG": 143,
+  "SND_EVENT_ESHAM_WIND": 144,
+  "SND_EVENT_ESHAM_INSECT": 145,
+  "SND_EVENT_ESHAM_INVIS": 146,
+  "SND_EVENT_ESHAM_HYPNO": 147,
+  "SND_EVENT_ESHAM_FSTORM": 148,
+  "SND_EVENT_ESHAM_GHOST": 149,
+  "SND_EVENT_ESHAM_ERODE": 150,
+  "SND_EVENT_ESHAM_SWAMP": 151,
+  "SND_EVENT_ESHAM_BRDGE": 152,
+  "SND_EVENT_ESHAM_ANGEL": 153,
+  "SND_EVENT_ESHAM_QUAKE": 154,
+  "SND_EVENT_ESHAM_FLATTEN": 155,
+  "SND_EVENT_ESHAM_VOLCANO": 156,
+  "SND_EVENT_ESHAM_CONVERT": 157,
+  "SND_EVENT_ESHAM_WRATH": 158,
+  "SND_EVENT_ESHAM_SHIELD": 159,
+  "SND_EVENT_ESHAM_BLOODLUST": 160,
+  "SND_EVENT_ESHAM_TELEPORT": 161,
+  "SND_EVENT_REIN_BUILD": 163,
+  "SND_EVENT_REIN_ROCK": 164,
+  "SND_EVENT_SP_DANCE": 165,
+  "SND_EVENT_SP_BLAST": 166,
+  "SND_EVENT_SP_LIGHTNING": 167,
+  "SND_EVENT_SP_WHIRLWIND": 168,
+  "SND_EVENT_SP_INSECT": 169,
+  "SND_EVENT_SP_INVIS": 170,
+  "SND_EVENT_SP_HYPNO": 171,
+  "SND_EVENT_SP_FIRESTORM": 172,
+  "SND_EVENT_SP_GHOST": 173,
+  "SND_EVENT_SP_ERODE": 174,
+  "SND_EVENT_SP_SWAMP": 175,
+  "SND_EVENT_SP_LND_BRDGE": 176,
+  "SND_EVENT_SP_ANGEL": 177,
+  "SND_EVENT_SP_QUAKE": 178,
+  "SND_EVENT_SP_FLATTEN": 179,
+  "SND_EVENT_SP_VOLC_START": 180,
+  "SND_EVENT_SP_VOLC_RISE": 181,
+  "SND_EVENT_SP_WRATH": 182,
+  "SND_EVENT_EXPLOSION_1": 183,
+  "SND_EVENT_SKY_FIRE": 184,
+  "SND_EVENT_CONVERT_WILDMAN": 185,
+  "SND_EVENT_VOLCANO_FIRE": 186,
+  "SND_EVENT_FIRE_HIT": 187,
+  "SND_EVENT_SHOT_STANDARD": 188,
+  "SND_EVENT_SHOT_STANDARD_2": 189,
+  "SND_EVENT_SHOT_FIREBALL": 190,
+  "SND_EVENT_SHOT_LIGHTNING": 191,
+  "SND_EVENT_SHOT_S_WARRIOR": 192,
+  "SND_EVENT_SHOT_VOLCANO": 193,
+  "SND_EVENT_ENEMY_PREACH": 194,
+  "SND_EVENT_HELLLAND_AMB_LOOP": 194,
+  "SND_EVENT_HELLCOAST_AMB_LOOP": 195,
+  "SND_EVENT_WM_EAT2": 195,
+  "SND_EVENT_HELLHIGH_LAND_AMB_LOOP": 196,
+  "SND_EVENT_WM_DRINK2": 196,
+  "SND_EVENT_GUARD_POST": 197,
+  "SND_EVENT_HELLSEA_AMB_LOOP": 197,
+  "SND_EVENT_DISCOBLDG": 198,
+  "SND_EVENT_STONE_HEAD": 198,
+  "SND_EVENT_DISCOBLDG_START": 199,
+  "SND_EVENT_SPOT_AMBIENT2": 199,
+  "SND_EVENT_DISCOBLDG_END": 200,
+  "SND_EVENT_SHIELD": 200,
+  "SND_EVENT_DISCOBLDG_CIRC": 201,
+  "SND_EVENT_INTO_AIR": 201,
+  "SND_EVENT_ROCK_SINK": 202,
+  "SND_EVENT_TWEETS": 202,
+  "SND_EVENT_SHAMKILL_SWIRL": 203,
+  "SND_EVENT_SPOT_AMBIENT3": 203,
+  "SND_EVENT_SHAMDIE_SWIRL": 204,
+  "SND_EVENT_INTO_WWIND": 205,
+  "SND_EVENT_PLANET_WOOSH": 206,
+  "SND_EVENT_BRANCH_BREAK": 207,
+  "SND_EVENT_ICESEA_AMB_LOOP": 208,
+  "SND_EVENT_PLACE_AIRSHIP_HUT": 209,
+  "SND_EVENT_PLACE_BOAT_HUT": 210,
+  "SND_EVENT_ANGEL_APPEAR": 211,
+  "SND_EVENT_ANGEL_FALL": 212,
+  "SND_EVENT_ANGEL_LAND": 213,
+  "SND_EVENT_ANGEL_WINGFLAP": 214,
+  "SND_EVENT_ANGEL_BLAST": 215,
+  "SND_EVENT_BOOKMARK_SET": 216,
+  "SND_EVENT_BOOKMARK_GOTO": 217,
+  "SND_EVENT_CLICK": 218,
+  "SND_EVENT_NEWPLAYER": 219,
+  "SND_EVENT_NOCANDO": 220,
+  "SND_EVENT_SHAM_NOCANDO": 221,
+  "SND_EVENT_INFO_DROP": 222,
+  "SND_EVENT_INFO_BOUNCE": 223
+ },
+ "_groups_note": [
+  "Both effect banks are laid out as contiguous runs of same-subject samples,",
+  "which is how the engine can pick a random variant for one event. 'first'",
+  "and 'count' are DERIVED from the user's own bank by tools/convert_audio.py",
+  "and re-checked at convert time; if they drift, conversion fails.",
+  "",
+  "'confidence' is about the event<->group join only:",
+  "  HIGH   - the group name and the event name are the same token (modulo",
+  "           case/abbreviation) and no other group competes for that event.",
+  "  MEDIUM - no token match, but a one-to-one semantic fit with no competing",
+  "           candidate group.",
+  "  LOW    - inferred from parallel structure or position only.",
+  "  null   - not assigned. 'candidates' lists what it might be, if anything."
+ ],
+ "groups": [
+  {
+   "bank": "Soundd2",
+   "first": 0,
+   "count": 1,
+   "stem": "convert",
+   "samples": [
+    "convert"
+   ],
+   "event": "SND_EVENT_CONVERT",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 1,
+   "count": 1,
+   "stem": "erode",
+   "samples": [
+    "erode"
+   ],
+   "event": "SND_EVENT_SP_ERODE",
+   "confidence": "MEDIUM",
+   "note": "spell effect; the shaman incantation is Sv_erode"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 2,
+   "count": 1,
+   "stem": "fire",
+   "samples": [
+    "fire"
+   ],
+   "event": "SND_EVENT_FIRE",
+   "confidence": "HIGH",
+   "note": "name token; one of the four entries carrying loop points"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 3,
+   "count": 1,
+   "stem": "fireexp",
+   "samples": [
+    "Fireexp"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "fire explosion",
+   "candidates": [
+    "SND_EVENT_EXPLOSION_1",
+    "SND_EVENT_BLDG_EXPLODE"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 4,
+   "count": 3,
+   "stem": "shrap",
+   "samples": [
+    "Shrap01",
+    "Shrap02",
+    "Shrap03"
+   ],
+   "event": "SND_EVENT_SHRAPNEL",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 7,
+   "count": 1,
+   "stem": "sitespel",
+   "samples": [
+    "sitespel"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "\"site spell\" - placing a spell on the map?",
+   "candidates": [
+    "SND_EVENT_SPELL_CLICK"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 8,
+   "count": 1,
+   "stem": "skyfire",
+   "samples": [
+    "skyfire"
+   ],
+   "event": "SND_EVENT_SKY_FIRE",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 9,
+   "count": 1,
+   "stem": "snapshot",
+   "samples": [
+    "Snapshot"
+   ],
+   "event": "SND_EVENT_SNAPSHOT",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 10,
+   "count": 3,
+   "stem": "v_drwn",
+   "samples": [
+    "V_drwn01",
+    "V_drwn02",
+    "V_drwn03"
+   ],
+   "event": "SND_EVENT_DROWN",
+   "confidence": "HIGH",
+   "note": "name token (drwn)"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 13,
+   "count": 1,
+   "stem": "volrise",
+   "samples": [
+    "volrise"
+   ],
+   "event": "SND_EVENT_SP_VOLC_RISE",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 14,
+   "count": 1,
+   "stem": "volstart",
+   "samples": [
+    "volstart"
+   ],
+   "event": "SND_EVENT_SP_VOLC_START",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 15,
+   "count": 5,
+   "stem": "chop",
+   "samples": [
+    "chop1",
+    "chop2",
+    "chop3",
+    "chop4",
+    "chop5"
+   ],
+   "event": "SND_EVENT_CHOP_WOOD",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 20,
+   "count": 5,
+   "stem": "eat",
+   "samples": [
+    "Eat1",
+    "eat2",
+    "eat3",
+    "eat4",
+    "eat5"
+   ],
+   "event": "SND_EVENT_EAT",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 25,
+   "count": 1,
+   "stem": "quake",
+   "samples": [
+    "quake"
+   ],
+   "event": "SND_EVENT_SP_QUAKE",
+   "confidence": "MEDIUM",
+   "note": "spell effect; the incantation is Sv_quake"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 26,
+   "count": 7,
+   "stem": "drink",
+   "samples": [
+    "drink1",
+    "drink2",
+    "drink3",
+    "drink4",
+    "drink5",
+    "drink6",
+    "drink7"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "villager drinking; the roster has no DRINK event - note the enum has unnamed gaps at 87, 88 and 162"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 33,
+   "count": 4,
+   "stem": "sv_grnt",
+   "samples": [
+    "Sv_grnt01",
+    "Sv_grnt02",
+    "Sv_grnt03",
+    "Sv_grnt04"
+   ],
+   "event": "SND_EVENT_GRUNT",
+   "confidence": "MEDIUM",
+   "note": "Sv_ = shaman voice"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 37,
+   "count": 2,
+   "stem": "sv_scrm",
+   "samples": [
+    "Sv_scrm01",
+    "Sv_scrm02"
+   ],
+   "event": "SND_EVENT_SCREAM",
+   "confidence": "MEDIUM",
+   "note": "Sv_ = shaman voice"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 39,
+   "count": 2,
+   "stem": "sv_aff",
+   "samples": [
+    "Sv_aff01",
+    "Sv_aff02"
+   ],
+   "event": "SND_EVENT_SHAM_AFFIRM",
+   "confidence": "HIGH",
+   "note": "aff = affirm"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 41,
+   "count": 2,
+   "stem": "sv_sel",
+   "samples": [
+    "Sv_sel02",
+    "Sv_sel01"
+   ],
+   "event": "SND_EVENT_SHAM_SELECTED",
+   "confidence": "HIGH",
+   "note": "sel = selected"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 43,
+   "count": 1,
+   "stem": "ghost",
+   "samples": [
+    "ghost"
+   ],
+   "event": "SND_EVENT_SP_GHOST",
+   "confidence": "MEDIUM",
+   "note": "spell effect; the incantation is Sv_ghost"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 44,
+   "count": 1,
+   "stem": "angel",
+   "samples": [
+    "angel"
+   ],
+   "event": "SND_EVENT_ANGEL_APPEAR",
+   "confidence": "MEDIUM",
+   "note": "the other four angel samples map 1:1 to the other four ANGEL_ events"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 45,
+   "count": 20,
+   "stem": "amb",
+   "samples": [
+    "amb1001",
+    "amb1002",
+    "amb1003",
+    "amb1004",
+    "amb1005",
+    "amb1006",
+    "amb1007",
+    "amb1008",
+    "amb1009",
+    "amb1010",
+    "amb1011",
+    "amb1012",
+    "amb1013",
+    "amb1014",
+    "amb1015",
+    "amb1016",
+    "amb1017",
+    "amb1018",
+    "amb1019",
+    "amb1020"
+   ],
+   "event": "SND_EVENT_SPOT_AMBIENT",
+   "confidence": "LOW",
+   "note": "see the ambience note in sdt-audio.md"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 65,
+   "count": 3,
+   "stem": "rokrise",
+   "samples": [
+    "rokrise",
+    "rokrise2",
+    "rokrise3"
+   ],
+   "event": "SND_EVENT_REIN_ROCK",
+   "confidence": "MEDIUM",
+   "note": "reincarnation-site rock rising"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 68,
+   "count": 5,
+   "stem": "build",
+   "samples": [
+    "build1",
+    "build2",
+    "build3",
+    "build4",
+    "build5"
+   ],
+   "event": "SND_EVENT_CONSTRUCTION",
+   "confidence": "MEDIUM",
+   "note": "no competing build group"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 73,
+   "count": 1,
+   "stem": "fgtalarm",
+   "samples": [
+    "fgtalarm"
+   ],
+   "event": "SND_EVENT_FIGHT_ALARM",
+   "confidence": "HIGH",
+   "note": "name token (fgtalarm)"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 74,
+   "count": 1,
+   "stem": "bldgstmp",
+   "samples": [
+    "bldgstmp"
+   ],
+   "event": "SND_EVENT_BLDG_STAMP",
+   "confidence": "HIGH",
+   "note": "name token (bldgstmp)"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 75,
+   "count": 1,
+   "stem": "wrong",
+   "samples": [
+    "wrong"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "refusal sound",
+   "candidates": [
+    "SND_EVENT_NOCANDO",
+    "SND_EVENT_SHAM_NOCANDO"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 76,
+   "count": 1,
+   "stem": "l_bridge",
+   "samples": [
+    "l_bridge"
+   ],
+   "event": "SND_EVENT_SP_LND_BRDGE",
+   "confidence": "HIGH",
+   "note": "name token (l_bridge = land bridge)"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 77,
+   "count": 1,
+   "stem": "hypno",
+   "samples": [
+    "hypno"
+   ],
+   "event": "SND_EVENT_SP_HYPNO",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 78,
+   "count": 1,
+   "stem": "conv_bg",
+   "samples": [
+    "Conv_bg"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "\"conv_bg\" - convert background?"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 79,
+   "count": 1,
+   "stem": "confirm",
+   "samples": [
+    "confirm"
+   ],
+   "event": "SND_EVENT_CONFIRM",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 80,
+   "count": 3,
+   "stem": "w_wtr",
+   "samples": [
+    "w_wtr03",
+    "w_wtr02",
+    "w_wtr01"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "water sound",
+   "candidates": [
+    "SND_EVENT_W_SPLASH"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 83,
+   "count": 1,
+   "stem": "invis",
+   "samples": [
+    "Invis"
+   ],
+   "event": "SND_EVENT_INVIS",
+   "confidence": "HIGH",
+   "note": "name token; pairs with Invisoff/INVIS_OFF"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 84,
+   "count": 1,
+   "stem": "warloop",
+   "samples": [
+    "warloop"
+   ],
+   "event": "SND_EVENT_WAR_LOOP",
+   "confidence": "HIGH",
+   "note": "name token; carries loop points"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 85,
+   "count": 1,
+   "stem": "sham_rtn",
+   "samples": [
+    "sham_rtn"
+   ],
+   "event": "SND_EVENT_SHAMAN_RETURN",
+   "confidence": "HIGH",
+   "note": "name token (sham_rtn)"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 86,
+   "count": 1,
+   "stem": "volcfire",
+   "samples": [
+    "Volcfire"
+   ],
+   "event": "SND_EVENT_VOLCANO_FIRE",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 87,
+   "count": 2,
+   "stem": "ghostdi",
+   "samples": [
+    "ghostdi3",
+    "ghostdi2"
+   ],
+   "event": "SND_EVENT_GHOST_DIE",
+   "confidence": "HIGH",
+   "note": "name token; ghostdi2/3 and ghostdie are one event"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 89,
+   "count": 1,
+   "stem": "ghostdie",
+   "samples": [
+    "ghostdie"
+   ],
+   "event": "SND_EVENT_GHOST_DIE",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 90,
+   "count": 3,
+   "stem": "wstress",
+   "samples": [
+    "Wstress3",
+    "Wstress2",
+    "Wstress1"
+   ],
+   "event": "SND_EVENT_WOOD_STRESS",
+   "confidence": "HIGH",
+   "note": "name token (Wstress)"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 93,
+   "count": 2,
+   "stem": "wexp",
+   "samples": [
+    "Wexp2",
+    "Wexp1"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "\"Wexp\" - wood explode? whirlwind explode?"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 95,
+   "count": 6,
+   "stem": "volbrst",
+   "samples": [
+    "Volbrst6",
+    "volbrst2",
+    "volbrst3",
+    "Volbrst4",
+    "Volbrst5",
+    "volbrst1"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "volcano burst",
+   "candidates": [
+    "SND_EVENT_SHOT_VOLCANO"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 101,
+   "count": 5,
+   "stem": "blast",
+   "samples": [
+    "blast5",
+    "blast2",
+    "blast3",
+    "blast4",
+    "blast"
+   ],
+   "event": "SND_EVENT_SP_BLAST",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 106,
+   "count": 4,
+   "stem": "blastexp",
+   "samples": [
+    "blastexp",
+    "blastexp2",
+    "blastexp3",
+    "blastexp4"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "blast explosion",
+   "candidates": [
+    "SND_EVENT_EXPLOSION_1"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 110,
+   "count": 1,
+   "stem": "rotate",
+   "samples": [
+    "rotate"
+   ],
+   "event": "SND_EVENT_BLDG_ROTATE",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 111,
+   "count": 6,
+   "stem": "swamp",
+   "samples": [
+    "Swamp06",
+    "swamp02",
+    "Swamp03",
+    "Swamp04",
+    "Swamp05",
+    "swamp01"
+   ],
+   "event": "SND_EVENT_SP_SWAMP",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 117,
+   "count": 1,
+   "stem": "invisoff",
+   "samples": [
+    "Invisoff"
+   ],
+   "event": "SND_EVENT_INVIS_OFF",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 118,
+   "count": 4,
+   "stem": "alight",
+   "samples": [
+    "Alight04",
+    "Alight02",
+    "Alight03",
+    "Alight01"
+   ],
+   "event": "SND_EVENT_SET_ALIGHT",
+   "confidence": "HIGH",
+   "note": "name token (Alight)"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 122,
+   "count": 7,
+   "stem": "v_land",
+   "samples": [
+    "v_land01",
+    "v_land02",
+    "v_land03",
+    "v_land04",
+    "v_land05",
+    "v_land06",
+    "v_land07"
+   ],
+   "event": "SND_EVENT_LAND_OOF",
+   "confidence": "MEDIUM",
+   "note": "v_ = person voice; landing grunt"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 129,
+   "count": 15,
+   "stem": "v_die",
+   "samples": [
+    "v_die015",
+    "v_die002",
+    "v_die003",
+    "v_die004",
+    "v_die005",
+    "v_die006",
+    "v_die007",
+    "v_die008",
+    "v_die009",
+    "v_die010",
+    "v_die011",
+    "v_die012",
+    "v_die013",
+    "v_die014",
+    "v_die001"
+   ],
+   "event": "SND_EVENT_DIE",
+   "confidence": "MEDIUM",
+   "note": "v_ = person voice; 15 death variants"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 144,
+   "count": 1,
+   "stem": "pageturn",
+   "samples": [
+    "Pageturn"
+   ],
+   "event": "SND_EVENT_PAGETURN",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 145,
+   "count": 1,
+   "stem": "sel_spel",
+   "samples": [
+    "Sel_spel"
+   ],
+   "event": "SND_EVENT_SPELL_CLICK",
+   "confidence": "MEDIUM",
+   "note": "Sel_spel = select spell"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 146,
+   "count": 1,
+   "stem": "sel_bldg",
+   "samples": [
+    "Sel_bldg"
+   ],
+   "event": "SND_EVENT_SELECT_BLDG",
+   "confidence": "HIGH",
+   "note": "Sel_bldg = select building"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 147,
+   "count": 1,
+   "stem": "zoom_out",
+   "samples": [
+    "Zoom_out"
+   ],
+   "event": "SND_EVENT_ZOOMOUT",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 148,
+   "count": 1,
+   "stem": "zoom_in",
+   "samples": [
+    "Zoom_in"
+   ],
+   "event": "SND_EVENT_ZOOMIN",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 149,
+   "count": 1,
+   "stem": "selectfe",
+   "samples": [
+    "selectfe"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "\"selectfe\" - front-end select?",
+   "candidates": [
+    "SND_EVENT_OPT_SELECT",
+    "SND_EVENT_OPT_HILITE"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 150,
+   "count": 5,
+   "stem": "amb_m",
+   "samples": [
+    "amb_m1005",
+    "amb_m1002",
+    "amb_m1003",
+    "amb_m1004",
+    "amb_m1001"
+   ],
+   "event": "SND_EVENT_HIGH_LAND_AMB_LOOP",
+   "confidence": "LOW",
+   "note": "see the ambience note in sdt-audio.md"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 155,
+   "count": 6,
+   "stem": "amb_w",
+   "samples": [
+    "amb_w1006",
+    "amb_w1002",
+    "amb_w1003",
+    "amb_w1004",
+    "amb_w1005",
+    "amb_w1001"
+   ],
+   "event": "SND_EVENT_COAST_AMB_LOOP",
+   "confidence": "LOW",
+   "note": "see the ambience note in sdt-audio.md"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 161,
+   "count": 6,
+   "stem": "amb",
+   "samples": [
+    "amb2006",
+    "amb2002",
+    "amb2003",
+    "amb2004",
+    "amb2005",
+    "amb2001"
+   ],
+   "event": "SND_EVENT_LAND_AMB_LOOP",
+   "confidence": "LOW",
+   "note": "see the ambience note in sdt-audio.md"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 167,
+   "count": 1,
+   "stem": "discoend",
+   "samples": [
+    "discoend"
+   ],
+   "event": "SND_EVENT_DISCOVERY_END",
+   "confidence": "HIGH",
+   "note": "name token (discoend)"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 168,
+   "count": 1,
+   "stem": "discopop",
+   "samples": [
+    "discopop"
+   ],
+   "event": "SND_EVENT_DISCOVERY",
+   "confidence": "HIGH",
+   "note": "name token (discopop); pairs with disco_bldg_pop"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 169,
+   "count": 1,
+   "stem": "discosky",
+   "samples": [
+    "discosky"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "\"discosky\"",
+   "candidates": [
+    "SND_EVENT_DISCOVERY_START"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 170,
+   "count": 7,
+   "stem": "v_bow",
+   "samples": [
+    "v_bow001",
+    "v_bow002",
+    "v_bow003",
+    "v_bow004",
+    "v_bow005",
+    "v_bow006",
+    "v_bow007"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "brave bow; the BOW2/BOW3/BOW99 split is unresolved",
+   "candidates": [
+    "SND_EVENT_BOW99"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 177,
+   "count": 3,
+   "stem": "v_bow2",
+   "samples": [
+    "v_bow2_001",
+    "v_bow2_002",
+    "v_bow2_003"
+   ],
+   "event": "SND_EVENT_BOW2",
+   "confidence": "MEDIUM",
+   "note": "v_bow2 -> BOW2"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 180,
+   "count": 3,
+   "stem": "v_bow3",
+   "samples": [
+    "v_bow3_001",
+    "v_bow3_002",
+    "v_bow3_003"
+   ],
+   "event": "SND_EVENT_BOW3",
+   "confidence": "MEDIUM",
+   "note": "v_bow3 -> BOW3"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 183,
+   "count": 2,
+   "stem": "v_ok2",
+   "samples": [
+    "v_ok2_001",
+    "v_ok2_002"
+   ],
+   "event": "SND_EVENT_OK2",
+   "confidence": "MEDIUM",
+   "note": "v_ok2 -> OK2"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 185,
+   "count": 2,
+   "stem": "v_ok3",
+   "samples": [
+    "v_ok3_001",
+    "v_ok3_002"
+   ],
+   "event": "SND_EVENT_OK3",
+   "confidence": "MEDIUM",
+   "note": "v_ok3 -> OK3"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 187,
+   "count": 2,
+   "stem": "lghtng",
+   "samples": [
+    "Lghtng",
+    "Lghtng2"
+   ],
+   "event": "SND_EVENT_SP_LIGHTNING",
+   "confidence": "MEDIUM",
+   "note": "Lghtng = lightning; spell effect"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 189,
+   "count": 1,
+   "stem": "bloonpop",
+   "samples": [
+    "bloonpop"
+   ],
+   "event": "SND_EVENT_BALLOON_BREAK",
+   "confidence": "HIGH",
+   "note": "bloonpop = balloon pop"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 190,
+   "count": 1,
+   "stem": "boatexp",
+   "samples": [
+    "boatexp"
+   ],
+   "event": "SND_EVENT_BOAT_BREAK",
+   "confidence": "HIGH",
+   "note": "boatexp = boat explode"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 191,
+   "count": 5,
+   "stem": "v_ok",
+   "samples": [
+    "v_ok005",
+    "v_ok002",
+    "v_ok003",
+    "v_ok004",
+    "v_ok001"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "brave acknowledge; the OK1/OK99 split is unresolved",
+   "candidates": [
+    "SND_EVENT_OK1",
+    "SND_EVENT_OK99"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 196,
+   "count": 3,
+   "stem": "v_spy_bow",
+   "samples": [
+    "v_spy_bow001",
+    "v_spy_bow002",
+    "v_spy_bow003"
+   ],
+   "event": "SND_EVENT_BOW_SPY",
+   "confidence": "MEDIUM",
+   "note": "v_spy_ = spy voice"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 199,
+   "count": 2,
+   "stem": "v_spy_bow2",
+   "samples": [
+    "v_spy_bow2_001",
+    "v_spy_bow2_002"
+   ],
+   "event": "SND_EVENT_BOW2_SPY",
+   "confidence": "MEDIUM",
+   "note": "v_spy_bow2 -> BOW2_SPY"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 201,
+   "count": 4,
+   "stem": "v_spy_ok",
+   "samples": [
+    "v_spy_ok001",
+    "v_spy_ok002",
+    "v_spy_ok003",
+    "v_spy_ok004"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "spy acknowledge",
+   "candidates": [
+    "SND_EVENT_OK1_SPY",
+    "SND_EVENT_OK99_SPY"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 205,
+   "count": 2,
+   "stem": "v_spy_ok2",
+   "samples": [
+    "v_spy_ok2_001",
+    "v_spy_ok2_002"
+   ],
+   "event": "SND_EVENT_OK2_SPY",
+   "confidence": "MEDIUM",
+   "note": "v_spy_ok2 -> OK2_SPY"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 207,
+   "count": 4,
+   "stem": "v_pre_bow",
+   "samples": [
+    "v_pre_bow001",
+    "v_pre_bow002",
+    "v_pre_bow003",
+    "v_pre_bow004"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "preacher bow",
+   "candidates": [
+    "SND_EVENT_BOW2_PRE",
+    "SND_EVENT_BOW3_PRE",
+    "SND_EVENT_BOW99_PRE"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 211,
+   "count": 4,
+   "stem": "v_pre_ok",
+   "samples": [
+    "v_pre_ok001",
+    "v_pre_ok002",
+    "v_pre_ok003",
+    "v_pre_ok004"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "preacher acknowledge",
+   "candidates": [
+    "SND_EVENT_OK1_PRE",
+    "SND_EVENT_OK2_PRE",
+    "SND_EVENT_OK3_PRE",
+    "SND_EVENT_OK99_PRE"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 215,
+   "count": 4,
+   "stem": "v_pre_pre",
+   "samples": [
+    "v_pre_pre001",
+    "v_pre_pre002",
+    "v_pre_pre003",
+    "v_pre_pre004"
+   ],
+   "event": "SND_EVENT_PREACH",
+   "confidence": "HIGH",
+   "note": "v_pre_pre = preacher preaching; the En_ copy is ENEMY_PREACH"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 219,
+   "count": 2,
+   "stem": "sv_blast",
+   "samples": [
+    "Sv_blast",
+    "Sv_blast2"
+   ],
+   "event": "SND_EVENT_SHAM_BLAST",
+   "confidence": "HIGH",
+   "note": "Sv_ = shaman voice"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 221,
+   "count": 2,
+   "stem": "sv_bolt",
+   "samples": [
+    "Sv_bolt",
+    "Sv_bolt2"
+   ],
+   "event": "SND_EVENT_SHAM_LGHTNG",
+   "confidence": "MEDIUM",
+   "note": "bolt = lightning bolt"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 223,
+   "count": 2,
+   "stem": "sv_bridge",
+   "samples": [
+    "Sv_bridge",
+    "Sv_bridge2"
+   ],
+   "event": "SND_EVENT_SHAM_BRDGE",
+   "confidence": "HIGH",
+   "note": "Sv_ = shaman voice"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 225,
+   "count": 2,
+   "stem": "sv_dance",
+   "samples": [
+    "Sv_dance",
+    "Sv_dance2"
+   ],
+   "event": "SND_EVENT_SHAM_DANCE",
+   "confidence": "HIGH",
+   "note": "the only Sv_ sample with no spell of that name; the roster has SHAM_DANCE"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 227,
+   "count": 1,
+   "stem": "sv_die",
+   "samples": [
+    "Sv_die"
+   ],
+   "event": "SND_EVENT_SHAMAN_DIE",
+   "confidence": "HIGH",
+   "note": "Sv_die"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 228,
+   "count": 2,
+   "stem": "sv_erode",
+   "samples": [
+    "Sv_erode",
+    "Sv_erode2"
+   ],
+   "event": "SND_EVENT_SHAM_ERODE",
+   "confidence": "HIGH",
+   "note": "Sv_ = shaman voice"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 230,
+   "count": 2,
+   "stem": "sv_flat",
+   "samples": [
+    "Sv_flat",
+    "Sv_flat2"
+   ],
+   "event": "SND_EVENT_SHAM_FLATTEN",
+   "confidence": "HIGH",
+   "note": "flat = flatten"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 232,
+   "count": 2,
+   "stem": "sv_fstm",
+   "samples": [
+    "Sv_fstm",
+    "Sv_fstm2"
+   ],
+   "event": "SND_EVENT_SHAM_FSTORM",
+   "confidence": "HIGH",
+   "note": "fstm = firestorm"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 234,
+   "count": 2,
+   "stem": "sv_ghost",
+   "samples": [
+    "Sv_ghost",
+    "Sv_ghost2"
+   ],
+   "event": "SND_EVENT_SHAM_GHOST",
+   "confidence": "HIGH",
+   "note": "Sv_ = shaman voice"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 236,
+   "count": 2,
+   "stem": "sv_hypno",
+   "samples": [
+    "Sv_hypno",
+    "Sv_hypno2"
+   ],
+   "event": "SND_EVENT_SHAM_HYPNO",
+   "confidence": "HIGH",
+   "note": "Sv_ = shaman voice"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 238,
+   "count": 2,
+   "stem": "sv_insect",
+   "samples": [
+    "Sv_insect",
+    "Sv_insect2"
+   ],
+   "event": "SND_EVENT_SHAM_INSECT",
+   "confidence": "HIGH",
+   "note": "Sv_ = shaman voice"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 240,
+   "count": 2,
+   "stem": "sv_invis",
+   "samples": [
+    "Sv_invis",
+    "Sv_invis2"
+   ],
+   "event": "SND_EVENT_SHAM_INVIS",
+   "confidence": "HIGH",
+   "note": "Sv_ = shaman voice"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 242,
+   "count": 2,
+   "stem": "sv_quake",
+   "samples": [
+    "Sv_quake",
+    "Sv_quake2"
+   ],
+   "event": "SND_EVENT_SHAM_QUAKE",
+   "confidence": "HIGH",
+   "note": "Sv_ = shaman voice"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 244,
+   "count": 2,
+   "stem": "sv_swamp",
+   "samples": [
+    "Sv_swamp",
+    "Sv_swamp2"
+   ],
+   "event": "SND_EVENT_SHAM_SWAMP",
+   "confidence": "HIGH",
+   "note": "Sv_ = shaman voice"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 246,
+   "count": 2,
+   "stem": "sv_wind",
+   "samples": [
+    "Sv_wind",
+    "Sv_wind2"
+   ],
+   "event": "SND_EVENT_SHAM_WIND",
+   "confidence": "HIGH",
+   "note": "wind = whirlwind/tornado"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 248,
+   "count": 2,
+   "stem": "sv_volc",
+   "samples": [
+    "Sv_volc2",
+    "Sv_volc"
+   ],
+   "event": "SND_EVENT_SHAM_VOLCANO",
+   "confidence": "HIGH",
+   "note": "volc = volcano"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 250,
+   "count": 2,
+   "stem": "sv_angel",
+   "samples": [
+    "Sv_angel2",
+    "Sv_angel"
+   ],
+   "event": "SND_EVENT_SHAM_ANGEL",
+   "confidence": "HIGH",
+   "note": "angel = angel of death"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 252,
+   "count": 3,
+   "stem": "v_onfire",
+   "samples": [
+    "v_onfire01",
+    "v_onfire02",
+    "v_onfire03"
+   ],
+   "event": "SND_EVENT_ONFIRE",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 255,
+   "count": 14,
+   "stem": "oh",
+   "samples": [
+    "oh001",
+    "oh002",
+    "oh003",
+    "oh004",
+    "oh005",
+    "oh006",
+    "oh007",
+    "oh008",
+    "oh009",
+    "oh010",
+    "oh011",
+    "oh012",
+    "oh013",
+    "oh014"
+   ],
+   "event": "SND_EVENT_OH",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 269,
+   "count": 4,
+   "stem": "v_hdprey",
+   "samples": [
+    "v_hdprey01",
+    "v_hdprey02",
+    "v_hdprey03",
+    "v_hdprey04"
+   ],
+   "event": "SND_EVENT_HEADPRAY",
+   "confidence": "MEDIUM",
+   "note": "hdprey = head pray"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 273,
+   "count": 4,
+   "stem": "stomp",
+   "samples": [
+    "Stomp4",
+    "stomp2",
+    "Stomp3",
+    "stomp"
+   ],
+   "event": "SND_EVENT_STOMP",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 277,
+   "count": 2,
+   "stem": "wdrop",
+   "samples": [
+    "Wdrop01",
+    "Wdrop02"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "\"Wdrop\" - water drop",
+   "candidates": [
+    "SND_EVENT_W_SPLASH"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 279,
+   "count": 7,
+   "stem": "amb_gull",
+   "samples": [
+    "amb_gull001",
+    "amb_gull002",
+    "amb_gull003",
+    "amb_gull004",
+    "amb_gull005",
+    "amb_gull006",
+    "amb_gull007"
+   ],
+   "event": "SND_EVENT_SEAGULL_AMBIENT",
+   "confidence": "HIGH",
+   "note": "gull = seagull"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 286,
+   "count": 2,
+   "stem": "en_sv_blast",
+   "samples": [
+    "En_Sv_blast",
+    "En_Sv_blast2"
+   ],
+   "event": "SND_EVENT_ESHAM_BLAST",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 288,
+   "count": 2,
+   "stem": "en_sv_angel",
+   "samples": [
+    "En_Sv_angel2",
+    "En_Sv_angel"
+   ],
+   "event": "SND_EVENT_ESHAM_ANGEL",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 290,
+   "count": 2,
+   "stem": "en_sv_bolt",
+   "samples": [
+    "En_Sv_bolt",
+    "En_Sv_bolt2"
+   ],
+   "event": "SND_EVENT_ESHAM_LGHTNG",
+   "confidence": "MEDIUM",
+   "note": "En_ = enemy shaman; bolt = lightning"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 292,
+   "count": 2,
+   "stem": "en_sv_bridge",
+   "samples": [
+    "En_Sv_bridge",
+    "En_Sv_bridge2"
+   ],
+   "event": "SND_EVENT_ESHAM_BRDGE",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 294,
+   "count": 2,
+   "stem": "en_sv_dance",
+   "samples": [
+    "En_Sv_dance",
+    "En_Sv_dance2"
+   ],
+   "event": "SND_EVENT_ESHAM_DANCE",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 296,
+   "count": 1,
+   "stem": "en_sv_die",
+   "samples": [
+    "En_Sv_die"
+   ],
+   "event": "SND_EVENT_ESHAMAN_DIE",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 297,
+   "count": 2,
+   "stem": "en_sv_erode",
+   "samples": [
+    "En_Sv_erode",
+    "En_Sv_erode2"
+   ],
+   "event": "SND_EVENT_ESHAM_ERODE",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 299,
+   "count": 2,
+   "stem": "en_sv_flat",
+   "samples": [
+    "En_Sv_flat",
+    "En_Sv_flat2"
+   ],
+   "event": "SND_EVENT_ESHAM_FLATTEN",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 301,
+   "count": 2,
+   "stem": "en_sv_fstm",
+   "samples": [
+    "En_Sv_fstm",
+    "En_Sv_fstm2"
+   ],
+   "event": "SND_EVENT_ESHAM_FSTORM",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 303,
+   "count": 2,
+   "stem": "en_sv_ghost",
+   "samples": [
+    "En_Sv_ghost",
+    "En_Sv_ghost2"
+   ],
+   "event": "SND_EVENT_ESHAM_GHOST",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 305,
+   "count": 4,
+   "stem": "en_sv_grunt",
+   "samples": [
+    "En_Sv_grunt01",
+    "En_Sv_grunt02",
+    "En_Sv_grunt03",
+    "En_Sv_grunt04"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "enemy shaman grunt; the roster has no ESHAM_GRUNT"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 309,
+   "count": 2,
+   "stem": "en_sv_hypno",
+   "samples": [
+    "En_Sv_hypno",
+    "En_Sv_hypno2"
+   ],
+   "event": "SND_EVENT_ESHAM_HYPNO",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 311,
+   "count": 2,
+   "stem": "en_sv_insect",
+   "samples": [
+    "En_Sv_insect",
+    "En_Sv_insect2"
+   ],
+   "event": "SND_EVENT_ESHAM_INSECT",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 313,
+   "count": 2,
+   "stem": "en_sv_invis",
+   "samples": [
+    "En_Sv_invis",
+    "En_Sv_invis2"
+   ],
+   "event": "SND_EVENT_ESHAM_INVIS",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 315,
+   "count": 2,
+   "stem": "en_sv_quake",
+   "samples": [
+    "En_Sv_quake",
+    "En_Sv_quake2"
+   ],
+   "event": "SND_EVENT_ESHAM_QUAKE",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 317,
+   "count": 2,
+   "stem": "en_sv_scrm",
+   "samples": [
+    "En_Sv_Scrm01",
+    "En_Sv_Scrm02"
+   ],
+   "event": "SND_EVENT_ESCREAM",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman; scrm = scream"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 319,
+   "count": 2,
+   "stem": "en_sv_swamp",
+   "samples": [
+    "En_Sv_swamp",
+    "En_Sv_swamp2"
+   ],
+   "event": "SND_EVENT_ESHAM_SWAMP",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 321,
+   "count": 2,
+   "stem": "en_sv_volc",
+   "samples": [
+    "En_Sv_volc",
+    "En_Sv_volc2"
+   ],
+   "event": "SND_EVENT_ESHAM_VOLCANO",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 323,
+   "count": 2,
+   "stem": "en_sv_wind",
+   "samples": [
+    "En_Sv_wind",
+    "En_Sv_wind2"
+   ],
+   "event": "SND_EVENT_ESHAM_WIND",
+   "confidence": "HIGH",
+   "note": "En_ = enemy shaman"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 325,
+   "count": 7,
+   "stem": "amb_spc",
+   "samples": [
+    "amb_spc007",
+    "amb_spc002",
+    "amb_spc003",
+    "amb_spc004",
+    "amb_spc005",
+    "amb_spc006",
+    "amb_spc001"
+   ],
+   "event": "SND_EVENT_SPACE_AMB_LOOP",
+   "confidence": "LOW",
+   "note": "spc = space; see the ambience note"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 332,
+   "count": 4,
+   "stem": "amb_sea",
+   "samples": [
+    "amb_sea01",
+    "amb_sea02",
+    "amb_sea03",
+    "amb_sea04"
+   ],
+   "event": "SND_EVENT_SEA_AMB_LOOP",
+   "confidence": "MEDIUM",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 336,
+   "count": 3,
+   "stem": "bouldersplash",
+   "samples": [
+    "Bouldersplash01",
+    "Bouldersplash02",
+    "Bouldersplash03"
+   ],
+   "event": "SND_EVENT_ROCK_SPLASH",
+   "confidence": "MEDIUM",
+   "note": "boulder splash"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 339,
+   "count": 4,
+   "stem": "wm_drink",
+   "samples": [
+    "Wm_drink02",
+    "Wm_drink03",
+    "Wm_drink04",
+    "Wm_drink01"
+   ],
+   "event": "SND_EVENT_WM_DRINK2",
+   "confidence": "HIGH",
+   "note": "Wm_ = wild man; corroborated by S_ANIM_WILD_DRINK"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 343,
+   "count": 4,
+   "stem": "wm_eat",
+   "samples": [
+    "Wm_eat01",
+    "Wm_eat02",
+    "Wm_eat03",
+    "Wm_eat04"
+   ],
+   "event": "SND_EVENT_WM_EAT2",
+   "confidence": "HIGH",
+   "note": "Wm_ = wild man; corroborated by S_ANIM_WILD_EAT"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 347,
+   "count": 4,
+   "stem": "en_v_pre_pre",
+   "samples": [
+    "En_v_pre_pre001",
+    "En_v_pre_pre002",
+    "En_v_pre_pre003",
+    "En_v_pre_pre004"
+   ],
+   "event": "SND_EVENT_ENEMY_PREACH",
+   "confidence": "HIGH",
+   "note": "En_v_pre_pre = enemy preacher preaching"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 351,
+   "count": 1,
+   "stem": "birth_temp",
+   "samples": [
+    "birth_temp1"
+   ],
+   "event": "SND_EVENT_BIRTH",
+   "confidence": "MEDIUM",
+   "note": "birth_temp = birth at the temple"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 352,
+   "count": 4,
+   "stem": "wind",
+   "samples": [
+    "Wind_01",
+    "Wind_02",
+    "Wind_03",
+    "Wind_04"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "wind",
+   "candidates": [
+    "SND_EVENT_SP_WHIRLWIND"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 356,
+   "count": 4,
+   "stem": "swarm",
+   "samples": [
+    "Swarm_04",
+    "Swarm_02",
+    "Swarm_03",
+    "Swarm_01"
+   ],
+   "event": "SND_EVENT_SP_INSECT",
+   "confidence": "MEDIUM",
+   "note": "swarm = insect swarm; spell effect"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 360,
+   "count": 4,
+   "stem": "guard",
+   "samples": [
+    "Guard_04",
+    "Guard_02",
+    "Guard_03",
+    "Guard_01"
+   ],
+   "event": "SND_EVENT_GUARD_POST",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 364,
+   "count": 4,
+   "stem": "fire",
+   "samples": [
+    "Fire_04",
+    "Fire_02",
+    "Fire_03",
+    "Fire_01"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "Fire_01-04 one-shots; SND_EVENT_FIRE is the looping entry at 2"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 368,
+   "count": 4,
+   "stem": "bldg_fire",
+   "samples": [
+    "Bldg_fire04",
+    "Bldg_fire02",
+    "Bldg_fire03",
+    "Bldg_fire01"
+   ],
+   "event": "SND_EVENT_BLDG_ONFIRE",
+   "confidence": "HIGH",
+   "note": "name token (Bldg_fire)"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 372,
+   "count": 20,
+   "stem": "amb",
+   "samples": [
+    "amb4020",
+    "amb4002",
+    "amb4003",
+    "amb4004",
+    "amb4005",
+    "amb4006",
+    "amb4007",
+    "amb4008",
+    "amb4009",
+    "amb4010",
+    "amb4011",
+    "amb4012",
+    "amb4013",
+    "amb4014",
+    "amb4015",
+    "amb4016",
+    "amb4017",
+    "amb4018",
+    "amb4019",
+    "amb4001"
+   ],
+   "event": "SND_EVENT_SPOT_AMBIENT2",
+   "confidence": "LOW",
+   "note": "see the ambience note in sdt-audio.md"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 392,
+   "count": 1,
+   "stem": "shield",
+   "samples": [
+    "Shield"
+   ],
+   "event": "SND_EVENT_SHIELD",
+   "confidence": "HIGH",
+   "note": "name token; carries loop points"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 393,
+   "count": 2,
+   "stem": "v_intoair",
+   "samples": [
+    "v_intoair01",
+    "v_intoair02"
+   ],
+   "event": "SND_EVENT_INTO_AIR",
+   "confidence": "HIGH",
+   "note": "name token (v_intoair)"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 395,
+   "count": 3,
+   "stem": "roksink",
+   "samples": [
+    "roksink",
+    "roksink2",
+    "roksink3"
+   ],
+   "event": "SND_EVENT_ROCK_SINK",
+   "confidence": "HIGH",
+   "note": "name token (roksink)"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 398,
+   "count": 5,
+   "stem": "stonehead",
+   "samples": [
+    "Stonehead",
+    "Stonehead2",
+    "Stonehead3",
+    "Stonehead4",
+    "Stonehead5"
+   ],
+   "event": "SND_EVENT_STONE_HEAD",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 403,
+   "count": 10,
+   "stem": "amb",
+   "samples": [
+    "amb5001",
+    "amb5002",
+    "amb5003",
+    "amb5004",
+    "amb5005",
+    "amb5006",
+    "amb5007",
+    "amb5008",
+    "amb5009",
+    "amb5010"
+   ],
+   "event": "SND_EVENT_SPOT_AMBIENT3",
+   "confidence": "LOW",
+   "note": "see the ambience note in sdt-audio.md"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 413,
+   "count": 5,
+   "stem": "amb_hellsea",
+   "samples": [
+    "amb_hellsea01",
+    "amb_hellsea02",
+    "amb_hellsea03",
+    "amb_hellsea04",
+    "amb_hellsea05"
+   ],
+   "event": "SND_EVENT_HELLSEA_AMB_LOOP",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 418,
+   "count": 6,
+   "stem": "ambhell",
+   "samples": [
+    "ambhell2001",
+    "ambhell2002",
+    "ambhell2003",
+    "ambhell2004",
+    "ambhell2005",
+    "ambhell2006"
+   ],
+   "event": "SND_EVENT_HELLLAND_AMB_LOOP",
+   "confidence": "LOW",
+   "note": "see the ambience note in sdt-audio.md"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 424,
+   "count": 6,
+   "stem": "amb_hellw",
+   "samples": [
+    "amb_hellw1006",
+    "amb_hellw1002",
+    "amb_hellw1003",
+    "amb_hellw1004",
+    "amb_hellw1005",
+    "amb_hellw1001"
+   ],
+   "event": "SND_EVENT_HELLCOAST_AMB_LOOP",
+   "confidence": "LOW",
+   "note": "see the ambience note in sdt-audio.md"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 430,
+   "count": 5,
+   "stem": "amb_hellm",
+   "samples": [
+    "amb_hellm1001",
+    "amb_hellm1002",
+    "amb_hellm1003",
+    "amb_hellm1004",
+    "amb_hellm1005"
+   ],
+   "event": "SND_EVENT_HELLHIGH_LAND_AMB_LOOP",
+   "confidence": "LOW",
+   "note": "see the ambience note in sdt-audio.md"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 435,
+   "count": 1,
+   "stem": "disco_bldg_path",
+   "samples": [
+    "disco_bldg_path"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "disco_bldg_path",
+   "candidates": [
+    "SND_EVENT_DISCOBLDG_START"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 436,
+   "count": 1,
+   "stem": "disco_bldg_end",
+   "samples": [
+    "disco_bldg_end"
+   ],
+   "event": "SND_EVENT_DISCOBLDG_END",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 437,
+   "count": 1,
+   "stem": "disco_bldg_circ",
+   "samples": [
+    "disco_bldg_circ"
+   ],
+   "event": "SND_EVENT_DISCOBLDG_CIRC",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 438,
+   "count": 1,
+   "stem": "disco_bldg_pop",
+   "samples": [
+    "disco_bldg_pop"
+   ],
+   "event": "SND_EVENT_DISCOBLDG",
+   "confidence": "MEDIUM",
+   "note": "pop mirrors discopop -> DISCOVERY"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 439,
+   "count": 1,
+   "stem": "tweets",
+   "samples": [
+    "tweets"
+   ],
+   "event": "SND_EVENT_TWEETS",
+   "confidence": "HIGH",
+   "note": "name token; carries loop points"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 440,
+   "count": 1,
+   "stem": "swirl",
+   "samples": [
+    "swirl"
+   ],
+   "event": "SND_EVENT_SHAMKILL_SWIRL",
+   "confidence": "MEDIUM",
+   "note": "swirl vs badswirl mirrors SHAMKILL vs SHAMDIE"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 441,
+   "count": 10,
+   "stem": "spacey",
+   "samples": [
+    "spacey10",
+    "spacey05",
+    "spacey06",
+    "spacey07",
+    "spacey08",
+    "spacey09",
+    "spacey04",
+    "spacey03",
+    "spacey02",
+    "spacey01"
+   ],
+   "event": "SND_EVENT_SPACE_AMB",
+   "confidence": "LOW",
+   "note": "see the ambience note in sdt-audio.md"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 451,
+   "count": 1,
+   "stem": "badswirl",
+   "samples": [
+    "badswirl"
+   ],
+   "event": "SND_EVENT_SHAMDIE_SWIRL",
+   "confidence": "MEDIUM",
+   "note": "badswirl = the bad outcome"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 452,
+   "count": 8,
+   "stem": "v_intowind",
+   "samples": [
+    "v_intowind01",
+    "v_intowind02",
+    "v_intowind03",
+    "v_intowind04",
+    "v_intowind05",
+    "v_intowind06",
+    "v_intowind07",
+    "v_intowind08"
+   ],
+   "event": "SND_EVENT_INTO_WWIND",
+   "confidence": "HIGH",
+   "note": "v_intowind = into whirlwind"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 460,
+   "count": 6,
+   "stem": "amb_w",
+   "samples": [
+    "amb_w2001",
+    "amb_w2002",
+    "amb_w2003",
+    "amb_w2004",
+    "amb_w2005",
+    "amb_w2006"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "a second water-ambience set",
+   "candidates": [
+    "SND_EVENT_ICESEA_AMB_LOOP"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 466,
+   "count": 4,
+   "stem": "branch_off",
+   "samples": [
+    "branch_off01",
+    "branch_off02",
+    "Branch_off03",
+    "Branch_off04"
+   ],
+   "event": "SND_EVENT_BRANCH_BREAK",
+   "confidence": "MEDIUM",
+   "note": "branch_off"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 470,
+   "count": 2,
+   "stem": "angeld",
+   "samples": [
+    "AngelD1",
+    "AngelD2"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "\"AngelD1/D2\""
+  },
+  {
+   "bank": "Soundd2",
+   "first": 472,
+   "count": 1,
+   "stem": "angelfall",
+   "samples": [
+    "Angelfall"
+   ],
+   "event": "SND_EVENT_ANGEL_FALL",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 473,
+   "count": 1,
+   "stem": "angelland",
+   "samples": [
+    "Angelland"
+   ],
+   "event": "SND_EVENT_ANGEL_LAND",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 474,
+   "count": 1,
+   "stem": "angelwing",
+   "samples": [
+    "AngelWing2"
+   ],
+   "event": "SND_EVENT_ANGEL_WINGFLAP",
+   "confidence": "HIGH",
+   "note": "AngelWing"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 475,
+   "count": 2,
+   "stem": "bell",
+   "samples": [
+    "bell1",
+    "bell3"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "bell1/bell3"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 477,
+   "count": 1,
+   "stem": "angelblast",
+   "samples": [
+    "Angelblast"
+   ],
+   "event": "SND_EVENT_ANGEL_BLAST",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 478,
+   "count": 1,
+   "stem": "bookmark_set",
+   "samples": [
+    "bookmark_set2"
+   ],
+   "event": "SND_EVENT_BOOKMARK_SET",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 479,
+   "count": 1,
+   "stem": "bookmark_ret",
+   "samples": [
+    "bookmark_ret2"
+   ],
+   "event": "SND_EVENT_BOOKMARK_GOTO",
+   "confidence": "MEDIUM",
+   "note": "bookmark_ret = return to bookmark"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 480,
+   "count": 1,
+   "stem": "landb",
+   "samples": [
+    "Landb2"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "\"Landb2\"",
+   "candidates": [
+    "SND_EVENT_LANDSPLIT",
+    "SND_EVENT_BUILD_BRIDGE"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 481,
+   "count": 1,
+   "stem": "newplayer",
+   "samples": [
+    "newplayer2"
+   ],
+   "event": "SND_EVENT_NEWPLAYER",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 482,
+   "count": 1,
+   "stem": "noentry",
+   "samples": [
+    "noentry"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "refusal sound",
+   "candidates": [
+    "SND_EVENT_NOCANDO",
+    "SND_EVENT_SHAM_NOCANDO"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 483,
+   "count": 4,
+   "stem": "boatrid",
+   "samples": [
+    "boatrid_1",
+    "boatrid_2",
+    "boatrid_3",
+    "boatrid_4"
+   ],
+   "event": "SND_EVENT_BOAT_RIDE",
+   "confidence": "HIGH",
+   "note": "boatrid = boat ride"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 487,
+   "count": 4,
+   "stem": "bloonrid",
+   "samples": [
+    "bloonrid_4",
+    "bloonrid_2",
+    "bloonrid_3",
+    "bloonrid_1"
+   ],
+   "event": "SND_EVENT_BALLOON_RIDE",
+   "confidence": "HIGH",
+   "note": "bloonrid = balloon ride"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 491,
+   "count": 2,
+   "stem": "sv_yes",
+   "samples": [
+    "Sv_yes2",
+    "Sv_yes3"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "Sv_yes2/3 - a second shaman affirmative set",
+   "candidates": [
+    "SND_EVENT_SHAM_AFFIRM"
+   ]
+  },
+  {
+   "bank": "Soundd2",
+   "first": 493,
+   "count": 1,
+   "stem": "infobnc",
+   "samples": [
+    "infobnc"
+   ],
+   "event": "SND_EVENT_INFO_BOUNCE",
+   "confidence": "HIGH",
+   "note": "infobnc"
+  },
+  {
+   "bank": "Soundd2",
+   "first": 494,
+   "count": 1,
+   "stem": "infodrp",
+   "samples": [
+    "infodrp"
+   ],
+   "event": "SND_EVENT_INFO_DROP",
+   "confidence": "HIGH",
+   "note": "infodrp"
+  },
+  {
+   "bank": "POPfightnew",
+   "first": 0,
+   "count": 8,
+   "stem": "punch",
+   "samples": [
+    "Punch31",
+    "Punch21",
+    "Punch11",
+    "punch5",
+    "punch4",
+    "punch3",
+    "punch2",
+    "Punch1"
+   ],
+   "event": "SND_EVENT_PUNCH",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "POPfightnew",
+   "first": 8,
+   "count": 7,
+   "stem": "v_hit",
+   "samples": [
+    "v_hit10",
+    "v_hit09",
+    "v_hit08",
+    "v_hit06",
+    "v_hit05",
+    "v_hit02",
+    "v_hit01"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "the voice on being hit",
+   "candidates": [
+    "SND_EVENT_FLESH_OUCH",
+    "SND_EVENT_FLESH_HIT"
+   ]
+  },
+  {
+   "bank": "POPfightnew",
+   "first": 15,
+   "count": 7,
+   "stem": "swords",
+   "samples": [
+    "swords8",
+    "swords6",
+    "swords4",
+    "swords3",
+    "swords2",
+    "swords10",
+    "swords1"
+   ],
+   "event": "SND_EVENT_SWORD",
+   "confidence": "HIGH",
+   "note": "name token"
+  },
+  {
+   "bank": "POPfightnew",
+   "first": 22,
+   "count": 5,
+   "stem": "sw_flsh",
+   "samples": [
+    "sw_flsh6",
+    "sw_flsh5",
+    "sw_flsh3",
+    "sw_flsh2",
+    "sw_flsh1"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "\"sw_flsh\" - sword in flesh",
+   "candidates": [
+    "SND_EVENT_FLESH_HIT",
+    "SND_EVENT_FLESH_OUCH"
+   ]
+  },
+  {
+   "bank": "POPfightnew",
+   "first": 27,
+   "count": 1,
+   "stem": "charge",
+   "samples": [
+    "charge01"
+   ],
+   "event": null,
+   "confidence": null,
+   "note": "\"charge01\"",
+   "candidates": [
+    "SND_EVENT_CHARGE1"
+   ]
+  },
+  {
+   "bank": "POPfightnew",
+   "first": 28,
+   "count": 1,
+   "stem": "attk99",
+   "samples": [
+    "Attk99_a"
+   ],
+   "event": "SND_EVENT_CHARGE99",
+   "confidence": "MEDIUM",
+   "note": "Attk99 -> CHARGE99"
+  },
+  {
+   "bank": "POPfightnew",
+   "first": 29,
+   "count": 3,
+   "stem": "attk03",
+   "samples": [
+    "Attk03_c",
+    "Attk03_b",
+    "Attk03_a"
+   ],
+   "event": "SND_EVENT_CHARGE3",
+   "confidence": "MEDIUM",
+   "note": "Attk03 -> CHARGE3"
+  },
+  {
+   "bank": "POPfightnew",
+   "first": 32,
+   "count": 2,
+   "stem": "attk02",
+   "samples": [
+    "Attk02_c",
+    "Attk02_b"
+   ],
+   "event": "SND_EVENT_CHARGE2",
+   "confidence": "MEDIUM",
+   "note": "Attk02 -> CHARGE2"
+  },
+  {
+   "bank": "POPfightnew",
+   "first": 34,
+   "count": 3,
+   "stem": "attk01",
+   "samples": [
+    "Attk01_c",
+    "Attk01_b",
+    "Attk01_a"
+   ],
+   "event": "SND_EVENT_CHARGE1",
+   "confidence": "MEDIUM",
+   "note": "Attk01 -> CHARGE1"
+  }
+ ]
+}

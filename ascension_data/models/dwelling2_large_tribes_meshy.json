@@ -1,0 +1,233 @@
+{
+ "set": "dwelling2_large_tribes",
+ "models": [
+  "obj159",
+  "obj162",
+  "obj165",
+  "obj168"
+ ],
+ "mask_lo": 0.0392156862745098,
+ "mask_hi": 0.09411764705882353,
+ "tribes": [
+  {
+   "tile": 16,
+   "bright": [
+    51,
+    63,
+    203
+   ],
+   "dark": [
+    28,
+    35,
+    112
+   ]
+  },
+  {
+   "tile": 17,
+   "bright": [
+    163,
+    19,
+    0
+   ],
+   "dark": [
+    90,
+    10,
+    0
+   ]
+  },
+  {
+   "tile": 18,
+   "bright": [
+    163,
+    119,
+    19
+   ],
+   "dark": [
+    90,
+    65,
+    10
+   ]
+  },
+  {
+   "tile": 19,
+   "bright": [
+    35,
+    139,
+    79
+   ],
+   "dark": [
+    19,
+    76,
+    43
+   ]
+  }
+ ],
+ "per_tribe": [
+  {
+   "model": "obj159",
+   "material": "dwelling2_large_tribes_t0_tribe",
+   "models": [
+    "obj159",
+    "obj160",
+    "obj161",
+    "obj162"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.3398,
+   "panel_luma_hi": 0.5012,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_zv7bgkce/dwelling2_large_tribes_t0_low.glb",
+   "source_tris": 12486,
+   "fit_scale": [
+    1.6452,
+    1.609,
+    1.6452
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -1.75
+    ],
+    "deepest_x": 0.07,
+    "deepest_z": 0.672,
+    "front_median_z": -0.183
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 12486
+  },
+  {
+   "model": "obj162",
+   "material": "dwelling2_large_tribes_t1_tribe",
+   "models": [
+    "obj159",
+    "obj160",
+    "obj161",
+    "obj162"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_zv7bgkce/dwelling2_large_tribes_t1_low.glb",
+   "source_tris": 12496,
+   "fit_scale": [
+    1.5418,
+    1.4877,
+    1.5418
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -1.75
+    ],
+    "deepest_x": 0.141,
+    "deepest_z": -0.141,
+    "front_median_z": -0.349
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 12496
+  },
+  {
+   "model": "obj165",
+   "material": "dwelling2_large_tribes_t2_tribe",
+   "models": [
+    "obj159",
+    "obj160",
+    "obj161",
+    "obj162"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_zv7bgkce/dwelling2_large_tribes_t2_low.glb",
+   "source_tris": 12496,
+   "fit_scale": [
+    1.5461,
+    1.6762,
+    1.5461
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -1.75
+    ],
+    "deepest_x": -0.07,
+    "deepest_z": -0.065,
+    "front_median_z": -0.07
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 12496
+  },
+  {
+   "model": "obj168",
+   "material": "dwelling2_large_tribes_t3_tribe",
+   "models": [
+    "obj159",
+    "obj160",
+    "obj161",
+    "obj162"
+   ],
+   "mask_lo": 0.0392156862745098,
+   "mask_hi": 0.09411764705882353,
+   "panel_luma_lo": 0.1,
+   "panel_luma_hi": 0.3,
+   "source": "/var/folders/9n/fsdvy9_53x1g9hrvxwbv8ysr0000gn/T/fit_tribes_zv7bgkce/dwelling2_large_tribes_t3_low.glb",
+   "source_tris": 12496,
+   "fit_scale": [
+    1.53,
+    1.766,
+    1.53
+   ],
+   "shift": [
+    0.0,
+    0.0
+   ],
+   "doorway": {
+    "door": [
+     -0.0,
+     -1.75
+    ],
+    "deepest_x": -0.0,
+    "deepest_z": 0.025,
+    "front_median_z": -0.913
+   },
+   "discs": [],
+   "roof_caps": [],
+   "glyphs_baked": 0,
+   "lookout": null,
+   "launch": null,
+   "tris": 12496
+  }
+ ],
+ "tone_grade": {
+  "strength": 1.0,
+  "sat_gain": 0.8,
+  "val_gain": 0.72,
+  "hue_shift": 4.0
+ }
+}
