@@ -16,6 +16,7 @@ func run(t) -> void:
 	_constants(t)
 	_manifest(t)
 	_game_dir(t)
+	_folder_dialog(t)
 	_lines_and_commands(t)
 	_mount(t)
 	_launch_args(t)
@@ -131,6 +132,15 @@ func _game_dir(t) -> void:
 		t.skipped += 1
 		print("  skip: the retail folder is not in this checkout")
 	t.eq(Model.find_game([base + "/nope", base]).get("dir", ""), "", "find: a candidate that fails the hash is not found")
+
+
+func _folder_dialog(t) -> void:
+	# The macOS system panel never reports the choice (SetupModel.use_native_dialog).
+	t.check(not Model.use_native_dialog("macOS", true), "macOS browses with Godot's own dialog")
+	t.check(Model.use_native_dialog("Windows", true), "Windows browses with the system dialog")
+	t.check(not Model.use_native_dialog("Windows", false), "no system dialog: Godot's own")
+	t.check(FileAccess.get_file_as_string("res://ui/SetupScreen.gd").contains(
+		"if Model.use_native_dialog(OS.get_name(),"), "Browse asks use_native_dialog")
 
 
 func _lines_and_commands(t) -> void:

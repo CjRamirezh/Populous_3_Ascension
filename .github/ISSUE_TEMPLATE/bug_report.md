@@ -38,7 +38,7 @@ labels: bug
 
 - Windows: `%APPDATA%\Populous Ascension\`
   (paste that into the Explorer address bar)
-- macOS source builds: `~/Library/Application Support/Populous Ascension/`
+- macOS: `~/Library/Application Support/Populous Ascension/`
   (Finder: Go > Go to Folder...)
 
 Please do not attach any files from your copy of the original game.

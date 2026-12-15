@@ -319,7 +319,8 @@ func _choose_dir(dir: String, auto := false) -> void:
 func _on_browse() -> void:
 	var start := game_dir if game_dir != "" else (OS.get_environment("USERPROFILE") \
 		if OS.get_name() == "Windows" else OS.get_environment("HOME"))
-	if DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
+	if Model.use_native_dialog(OS.get_name(),
+			DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE)):
 		DisplayServer.file_dialog_show("Choose the Populous: The Beginning folder", start, "",
 			false, DisplayServer.FILE_DIALOG_MODE_OPEN_DIR, PackedStringArray(),
 			func(ok: bool, paths: PackedStringArray, _f: int):

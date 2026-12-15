@@ -116,6 +116,15 @@ static func check_game_dir(dir: String, exe_sha := EXE_SHA256,
 	return out
 
 
+# Whether Browse may open the system's own folder dialog. Never on macOS: Godot
+# 4.6.3's file_dialog_show opens the panel there, but the panel closes without the
+# callback ever running (2026-12-15, macOS 26.4; the same in a bare project, with a
+# lambda or a method), so the choice was lost and setup could not go on. Godot's
+# own FileDialog is used instead.
+static func use_native_dialog(os_name: String, has_native: bool) -> bool:
+	return has_native and os_name != "macOS"
+
+
 # ---- finding the game ---------------------------------------------------------
 
 # The install path out of `reg query ... /v path` output, or "".
