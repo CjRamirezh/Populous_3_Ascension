@@ -100,6 +100,10 @@ static var save_slot_at := -1
 static var save_slot_no := 0
 static var load_slot_at := -1
 static var load_slot_no := 0
+# --menu-load-slot-at T slot: the player's own Load — the game paused, then the
+# pause menu's action with its loading screen (menu_action).
+static var menu_load_at := -1
+static var menu_load_no := 0
 # --load-file-at T path: the same begin_load a slot gets, from a named file —
 # how a harness loads a save of the OTHER campaign, whose slots that
 # campaign's Load list never shows (SaveGame.slot_path is per campaign).
@@ -133,7 +137,7 @@ static func parse_args(a: PackedStringArray) -> void:
 	_args_parsed = true
 	for i in a.size():
 		if a[i] in ["--deterministic", "--save-at", "--dump-at", "--dump-ticks", "--load-save",
-				"--save-slot-at", "--load-slot-at", "--load-file-at"]:
+				"--save-slot-at", "--load-slot-at", "--menu-load-slot-at", "--load-file-at"]:
 			deterministic = true
 		if a[i] == "--save-at" and i + 2 < a.size():
 			save_at = int(a[i + 1])
@@ -156,6 +160,9 @@ static func parse_args(a: PackedStringArray) -> void:
 		elif a[i] == "--load-slot-at" and i + 2 < a.size():
 			load_slot_at = int(a[i + 1])
 			load_slot_no = int(a[i + 2])
+		elif a[i] == "--menu-load-slot-at" and i + 2 < a.size():
+			menu_load_at = int(a[i + 1])
+			menu_load_no = int(a[i + 2])
 		elif a[i] == "--pause-action-at" and i + 2 < a.size():
 			pause_action_at = int(a[i + 1])
 			pause_action = a[i + 2]
@@ -391,28 +398,33 @@ static func begin_load(main: Object, n: int, screen := false) -> bool:
 
 
 # `screen`: a load from the menu draws the loading screen first, as
-# FUN_00427730 does (0x427854, "Loading..."); the tree stays paused until the
-# reload so nothing ticks in between. The harness hook loads at once.
+# FUN_00427730 does (0x427854, "Loading..."). Those are drawn FRAMES of the
+# level being left, and physics_hook runs at the top of every one of them, so
+# the load is armed only in the step that reloads the scene: armed earlier,
+# the old scene takes the snapshot and the reload then opens the level from
+# its start.
 static func begin_load_path(main: Object, path: String, screen := false) -> bool:
 	var h := header(path)
-	var lv := String(h.get("level_res", ""))
-	if lv == "":
+	if String(h.get("level_res", "")) == "":
 		return false
+	var go := func():
+		arm_load(path, h, main.get_script())
+		main.get_tree().paused = false
+		main.get_tree().reload_current_scene()
+	if screen and main.has_method("_loading_then"):
+		main.call("_loading_then", 0x427854, go)
+	else:
+		go.call()
+	return true
+
+
+# The load is pending from here: the next scene's first frame pours `path`.
+static func arm_load(path: String, h: Dictionary, scr: Object) -> void:
 	load_path = path
 	_loaded = false
-	var scr = main.get_script()
 	restore_campaign(h, scr)
 	scr.set("_front_end_passed", true)
 	scr.set("_front_end_choice", "")
-	if screen and main.has_method("_loading_then"):
-		var tree: SceneTree = main.get_tree()
-		main.call("_loading_then", 0x427854, func():
-			tree.paused = false
-			tree.reload_current_scene())
-		return true
-	main.get_tree().paused = false
-	main.get_tree().reload_current_scene()
-	return true
 
 
 # FUN_00427730 step 2 for a save's header `h`, onto `scr` (Main's script, whose
@@ -535,6 +547,11 @@ static func physics_hook(main: Object) -> bool:
 		load_slot_at = -1
 		if begin_load(main, load_slot_no):
 			return true                     # the scene is going: nothing more this tick
+	if menu_load_at >= 0 and t >= menu_load_at:
+		menu_load_at = -1
+		main.call("_set_paused", true)
+		menu_action(main, "load_slot", menu_load_no, "")
+		return true
 	if load_file_at >= 0 and t >= load_file_at:
 		load_file_at = -1
 		if begin_load_path(main, load_file_path):

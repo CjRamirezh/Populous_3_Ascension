@@ -8,9 +8,10 @@
 # Run A plays `level` headless, saves into slot 1 at `save_tick` through the
 # same path the pause menu's Save takes (SaveGame.save_slot), and dumps every
 # field of the game at save_tick + turns. Run B starts the same level, loads
-# slot 1 at tick 2 through the pause menu's Load path (SaveGame.begin_load: a
-# scene reload, the level rebuilt from its files, the snapshot poured over
-# it), and dumps at the same tick. The two dumps must be identical except for
+# slot 1 at tick 2 through the pause menu's own Load (SaveGame.menu_action: the
+# game paused, the loading screen's drawn frames, a scene reload, the level
+# rebuilt from its files, the snapshot poured over it), and dumps at the same
+# tick. The two dumps must be identical except for
 # SaveGame.DUMP_IGNORE (wall-clock timers, profilers, render caches).
 #
 # Both runs use the harness's --deterministic mode (implied by the save flags):
@@ -102,7 +103,7 @@ run A "${COMMON[@]}" "${A_START[@]}" ${A_EXTRA_ARGS[@]+"${A_EXTRA_ARGS[@]}"} --s
 grep "SAVE_WRITE\|SAVE_SLOT" "$TMP/A.txt" | cut -c1-200
 # B must not inherit progress A wrote: the slot alone brings it back.
 rm -f "$TMP/save/campaign.cfg" "$TMP/save/campaign_uw.cfg"
-B_LOAD=(--load-slot-at 2 1)
+B_LOAD=(--menu-load-slot-at 2 1)
 [ -n "${CROSS:-}" ] && B_LOAD=(--load-file-at 2 "$TMP/save/${PFX}01.sav")
 run B "${COMMON[@]}" "${B_START[@]}" "${B_LOAD[@]}" ${B_EXTRA_ARGS[@]+"${B_EXTRA_ARGS[@]}"} --dump-at "$END_T" "$TMP/B.dump"
 grep "SAVE_LOAD records" "$TMP/B.txt" | cut -c1-200

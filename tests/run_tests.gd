@@ -537,6 +537,7 @@ func _init() -> void:
 	_run("test_route_failure_cache")
 	_run("test_campaign")
 	_run("test_hints_once")
+	_run("test_menu_load_armed_at_reload")
 	_run("test_campaign_planets")
 	_run("test_campaign_start_buildings")
 	_run("test_campaign_start_oracle")
@@ -38552,6 +38553,40 @@ func test_hints_once() -> void:
 	# New Game zeroes it.
 	e.new_game()
 	eq(e.hints, 0, "a new game zeroes the word")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+# The pause menu's Load draws its loading screen over the OLD level for some
+# frames, and physics_hook runs in each: the load must not be pending until the
+# step that reloads the scene, or the old level takes the snapshot and the
+# reload opens the level from its start.
+func test_menu_load_armed_at_reload() -> void:
+	var SG = load("res://sim/SaveGame.gd")
+	var path := "user://test_menu_load.sav"
+	var f := FileAccess.open_compressed(path, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	f.store_pascal_string(SG.MAGIC)
+	f.store_32(SG.VERSION)
+	f.store_var({"level_res": "res://gamedata/levl2001.dat"})
+	f.close()
+	var gs := GDScript.new()
+	gs.source_code = "extends RefCounted\nstatic var _level_override := \"\"\nstatic var _standalone_hints := 0\n" \
+		+ "static var _front_end_passed := false\nstatic var _front_end_choice := \"x\"\nvar waits := 0\n" \
+		+ "func _loading_then(_site: int, _then: Callable) -> void:\n\twaits += 1\n"
+	gs.reload()
+	var m = gs.new()
+	var old_path: String = SG.load_path
+	var old_loaded: bool = SG._loaded
+	SG.load_path = ""
+	SG._loaded = false
+	check(SG.begin_load_path(m, path, true), "the menu's load starts")
+	eq(m.waits, 1, "...behind the loading screen")
+	check(not SG.loading(), "nothing is pending while the old level still draws")
+	SG.arm_load(path, SG.header(path), gs)
+	check(SG.loading(), "the load is pending once the reload step arms it")
+	eq(gs.get("_level_override"), "res://gamedata/levl2001.dat", "...with the save's level chosen")
+	check(gs.get("_front_end_passed"), "...and the front end passed")
+	SG.load_path = old_path
+	SG._loaded = old_loaded
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
