@@ -1,4 +1,4 @@
-# When will the first preacher appear?
+# Training preachers on level 7
 
 On level 7, a completed temple can stand empty even when a tribe has enough
 mana. The computer player still has to choose training over other jobs,
@@ -19,17 +19,15 @@ temple are eligible, the random choice between them matters. In the
 measured runs, a preacher was typically ordered every five or six
 decisions. Gathering, walking and training then took about 170 turns.
 
-## Why an apparently slow temple mattered
+## The warning about invisible enemies
 
-An early implementation classified a follower inside a temple as idle.
-A construction crew could recruit that follower partway through training,
-leaving the temple unused for roughly 900 turns. The original retains the
-training order. Keeping that order active also prevents the recruit from
-being selected for another job.
+Yellow’s script checks for more than four preachers, enough mana and a
+free task slot before ordering an attack with Invisibility. The check
+runs at intervals of 2,048 turns. Missing the opportunity on turn 8,127
+can delay the attack by nearly three minutes of game time.
 
-In a run using the level’s starting seed, the relevant message appeared
-at turn 8,319. Original gameplay recordings placed it around turns
-8,340–8,350. This is a comparison from one starting state. The timing
-varies with the sequence of decisions, other jobs and player actions.
+The warning uses a separate timer. When the attack conditions were met on
+turn 8,127, the script requested the warning on turn 8,319. In recordings
+of the original game the message became visible around turns 8,340–8,350.
 
 See [computer-player scheduling](../../formats/ai-computer-player.md).

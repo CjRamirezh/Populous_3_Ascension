@@ -1,28 +1,28 @@
 ---
 name: Bug report
-about: Something looks, sounds or plays wrong
+about: Report a problem with gameplay, graphics, sound or setup
 title: "[bug] "
 labels: bug
 ---
 
-<!-- Please use a separate report for each issue. -->
-
 **Build** (title screen, bottom corner, or the download's file name):
 **Edition** (Faithful / Ascension) and **Look** (Faithful / Ascension / Custom):
-**OS and GPU** (e.g. Windows 11, RTX 3060; macOS 15, M2):
+**Operating system and graphics card** (e.g. Windows 11, RTX 3060):
 **Window size** (or "fullscreen at 2560x1440"):
-**Level** (name or number) and roughly **how far in** (minutes):
+**Level and approximate time into the game**:
 
 ### What happened
 
 ### What you expected (or what the original game does)
 
-### How to make it happen again
+### Steps to reproduce
+
 1.
 2.
 3.
 
-### Evidence
+### Supporting files
+
 - [ ] **Screenshot**. Press **F3** to show camera and map coordinates.
       Point at the affected area and press **F9**. The image is saved in
       `bookmarks/` and nearby activity is recorded in the session log.
@@ -34,10 +34,11 @@ labels: bug
 - [ ] **Save** (if it happens on a particular level): the files under `save/`
       or `campaign/` from the same folder.
 
-**The game's data folder**
+### Game data folder
+
 - Windows: `%APPDATA%\Populous Ascension\`
   (paste that into the Explorer address bar)
-- macOS: `~/Library/Application Support/Populous Ascension/`
+- macOS source builds: `~/Library/Application Support/Populous Ascension/`
   (Finder: Go > Go to Folder...)
 
 Please do not attach any files from your copy of the original game.

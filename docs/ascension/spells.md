@@ -1,24 +1,21 @@
 # The six Ascension spells
 
-The second spell page is available under Ascension rules. Changing the
-graphics during a Faithful campaign leaves the available spells unchanged.
+The beta includes six experimental spells. They are switched off by default
+and require **Ascension** campaign rules.
 
-| Spell | Effect | Simulation |
-|---|---|---|
-| Meteor | An impact opens a crater with a raised rim. The molten floor cools over time. | [Terrain and heat](../../sim/MeteorStrike.gd) |
-| Hurricane | A moving vortex sweeps followers around a calm eye. | [Wind and rainfall](hurricane.md) |
-| Thunderstorm | A stationary rain cloud repeatedly strikes the ground with lightning. | [Strike selection](thunderstorm.md) |
-| Blizzard | A whiteout chills nearby followers and coats buildings in frost. | [Cold and exposure](../../sim/BlizzardSpell.gd) |
-| Shockwave | The shaman strikes the ground with her staff, throwing nearby followers outwards. | [Impact timing](../../sim/ShockwaveSpell.gd) |
-| Sacrifice | The shaman sacrifices herself and nearby followers to damage surrounding enemies and buildings. | [Gathering and release](../../sim/SacrificeSpell.gd) |
+1. During play, press **Ctrl + backtick** to open the debug menu.
+2. Set **Ascension spells** to **On** and press **Esc**.
+3. Press `]` to open the second spell page. Press `[` to return to the original spells.
 
-## Separating the effect from the rules
+Each spell has its own timer and gains one charge at a time. The times
+below are approximate at normal game speed. Meteor and Sacrifice start
+with no charges, so their icons take longer to become available.
 
-The [spell registry](../../sim/CustomSpells.gd) connects each spell to its
-casting requirements and charges. The simulation determines the outcome
-on a particular turn. The renderer draws the effect at the resulting position.
-
-For example, Meteor changes the heights stored in the world grid. Nearby
-buildings then perform their usual [ground checks](../engine/README.md).
-The visible glow can change with the graphics settings while the crater
-and its consequences remain the same.
+| Spell | Effect | Starting charges | Maximum | Recharge |
+|---|---|---:|---:|---:|
+| [Meteor](meteor.md) | Opens a crater and sets the surrounding village alight | 0 | 1 | 2 min 30 s |
+| [Hurricane](hurricane.md) | Sweeps followers and debris around a moving eye | 1 | 2 | 40 s |
+| [Thunderstorm](thunderstorm.md) | Repeatedly strikes an area with lightning | 1 | 2 | 40 s |
+| [Blizzard](blizzard.md) | Slows movement, combat and construction | 1 | 2 | 40 s |
+| [Shockwave](shockwave.md) | Throws nearby followers away from the shaman | 2 | 3 | 20 s |
+| [Sacrifice](sacrifice.md) | Trades the lives of the shaman and nearby followers for a destructive blast | 0 | 1 | 3 min |

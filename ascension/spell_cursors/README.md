@@ -1,4 +1,5 @@
-# Ascension spell cursor glyphs
+# Spell cursors
 
-Drawn by `tools/ascension/draw_spell_cursors.py` (GPL-3.0). Rerun
-it to remake every file here. The output is byte-identical to what is committed.
+[`draw_spell_cursors.py`](../../tools/ascension/draw_spell_cursors.py) generates the
+images in this directory. Run `python3 tools/ascension/draw_spell_cursors.py`
+from the repository root to regenerate them.

@@ -1,8 +1,7 @@
 # Ascension settings
 
-Open **Esc → Options → Ascension** while playing the Ascension edition.
-Changes appear immediately. Try changing one setting at a time with the
-camera still to see which part of the scene it affects.
+In the Ascension edition, open **Esc → Options → Ascension**.
+Graphics changes appear immediately.
 
 ## Switching looks
 
@@ -16,19 +15,18 @@ campaign and its saves. To choose an edition each time the game starts,
 enable **Ask edition at launch**. Holding **Shift** during launch also
 brings the choice back.
 
-The **Viewer** lets both versions of a model be rotated and inspected
-together. See [models and animation](README.md) for how they stay in sync.
+The [model viewer](README.md) shows both versions of a model at the same angle and zoom.
 
-## Finding a setting
+## Settings reference
 
-The tables follow the [settings menu](../../ui/LookRows.gd). The last column
-gives the internal setting name for use in bug reports. For example,
-`water_style` identifies the water setting even when several effects at
-the shoreline are visible at once.
+The tables follow the [in-game menu](../../ui/LookRows.gd). The **Key**
+column gives the setting name used in configuration files and bug reports.
 
 ## Terrain
 
-Water controls the surface of the sea. Coast changes the beach along its edge. Neither changes where followers can walk.
+**Water** changes wave shading, glints and foam. **Coast** changes the
+beach at the waterline. **Coastline** controls the irregular outline of
+the shore when both **Coast** and **Water** use Ascension. All three leave the boundary between land and water unchanged.
 
 | Setting | Choices | Key |
 |---|---|---|
@@ -76,7 +74,14 @@ Choose which buildings, vehicles and followers use 3D replacements. Select **Per
 
 ## Effects
 
-If the game slows down during a large battle, try lowering the resolution of the 3D view or reducing the spell effect budget. To soften bright spells, start with flashes and bloom.
+For large battles, set **High-resolution 3D** to **Capped (FSR)** and
+leave **Spell effect budget and LOD** switched **On**. The cap reduces
+the number of pixels rendered at high resolutions. Level of detail (LOD)
+reduces secondary effects as the camera zooms out. Switching this option
+off draws every layer at full detail.
+
+**Bloom** adds a glow around bright areas. **Lightning afterimage**
+leaves a fading outline of the bolt after a strike.
 
 | Setting | Choices | Key |
 |---|---|---|
@@ -108,7 +113,9 @@ If the game slows down during a large battle, try lowering the resolution of the
 
 ## Spells
 
-These options change how existing spells appear. The [six additional spells](spells.md) depend on the campaign rules.
+**Spell shot** changes the trail between the shaman and the target.
+Individual spell settings change the effect at the destination. The
+[six experimental spells](spells.md) have separate controls.
 
 | Setting | Choices | Key |
 |---|---|---|
@@ -138,7 +145,7 @@ These options change how existing spells appear. The [six additional spells](spe
 
 ## Sky
 
-Compare the sky and cloud settings separately. The sky sets the background while clouds add another layer above the landscape.
+Cloud shadows have a separate switch under **Terrain**. Clouds produced by spells are under **Effects**.
 
 | Setting | Choices | Key |
 |---|---|---|
@@ -147,7 +154,10 @@ Compare the sky and cloud settings separately. The sky sets the background while
 
 ## Interface
 
-Adjust the size of menus, icons and health bars here. Camera shake can also be turned off independently of spell effects.
+**Impact camera shake** can be reduced or switched off without changing
+the spell effects. **Tribe rim on people** adds a line of tribe colour
+around followers. **High-visibility outline** makes units easier to spot
+against busy terrain.
 
 | Setting | Choices | Key |
 |---|---|---|

@@ -1,36 +1,34 @@
 # Contributing to Populous: Ascension
 
-Contributions are welcome. These guidelines explain how to document a finding,
-test a change and keep original game files out of the repository.
+## Reporting a problem
 
-## Never commit the original game
+The [bug report template](.github/ISSUE_TEMPLATE/bug_report.md) lists the
+details needed to reproduce a problem. If the original game behaves
+differently, include the level and the action that triggers the difference.
 
-- No files from Populous: The Beginning, and nothing converted from them:
-  levels, sprites, textures, sounds, music, models, video, tables. The game
-  builds those on each player's own computer from their own copy.
-- No screenshots or footage that show the original's art.
-- No verbatim listings of the original program's instructions. Describe what
-  a routine computes, with its address and constants, in your own words.
+## Code and documentation
 
-## Verifying original behaviour
+**Faithful** preserves the original menus, graphics and gameplay.
+New features belong in **Ascension**. Each visual enhancement needs its
+own setting so that its effect can be compared in the same scene.
 
-Check the original executable before implementing a behaviour, then compare
-the result with gameplay footage. Avoid fitting constants to screenshots
-or videos. For estimates, add a comment explaining what still needs to be
-verified.
+For changes to original behaviour, cite the relevant executable version,
+address or file offset. Mark estimates and explain what remains uncertain.
+The [research guide](docs/decoding-method.md) describes how results are checked.
 
-## The two editions
+## Game files
 
-**Faithful** must keep reproducing the original: its menus, its rules and,
-with `--gfx preset=faithful`, its look. Improvements belong to **Ascension**,
-and each visual one gets its own setting so the two can be compared live.
+The [local converter](tools/convert_assets.sh) reads each player’s installed
+copy. Keep original and converted game files, screenshots of original
+artwork and footage containing that artwork out of contributions.
+Describe routines in original wording and include only the addresses
+and constants needed to explain the behaviour.
 
-## Before you send a change
+## Before submitting
 
-- Run `tools/run_tests.sh`. It must pass.
-- If the change affects what is on screen, take a screenshot
-  (`tools/screenshot.sh`) and look at it.
-- Every binary parser needs a test.
+- Run `tools/run_tests.sh` and resolve any failures.
+- Include a test for each new binary parser.
+- For visual changes, compare the same scene before and after the change with [the screenshot tool](tools/screenshot.sh).
 
 ## Licence
 

@@ -20,14 +20,9 @@ The original ground check at `0x00408080` has three possible outcomes.
 | A cell differs from the footprint’s mean height by more than 200 raw height units | The building breaks apart. |
 | The ground is only slightly uneven | The building draws the disturbed ground back towards level by two units per check. |
 
-That last case explains why huts tend to stand on flat patches even when
-the surrounding terrain is uneven. A test of the boundary should include
-exactly five eighths submerged as well as the next cell beyond it.
+Small disturbances gradually disappear beneath an intact hut. This is why
+the patch of ground under a building can stay level on a sloping hillside.
 
-## Following a turn
-
-The [world](../../sim/World.gd) holds the terrain, [people](../../sim/People.gd)
-carry orders and state, and separate routines handle [combat](combat.md)
-and [vehicles](decodes/vehicles.md). The [renderer](../rendering.md) projects
-their positions onto the screen. A change in camera orientation leaves
-their distances and routes unchanged.
+The same [terrain check](../../sim/Buildings.gd) applies to the crater
+left by [Meteor](../ascension/meteor.md). A hut can collapse when the rim
+rises under one side of its footprint.

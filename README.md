@@ -14,9 +14,8 @@ with **Ascension**.
 
 *Ascension on the left, Faithful on the right.*
 
-**Faithful** brings back the Populous you remember from 1998.
-From the original menus and graphics to the rhythm of combat, every
-detail has been painstakingly recreated to capture the original experience.
+**Faithful** recreates the look and feel of the 1998 game, from the
+original menus and sprites to the timing of a fight.
 
 **Ascension** reimagines the world of Populous with new 3D models for
 buildings and followers, new skies, terrain and water, and an overhaul
@@ -24,9 +23,9 @@ of lighting, weather and spell effects. Skies darken, lightning flashes
 across the landscape, spells erupt in bursts of light and debris, and
 fire leaves scorched earth in its wake.
 
-[Six new spells](docs/ascension/spells.md) demonstrate how the scope of
-the original game can be expanded. Try Meteor, Hurricane, Thunderstorm,
-Blizzard, Shockwave and Sacrifice.
+Ascension also includes [six experimental spells](docs/ascension/spells.md).
+In an Ascension game, press **Ctrl + backtick** and turn on **Ascension spells**.
+Close the menu and press `]` to open the second spell page.
 
 <table>
   <tr>
@@ -45,31 +44,24 @@ Blizzard, Shockwave and Sacrifice.
 
 ## Campaigns
 
-Relive all 25 levels of the original campaign and venture beyond into
-the 12 additional worlds of the **Undiscovered Worlds** expansion,
-complete with the original maps, AI scripts and campaign progression.
-
-Extensive [notes on the engine and file formats](docs/) have been
-compiled throughout development and testing, offering a detailed insight
-into the inner workings of the original game and laying the foundations
-for future development.
+Both campaigns use the original maps, AI scripts and level progression.
+The main campaign spans 25 worlds, with another 12 in **Undiscovered Worlds**.
 
 ## Playing
 
-1. Install **Populous: The Beginning**.
-2. Download the build for your platform from the **Releases** section of this repository and unzip it.
-3. Open the game. The first time you play, setup looks for your installation and converts the files on your computer. This takes a few minutes.
+The [current beta](https://github.com/Josh-Ascension/Populous_3_Ascension/releases)
+runs on **64-bit Windows**. It requires the **GOG 1.02** edition of
+*Populous: The Beginning* and about **2 GB of free disk space**.
 
-Builds are unsigned for now. On Windows choose **More info → Run anyway** the
-first time; on macOS right-click the app and choose **Open**.
+1. Install the original game. Setup needs the installed files and cannot read the GOG installer directly.
+2. Download the Windows ZIP from [Releases](https://github.com/Josh-Ascension/Populous_3_Ascension/releases) and extract the entire folder.
+3. Open `PopulousAscension.exe`. The beta is unsigned, so Windows may display a warning.
+4. If setup cannot find the game, select the installation folder. The first conversion takes a few minutes.
 
 ### Choosing an edition
 
-When you launch the game, you'll be asked to choose between
-**Faithful** and **Ascension**.
-
-- **Faithful** recreates the original 1998 experience.
-- **Ascension** introduces new visuals, effects and spells.
+Choose **Faithful** or **Ascension** at launch. The edition determines
+the rules for the campaign.
 
 Tick **Always start in this edition** to skip this screen in future.
 You can bring it back at any time by holding **Shift** while launching
@@ -86,31 +78,25 @@ PopulousAscension.exe -- --edition faithful
 PopulousAscension.exe -- --edition ascension
 ```
 
-On macOS, type `open` followed by a space, drag the app into Terminal,
-then append ` --args -- --edition ascension` or ` --args -- --edition faithful`.
-
 </details>
-
-You can also switch between graphical styles during gameplay without
-changing the rules of your chosen edition: press the backtick key
-(`` ` ``, or **§** on a UK Mac keyboard).
 
 ### Controls
 
-The original manual covers the game controls. In Ascension, open
-**Esc → Options → Ascension** to [adjust individual effects](docs/ascension/settings.md)
-or compare the original and updated models side by side.
+| Keys | Action |
+|---|---|
+| **WASD** | Move the camera |
+| **Q** and **E** | Rotate the camera |
+| **R** and **F** | Zoom in and out |
+| Backtick (`` ` ``) | Switch graphics while keeping the current campaign rules |
+| `]` and `[` | Open the additional spell page when enabled, or return to the original spells |
 
-Modern camera controls have been introduced to make navigating the
-world easier and more enjoyable. Use **WASD** to move the camera,
-**Q** and **E** to rotate, and **R** and **F** to zoom in and out.
+In Ascension, **Esc → Options → Ascension** opens the
+[graphics settings](docs/ascension/settings.md) and the model viewer.
 
 ### Reporting bugs
 
-If you spot a bug or something that behaves differently from the original
-game, please open an issue using the bug report template.
-
-The following shortcuts capture details that help reproduce a problem.
+[Report a bug](https://github.com/Josh-Ascension/Populous_3_Ascension/issues/new?template=bug_report.md)
+with the level, edition and steps needed to reproduce it.
 
 | Key | Action |
 |---|---|
@@ -118,14 +104,9 @@ The following shortcuts capture details that help reproduce a problem.
 | F9 | Save a screenshot and log the current game state around the pointer |
 | F10 | Record ten seconds of gameplay and audio, together with diagnostic data |
 
-When using **F9** or **F10**, position your pointer over the affected
-area. The game logs details about nearby followers, including their
-positions, health, current actions and targets. These details help pinpoint the cause
-of a problem.
-
-Screenshots, recordings and session logs are saved in the game's data
-folder. The bug report template explains where to find them and which
-files to include.
+Point at the affected area before pressing **F9** or **F10**. The session
+log records nearby followers’ positions, health, actions and targets.
+The [bug report template](.github/ISSUE_TEMPLATE/bug_report.md) lists the file locations.
 
 ## Running from source
 
@@ -150,13 +131,11 @@ godot --path .
 
 ## How the game is tested
 
-Where possible, timing and behaviour are taken directly from the original
-executable. Values estimated from footage are marked for further testing.
+The [engine and file format notes](docs/) describe how the original game
+works. The [testing guide](docs/testing.md) covers comparisons with the
+original executable and automated checks across all 37 levels.
 
-For selected routines, the Unicorn emulator runs the original code with
-thousands of inputs. The same inputs are passed to the Godot implementation
-and the results compared. The test suite also checks the parsers that read
-the original game files.
+From the repository root, run the test suite after converting the game files.
 
 ```bash
 tools/run_tests.sh
@@ -169,16 +148,14 @@ This example saves a screenshot after 40 frames.
 tools/screenshot.sh /tmp/shot.png 40
 ```
 
-See [campaign testing](docs/testing.md) for results across all 37 levels.
-
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `Main.gd`, `Settings.gd` | World, camera, controls, on-screen information and graphics settings. |
-| `sim/` | The simulation: the toroidal grid, people, buildings, combat, spells, the computer player. |
+| `sim/` | World simulation, followers, buildings, combat, spells and computer players. |
 | `render/` | Projection, terrain, models, sprites, effects and shaders. |
-| `ui/` | The menus and side panel, and the Ascension pages. |
+| `ui/` | Menus, side panel and Ascension settings. |
 | `audio/` | Sound banks and the music director. |
 | `native/` | The C++ route planner (GDExtension). |
 | `tools/` | The converters, emulator comparisons, automated tests and screenshot tools. |
@@ -187,16 +164,14 @@ See [campaign testing](docs/testing.md) for results across all 37 levels.
 
 ## Credits
 
-Two community projects proved invaluable in verifying the findings.
+Special thanks to the [Populous: Reincarnated](https://www.popre.net/)
+community for keeping the game alive for over two decades.
 
-- ALACN’s [3D model extractor](https://github.com/OpenPop/pop3dobj) helped confirm how the original game stores its models.
-- The World Editor’s list of reserved words and the documentation on populous3.info helped identify the instructions used in AI scripts.
+[Community tools and research](docs/community-tools.md) helped identify
+the original model formats and AI instructions. The [sound credits](ascension/sounds/sacrifice/README.md)
+list the Freesound contributors.
 
 AI tools assisted with code analysis, implementation, testing and artwork.
-The [research notes](docs/decoding-method.md) explain how findings were checked.
-
-Sound effects from Freesound under CC0 are credited beside the files in
-`ascension/sounds/`.
 
 ## Licence
 

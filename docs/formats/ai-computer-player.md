@@ -12,7 +12,7 @@ answers questions such as how many followers occupy a marked area.
 
 A marker is a named location in a level. An instruction that counts people
 near a marker needs both the marker coordinates and the current positions
-of the tribe’s followers. Testing the parser alone cannot verify that count.
+of the tribe’s followers.
 
 ## Scheduling work
 
@@ -28,11 +28,9 @@ towards the front, and the first to start a job ends that decision.
 
 ## Carrying out an order
 
-An attack can involve choosing a party, gathering followers, finding a
-route and marching into range. Each step can affect the time of first
-contact. A comparison between two runs is more informative when it records
-the first march, party size and first fight separately.
+An attack order starts a sequence of tasks. The tribe selects a party,
+gathers followers, finds a route and marches into range. A delay at any
+stage can change the time of first contact.
 
-The [level 7 training example](../engine/decodes/ai_train_pace.md) follows
-a similar sequence from the decision to train through to a preacher entering
-the field. The [campaign results](../testing.md) show how outcomes vary.
+On [level 7](../engine/decodes/ai_train_pace.md), the timing of an attack
+also depends on how quickly the tribe trains its preachers.

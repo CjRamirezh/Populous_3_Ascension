@@ -1,40 +1,33 @@
 # Hurricane
 
-Hurricane lasts 300 turns, about 25 seconds. Its centre drifts across the
-landscape, so a follower can pass through the strongest winds twice as the
-eye moves overhead.
+A moving storm lifts followers off their feet and tears at buildings and trees.
 
-## Where the wind is strongest
+**Range** 10 cells · **Duration** 25 seconds · **Wind radius** 9 cells
 
-| Distance from the centre | Wind |
-|---|---|
-| 0 to 1.25 cells | The eye is almost calm. Wind speed reaches about 17% of its peak at the edge. |
-| 3 cells | Wind speed peaks at the eyewall. |
-| 3 to 9 cells | The wind weakens with distance and falls to zero at nine cells. |
+## Effects
 
-Viewed from above, the storm rotates anticlockwise. The wind also draws
-objects inwards at 25 degrees to the direction of rotation. The storm
-builds over three seconds and weakens over its final five seconds.
+The eye is almost calm. Three cells from the centre the wind reaches
+its peak. A follower there has roughly a one in twelve chance of being
+lifted each turn. Strong gusts can cause 700 damage on landing.
+The casting shaman, shielded followers and people aboard vehicles
+are protected from the wind.
 
-## Effects on the village
+At peak strength a hut loses a load of wood roughly every 21 turns on
+average, twice as often as other vulnerable buildings. Stone monuments
+withstand the wind. Trees can shed branches or fall.
 
-- **Followers** at the eyewall have roughly a one in twelve chance per turn
-  of being lifted. Strong gusts can cause 700 damage on landing. The casting
-  shaman, shielded followers and people aboard vehicles are protected.
-- **Buildings** can lose a load of wood. At peak wind a hut loses a load
-  roughly once every 21 turns on average, about twice as often as other
-  vulnerable buildings. Stone monuments withstand the wind.
-- **Trees** can lose branches or fall. A felled tree can grow back.
-- **Rain** shortens the remaining lifetime of fires within eight cells by
-  three extra turns on each update.
-- **Lightning** accompanies the thunder. Each flash has a one in four
-  chance of producing a damaging strike credited to the caster.
+Rain helps put out fires. Each lightning flash has a one in four chance
+of producing a damaging strike.
+
+## Tactics
+
+Aim slightly to one side of a tight group so the strongest winds pass
+over it. As the eye drifts across a village, the same hut can be hit
+twice by the ring of wind.
 
 ## Appearance
 
-Two cloud layers rotate at different speeds. A clear eye, a ring of dense
-cloud and spiralling rain make the wind field visible. Dust and debris
-follow the ground beneath the storm. The sky darkens as the camera approaches.
+Two layers of cloud rotate anticlockwise at different speeds. Spiralling
+rain and flying debris trace the wind around the clear eye.
 
-See the [Hurricane simulation](../../sim/HurricaneSpell.gd),
-[storm renderer](../../render/HurricaneFx.gd) and [overview of all six spells](spells.md).
+[Spell list and controls](spells.md) · [Simulation](../../sim/HurricaneSpell.gd)

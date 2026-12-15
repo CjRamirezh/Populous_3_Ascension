@@ -1,40 +1,33 @@
 # Inside Populous: Ascension
 
-Why does the horizon flatten as the camera zooms out? How does a tribe
-decide when to train a preacher? These notes trace what happens on screen
-back to the game files, the original executable and the Godot implementation.
+Why does the horizon flatten as the camera zooms out? Why can a temple
+stand empty when the tribe has enough mana to train a preacher?
+These notes trace the behaviour of the original game and its implementation in Godot.
 
-## Understanding the original game
+## Playing Ascension
 
-- [Research methods](decoding-method.md) explains how to distinguish a measured result from an inference and how to check a finding.
-- [File formats](formats/README.md) follows a level from its header to a running AI script.
-- [Community tools](community-tools.md) describes the contributions of model extractors, editors and community research.
-- [Buildings and spells](reference-gamedata.md) summarises the community reference tables.
+- [Graphics settings](ascension/settings.md) and [model comparisons](ascension/README.md)
+- [The six additional spells](ascension/spells.md), including how to enable them
+- [Building costs and original spell charges](reference-gamedata.md)
 
 ## Inside the engine
 
 | Topic | What happens during play |
 |---|---|
-| [Terrain and buildings](engine/README.md) | Why a hut can survive a small change in ground height but collapse beside a crater |
-| [Combat](engine/combat.md) | How an encounter becomes a melee and how health affects a blow |
-| [Computer players](formats/ai-computer-player.md) | How a scripted order competes with the tribe’s other tasks |
-| [Training on level 7](engine/decodes/ai_train_pace.md) | Why the first preacher can arrive at different times |
-| [Boats and airships](engine/decodes/vehicles.md) | Who steers a vehicle and how a passenger disembarks |
-| [Pathfinding](../native/README.md) | How the C++ route planner is checked against GDScript |
-| [Rendering and sound](rendering.md) | How a flat map appears curved and how sound follows the action |
+| [Terrain and buildings](engine/README.md) | How a hut responds when the ground beneath it moves |
+| [Combat](engine/combat.md) | How health affects damage and how animations determine the interval between blows |
+| [Computer players](formats/ai-computer-player.md) | How tribes choose between competing tasks |
+| [Training on level 7](engine/decodes/ai_train_pace.md) | What triggers the warning about invisible enemies |
+| [Boats and airships](engine/decodes/vehicles.md) | Who steers and where passengers can disembark |
+| [Pathfinding](../native/README.md) | How routes are calculated and checked |
+| [Rendering](rendering.md) | Why a flat map looks round |
+| [Sound and music](audio.md) | How the game chooses the next drum passage |
 
-## Developing Ascension
+## Research and development
 
-- [Models and animation](ascension/README.md) covers the building and follower artwork, animation timing and comparisons between editions.
-- [Spell design](ascension/spells.md) describes all six additional spells, with detailed notes on Hurricane and Thunderstorm.
-- [Graphics settings](ascension/settings.md) describes the controls under **Esc → Options → Ascension**.
+- [Level headers and AI scripts](formats/README.md)
+- [Reverse engineering](decoding-method.md) and [community research](community-tools.md)
+- [Testing and campaign results](testing.md)
+- [Building from source](../README.md#running-from-source), [reporting bugs](../README.md#reporting-bugs) and [contributing](../CONTRIBUTING.md)
 
-## Testing and contributing
-
-[Campaign testing](testing.md) covers victory conditions, progression and
-AI behaviour across 37 levels. For a reproducible example, see the
-[build instructions](../README.md#running-from-source) and
-[bug reporting guide](../README.md#reporting-bugs).
-
-Read the [contribution guide](../CONTRIBUTING.md) before submitting changes.
 The documentation in this directory is available under [CC0](LICENSE).

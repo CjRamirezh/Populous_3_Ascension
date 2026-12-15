@@ -25,12 +25,3 @@ The coefficients come from the original camera data. In engine units,
 the drop is the whole-number part of distance squared times the coefficient
 divided by 2³². A coefficient of zero gives a flat overview. The projection
 also applies to the bases of models and effects so they stay on the ground.
-
-## Sound and music
-
-The [sound event system](../audio/SoundEvents.gd) connects game events to
-sound effects. The [music director](../audio/MusicDirector.gd) selects a
-drum bank at the start of a level and plays one drum passage at a time.
-The next selection happens when the current passage finishes. Listening
-across a transition helps distinguish a change of passage from another
-instrument joining a track already in progress.

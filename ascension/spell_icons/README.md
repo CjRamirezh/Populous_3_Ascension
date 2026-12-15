@@ -1,4 +1,5 @@
-# Ascension spell tile glyphs
+# Spell icons
 
-Drawn by `tools/ascension/draw_spell_icons.py` (GPL-3.0). Rerun
-it to remake every file here. The output is byte-identical to what is committed.
+[`draw_spell_icons.py`](../../tools/ascension/draw_spell_icons.py) generates the
+images in this directory. Run `python3 tools/ascension/draw_spell_icons.py`
+from the repository root to regenerate them.
