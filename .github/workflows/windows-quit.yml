@@ -1,0 +1,92 @@
+# Does the Windows build exit cleanly? (Player report, 2026-12-16: "every time I
+# try to exit the game, it crashes".)
+#
+#   beta2-*   the PUBLISHED beta 2, window closed as a player would
+#   hook-*    the same exe with this commit's scripts, exported without the
+#             "tester" feature so the harness flags can press the real Quit
+#
+# The runner has no graphics card, so Godot picks a software driver: a crash in a
+# real graphics driver cannot show up here.
+name: windows-quit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [linux-build]
+
+jobs:
+  quit:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows quit]') }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false && git config --global core.protectNTFS false
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/docs/
+            !/media/
+            !/populous_menu_screenshots/
+          sparse-checkout-cone-mode: false
+      - name: Published beta 2, and Godot
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o b.zip https://github.com/Josh-Ascension/Populous_3_Ascension/releases/download/v0.1.0-beta.2/PopulousAscension-8f6f2331-windows.zip
+          echo "3885ce88dfbfb4de243c35c298c45f231717734bd9b1a190d7b23ef275acba9f  b.zip" | sha256sum -c
+          7z x -y b.zip > /dev/null && rm b.zip
+          curl -fsSL --retry 3 -o g.zip https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_win64.exe.zip
+          7z x -y -ogodot g.zip > /dev/null; ls godot PopulousAscension
+      - name: Convert the game where the game keeps it
+        run: |
+          D="$(cygpath -u "$APPDATA")/Populous Ascension"; mkdir -p "$D"
+          "$RUNNER_TEMP/PopulousAscension/converter/convert_all.exe" --player --src gamefiles/extracted --out "$(cygpath -w "$D")" | tail -2
+          ls -l "$D"
+      - name: This commit's scripts, harness flags allowed
+        run: |
+          # tar reads "D:" as a host name: give it the /d/ form.
+          S="$(cygpath -u "$RUNNER_TEMP")/stage"; mkdir -p "$S/release"
+          git archive HEAD -- . ':!gamedata' ':!gamefiles' ':!docs' ':!media' ':!populous_menu_screenshots' ':!enhanced' ':!ascension_data' ':!ascension' | tar -x -C "$S"
+          sed 's/custom_features="tester"/custom_features=""/' tools/release/export_presets.template.cfg > "$S/export_presets.cfg"
+          echo '{"id": "quittest", "date": "2026-12-16"}' > "$S/build_info.json"
+          git show HEAD:gamedata/level_variants.json > "$S/release/level_variants.json"
+          cp -r "$RUNNER_TEMP/PopulousAscension" "$RUNNER_TEMP/Hook"; rm "$RUNNER_TEMP/Hook/PopulousAscension.pck"
+          "$RUNNER_TEMP"/godot/Godot_v4.6.3-stable_win64_console.exe --headless --path "$(cygpath -w "$S")" \
+            --export-pack "Windows (tester)" "$(cygpath -w "$RUNNER_TEMP/Hook/PopulousAscension.pck")" > "$RUNNER_TEMP/export.log" 2>&1 || true
+          ls -l "$RUNNER_TEMP/Hook"; [ -s "$RUNNER_TEMP/Hook/PopulousAscension.pck" ] || { tail -40 "$RUNNER_TEMP/export.log"; exit 1; }
+      - name: Start and exit, every way
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $out = "$env:RUNNER_TEMP\quit"; New-Item -ItemType Directory -Force $out | Out-Null
+          $script:bad = 0
+          function Go($name, $dir, $closeAfter, $argv) {
+            $t0 = Get-Date
+            $p = Start-Process "$env:RUNNER_TEMP\$dir\PopulousAscension.exe" -ArgumentList $argv -PassThru `
+              -WorkingDirectory "$env:RUNNER_TEMP\$dir" -RedirectStandardOutput "$out\$name.log" -RedirectStandardError "$out\$name.err"
+            $null = $p.Handle
+            if ($closeAfter -gt 0) { Start-Sleep $closeAfter; $p.Refresh(); $sent = $p.CloseMainWindow(); "$name close sent=$sent" }
+            if (-not $p.WaitForExit(240000)) { $p.Kill(); $p.WaitForExit(); "RESULT $name HUNG"; $script:bad++ }
+            else { "RESULT $name exit=0x{0:X} after {1:N0}s" -f $p.ExitCode, ((Get-Date) - $t0).TotalSeconds; if ($p.ExitCode -ne 0) { $script:bad++ } }
+            Get-Content "$out\$name.log", "$out\$name.err" -ErrorAction SilentlyContinue | Select-String 'Vulkan|D3D12|OpenGL|SCRIPT ERROR|CrashHandler|crashed|LOADING_SCREEN 0x4a480f|QUIT_TICK|setup needed' | Select-Object -First 8 | ForEach-Object { "    $_" }
+            Start-Sleep 3
+            Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error'; StartTime=$t0} -ErrorAction SilentlyContinue | ForEach-Object { "    CRASH RECORD: " + ($_.Message -replace '\s+', ' ') }
+          }
+          $q = '--audio-driver Dummy --resolution 1280x720 --'
+          Go 'beta2-faithful'  'PopulousAscension' 60 "$q --edition faithful"
+          Go 'beta2-ascension' 'PopulousAscension' 60 "$q --edition ascension"
+          Go 'beta2-chooser'   'PopulousAscension' 45 "$q --choose-edition"
+          Go 'hook-menu-faithful'   'Hook' 0 "$q --edition faithful --title-screen --title-choose quit"
+          Go 'hook-menu-ascension'  'Hook' 0 "$q --edition ascension --title-screen --title-choose quit"
+          Go 'hook-level-ascension' 'Hook' 0 "$q --edition ascension --level 2001 --msg-auto-ok --quit-tick 60"
+          Go 'hook-level-faithful'  'Hook' 0 "$q --edition faithful --level 2001 --msg-auto-ok --quit-tick 60"
+          "not clean: $script:bad"; if ($script:bad) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: windows-quit-logs
+          path: ${{ runner.temp }}/quit
+          retention-days: 3

@@ -170,7 +170,7 @@ func _build() -> void:
 
 	v.add_child(_label("Set up Populous: The Beginning", 26, Color(0.96, 0.82, 0.38)))
 	v.add_child(_label("This game does not contain the original game's files. It builds its "
-		+ "data from your own copy (the GOG release, version 1.02), once, on this computer. "
+		+ "data from your own copy (the GOG or Steam release, version 1.02), once, on this computer. "
 		+ "Nothing is uploaded.", 15, MUTED))
 	v.add_child(HSeparator.new())
 	v.add_child(_label("1.  Find your copy of the game", 18, TEXT))
@@ -302,7 +302,7 @@ func _choose_dir(dir: String, auto := false) -> void:
 	if r["ok"]:
 		game_dir = dir
 		game_uw = r["uw"]
-		message = "%s %s\nVerified: GOG version 1.02%s." % [
+		message = "%s %s\nVerified: version 1.02%s." % [
 			"Found it automatically:" if auto else "Using:", dir,
 			" (Undiscovered Worlds present)" if game_uw else ""]
 		message_bad = false
@@ -331,6 +331,7 @@ func _on_browse() -> void:
 		_dialog = FileDialog.new()
 		_dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 		_dialog.access = FileDialog.ACCESS_FILESYSTEM
+		_dialog.show_hidden_files = OS.get_name() == "Linux"       # ~/.wine
 		_dialog.title = "Choose the Populous: The Beginning folder"
 		_dialog.size = Vector2i(720, 460)
 		_dialog.dir_selected.connect(func(d: String): _choose_dir(d))
@@ -444,7 +445,7 @@ func _converter_finished() -> void:
 	else:
 		_file_count = int(Model.read_manifest(data_dir.path_join(Model.MANIFEST_NAME)).get("file_count", 0))
 		_bar.value = _bar.max_value
-		message = "Verified: GOG version 1.02, converted."
+		message = "Verified: version 1.02, converted."
 		message_bad = false
 		_set_state(State.DONE)
 		if "--setup-auto-continue" in LaunchArgs.user_args():

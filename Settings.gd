@@ -1349,7 +1349,8 @@ var panel_glyphs := "engine"
 # "width" - Faithful: the engine's rule, art px * screen_w/640 on both axes
 # (FUN_004018a0 @0x401974), which makes a glyph taller against its tile on a
 # wide window; "fit" - OURS: art px * min(screen_w/640, screen_h/480), the
-# 640x480 icon-to-tile proportion at every window shape.
+# 640x480 icon-to-tile proportion at every window shape. The live portrait
+# follows it too (SidePanel.portrait_k).
 var panel_icon_scale := "fit"
 var invert_pan_x := false   # flip A/D map scrolling
 var invert_pan_y := false   # flip W/S map scrolling

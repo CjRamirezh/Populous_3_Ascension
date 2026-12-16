@@ -19,7 +19,8 @@ extends RefCounted
 # a stored manifest of another version is stale and the setup runs again.
 const CONVERTER_VERSION := 1
 
-# The retail GOG 1.02 build the decoders read at fixed addresses. Another build
+# The retail 1.02 build the decoders read at fixed addresses (GOG's; the Steam
+# release, app 2616430, ships the same two files byte for byte). Another build
 # would convert into plausible garbage, so anything else is refused.
 const EXE_SHA256 := "815ba8a550f571c38b602cf3386f65aab942667a4a2d9c7096b3660deac2eacd"
 const CONSTANT_SHA256 := "e905e513c798171d5540082565b8addc9f54e5851006b56e8d1976687ba42f24"
@@ -37,6 +38,11 @@ const DEFAULT_DIRS := [
 	"C:/Program Files/GOG Galaxy/Games/Populous - The Beginning",
 	"D:/GOG Games/Populous - The Beginning",
 ]
+# Steam: steamapps/common/<STEAM_FOLDER> in the main install or any library listed
+# in steamapps/libraryfolders.vdf.
+const STEAM_FOLDER := "Populous 3"
+const STEAM_REG_KEY := "HKCU\\SOFTWARE\\Valve\\Steam"
+const STEAM_WINDOWS_ROOTS := ["C:/Program Files (x86)/Steam", "C:/Program Files/Steam"]
 
 
 # ---- the manifest -------------------------------------------------------------
@@ -99,16 +105,16 @@ static func check_game_dir(dir: String, exe_sha := EXE_SHA256,
 		out["error"] = "%s is missing from this folder." % EXE_NAME
 		return out
 	if FileAccess.get_sha256(exe) != exe_sha:
-		out["error"] = ("This %s is not the GOG version 1.02 the converter reads, so "
-			+ "converting it would give broken data. Install the GOG release of Populous: "
-			+ "The Beginning and choose that folder.") % EXE_NAME
+		out["error"] = ("This %s is not version 1.02 (the GOG or Steam release) the "
+			+ "converter reads, so converting it would give broken data. Install the GOG or "
+			+ "Steam release of Populous: The Beginning and choose that folder.") % EXE_NAME
 		return out
 	var cpath := dir.path_join(CONSTANT_PATH)
 	if not FileAccess.file_exists(cpath):
 		out["error"] = "%s is missing from this folder." % CONSTANT_PATH
 		return out
 	if FileAccess.get_sha256(cpath) != const_sha:
-		out["error"] = "%s is not the GOG 1.02 file (the game data is a different version)." \
+		out["error"] = "%s is not the 1.02 file (the game data is a different version)." \
 			% CONSTANT_PATH
 		return out
 	out["ok"] = true
@@ -120,9 +126,11 @@ static func check_game_dir(dir: String, exe_sha := EXE_SHA256,
 # 4.6.3's file_dialog_show opens the panel there, but the panel closes without the
 # callback ever running (2026-12-15, macOS 26.4; the same in a bare project, with a
 # lambda or a method), so the choice was lost and setup could not go on. Godot's
-# own FileDialog is used instead.
+# own FileDialog is used instead. Linux uses it too: the system dialog there
+# depends on the desktop's portal service, and ours can list the hidden folders
+# (~/.wine) a Wine install lives in.
 static func use_native_dialog(os_name: String, has_native: bool) -> bool:
-	return has_native and os_name != "macOS"
+	return has_native and os_name == "Windows"
 
 
 # ---- finding the game ---------------------------------------------------------
@@ -130,9 +138,14 @@ static func use_native_dialog(os_name: String, has_native: bool) -> bool:
 # The install path out of `reg query ... /v path` output, or "".
 #     path    REG_SZ    C:\GOG Games\Populous - The Beginning
 static func parse_reg_path(text: String) -> String:
+	return parse_reg_value(text, "path")
+
+
+# Value `name` out of `reg query ... /v <name>` output, or "".
+static func parse_reg_value(text: String, name: String) -> String:
 	for line in text.split("\n"):
 		var t := line.strip_edges()
-		if not t.to_lower().begins_with("path"):
+		if not t.to_lower().begins_with(name.to_lower()):
 			continue
 		var k := t.find("REG_SZ")
 		if k >= 0:
@@ -140,9 +153,88 @@ static func parse_reg_path(text: String) -> String:
 	return ""
 
 
-# Folders the game may be in, best first. Windows only; GOG ships no Mac build.
+# Folders a Linux player's copy may be in: Wine's own prefix, Lutris
+# (~/Games/<name>/drive_c/...), Heroic (~/Games/Heroic/<name>) and an unpacked
+# folder in the home, Games or Downloads folder. Existing folders only; find_game
+# checks what is in them.
+static func linux_dirs(home: String) -> Array:
+	var out: Array = []
+	if home == "":
+		return out
+	var tries: Array = [home.path_join(".wine")]
+	var games := home.path_join("Games")
+	for d in DirAccess.get_directories_at(games) if DirAccess.dir_exists_absolute(games) else PackedStringArray():
+		tries.append(games.path_join(d))
+	var parents: Array = [home, games, games.path_join("Heroic"), home.path_join("Downloads")]
+	for t in tries:
+		parents.append(String(t).path_join("drive_c/GOG Games"))
+	for p in parents:
+		if not DirAccess.dir_exists_absolute(p):
+			continue
+		for d in DirAccess.get_directories_at(p):
+			if d.to_lower().contains("populous"):
+				out.append(String(p).path_join(d))
+	return out
+
+
+# Every library path in a Steam libraryfolders.vdf, with / separators:
+#     "path"		"D:\\SteamLibrary"
+static func parse_library_paths(text: String) -> Array:
+	var out: Array = []
+	for line in text.split("\n"):
+		var parts := line.strip_edges().split("\"", false)
+		# "path" <tab> "X"  splits to ["path", "\t\t", "X"]
+		if parts.size() >= 3 and parts[0] == "path":
+			var p := String(parts[parts.size() - 1]).replace("\\\\", "/").replace("\\", "/")
+			if not out.has(p):
+				out.append(p)
+	return out
+
+
+# The game's folder in each Steam library reachable from `roots` (Steam install
+# folders): the root's own steamapps plus every library its libraryfolders.vdf
+# lists. Existing folders only.
+static func steam_dirs(roots: Array) -> Array:
+	var libs: Array = []
+	for r in roots:
+		var root := String(r).replace("\\", "/").trim_suffix("/")
+		if root == "" or not DirAccess.dir_exists_absolute(root):
+			continue
+		if not libs.has(root):
+			libs.append(root)
+		var vdf := root.path_join("steamapps/libraryfolders.vdf")
+		if FileAccess.file_exists(vdf):
+			for p in parse_library_paths(FileAccess.get_file_as_string(vdf)):
+				if not libs.has(p):
+					libs.append(p)
+	var out: Array = []
+	for l in libs:
+		var d := String(l).path_join("steamapps/common").path_join(STEAM_FOLDER)
+		if DirAccess.dir_exists_absolute(d) and not out.has(d):
+			out.append(d)
+	return out
+
+
+# Steam's install folders on Linux: the ~/.steam/steam link every distro's Steam
+# keeps, its usual target, and the Flatpak's.
+static func linux_steam_roots(home: String) -> Array:
+	if home == "":
+		return []
+	return [home.path_join(".steam/steam"), home.path_join(".local/share/Steam"),
+		home.path_join(".var/app/com.valvesoftware.Steam/.local/share/Steam")]
+
+
+# Folders the game may be in, best first. Nothing on macOS: neither GOG nor
+# Steam ships a Mac build.
 static func candidate_dirs() -> Array:
 	var out: Array = []
+	if OS.get_name() == "Linux":
+		var home := OS.get_environment("HOME")
+		out = linux_dirs(home)
+		for d in steam_dirs(linux_steam_roots(home)):
+			if not out.has(d):
+				out.append(d)
+		return out
 	if OS.get_name() != "Windows":
 		return out
 	var o: Array = []
@@ -151,6 +243,16 @@ static func candidate_dirs() -> Array:
 		if p != "":
 			out.append(p.replace("\\", "/"))
 	for d in DEFAULT_DIRS:
+		if not out.has(d):
+			out.append(d)
+	var roots: Array = []
+	o = []
+	if OS.execute("reg", ["query", STEAM_REG_KEY, "/v", "SteamPath"], o, true) == 0 and not o.is_empty():
+		var sp := parse_reg_value(String(o[0]), "SteamPath")
+		if sp != "":
+			roots.append(sp)
+	roots.append_array(STEAM_WINDOWS_ROOTS)
+	for d in steam_dirs(roots):
 		if not out.has(d):
 			out.append(d)
 	return out

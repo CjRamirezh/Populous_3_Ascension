@@ -2,7 +2,7 @@
 # Build the MINIMAL, LGPL ffmpeg + ffprobe the player-side converter needs
 # (docs/release/README.md 3.3), from pinned sources.
 #
-#   tools/release/build_ffmpeg.sh <out-dir>                 native (macOS)
+#   tools/release/build_ffmpeg.sh <out-dir>                 native (macOS, Linux)
 #   tools/release/build_ffmpeg.sh <out-dir> --windows       cross, on Linux with mingw-w64
 #
 # <out-dir> gets ffmpeg[.exe], ffprobe[.exe], COPYING.LGPLv2.1, LAME-COPYING and
@@ -32,7 +32,7 @@ FFMPEG_SHA256=464beb5e7bf0c311e68b45ae2f04e9cc2af88851abb4082231742a74d97b524c
 LAME_VERSION=4.0
 LAME_URL="https://downloads.sourceforge.net/project/lame/lame/$LAME_VERSION/lame-$LAME_VERSION.tar.gz"
 LAME_SHA256=3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb
-ZLIB_VERSION=1.3.1                    # Windows only: macOS links the system zlib
+ZLIB_VERSION=1.3.1                    # Windows only: macOS and Linux link the system zlib
 ZLIB_URL="https://zlib.net/fossils/zlib-$ZLIB_VERSION.tar.gz"
 ZLIB_SHA256=9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
 

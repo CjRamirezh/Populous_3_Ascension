@@ -2,7 +2,7 @@
 """Hold a player-profile conversion to the committed gamedata/, byte for byte.
 
     python3 tools/release/compare_conversion.py <gamedata.zip> [--require PREFIX ...]
-            [--near PREFIX ... [--min-snr DB]] [--allow PATH ...]
+            [--near PREFIX ... [--min-snr DB] [--max-step N]] [--allow PATH ...]
 
 Run from the repo root (the committed files are read as gamedata/...). Fails
 when any zip entry differs from its committed file, and when a committed file
@@ -17,6 +17,9 @@ round differently, so a Windows build re-encodes the drones a few bytes apart
 from the macOS one (which matches the committed files exactly). Such files
 pass when both decode, with the ffmpeg on PATH, to the same number of samples
 and their difference sits at least --min-snr dB (default 40) below the signal.
+PNGs under a --near prefix pass when, at the same size, no pixel's alpha or
+premultiplied colour (what reaches the screen) is more than --max-step (default
+2) of 255 away: Pillow's Linux build compresses the same pixels differently.
 --allow PATH: a file expected to differ, named with its reason in the caller
 (media.json lists FMV stills the repo's movie-less game copy cannot produce).
 """
@@ -69,11 +72,29 @@ def snr_db(ref, got):
     return math.inf if err == 0 else 10 * math.log10(sig / err)
 
 
+def png_step(ref, got):
+    """(largest, mean) difference of alpha and premultiplied colour over two
+    PNGs' bytes, in 1/255 steps; None when the sizes differ."""
+    import io
+    import numpy as np
+    from PIL import Image
+    px = []
+    for d in (ref, got):
+        a = np.asarray(Image.open(io.BytesIO(d)).convert("RGBA")).astype(np.float64)
+        a[..., :3] *= a[..., 3:] / 255.0
+        px.append(a)
+    if px[0].shape != px[1].shape:
+        return None
+    d = np.abs(px[0] - px[1])
+    return float(d.max()), float(d.mean())
+
+
 def main(argv):
     zpath = argv[0]
     opt = lambda k: [argv[i + 1] for i, a in enumerate(argv) if a == k]
     require, near, allow = opt("--require"), opt("--near"), set(opt("--allow"))
     min_snr = float((opt("--min-snr") or ["40"])[0])
+    max_step = float((opt("--max-step") or ["2"])[0])
     z = zipfile.ZipFile(zpath)
     names = [n for n in z.namelist() if not n.endswith("/")]
     kinds = collections.Counter()
@@ -86,7 +107,14 @@ def main(argv):
         if n in allow:
             print("  ALLOWED", n, len(a), len(b) if b is not None else "-")
             continue
-        if b is not None and any(n.startswith("gamedata/" + p) for p in near):
+        if b is not None and any(n.startswith("gamedata/" + p) for p in near) and n.endswith(".png"):
+            st = png_step(b, a)
+            ok = st is not None and st[0] <= max_step
+            print("  NEAR", n, "SIZE DIFFERS" if st is None else
+                  "largest step %.2f, mean %.4f" % st, "ok" if ok else "FAIL")
+            if ok:
+                continue
+        elif b is not None and any(n.startswith("gamedata/" + p) for p in near):
             snr = snr_db(pcm(b, os.path.splitext(n)[1]), pcm(a, os.path.splitext(n)[1]))
             ok = snr is not None and snr >= min_snr
             print("  NEAR", n, "same length" if snr is not None else "LENGTH DIFFERS",

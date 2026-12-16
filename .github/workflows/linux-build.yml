@@ -1,0 +1,167 @@
+# The Linux (x86_64) tester build, start to finish, and the proof that it works:
+#
+#   ffmpeg   minimal LGPL ffmpeg/ffprobe (tools/release/build_ffmpeg.sh), built in
+#            an Ubuntu 20.04 container so it runs on any distribution since 2020
+#   suite    tools/run_tests.sh on Linux, and one level drawn in each look
+#   package  the converter frozen with uv's Python (built for old glibc), run on
+#            the repo's copy of the game and held to the committed gamedata/;
+#            then tools/release/build.sh linux; then the UNPACKED package itself
+#            started on a virtual screen with an empty home folder
+#
+# The repo's game copy has no Fmv/, so the movies are not covered here.
+# Artifacts: `linux-build` (the .tar.gz + LGPL sources), `linux-pictures`.
+name: linux-build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [linux-build]
+
+env:
+  GODOT_VER: "4.6.3"
+
+jobs:
+  ffmpeg:
+    if: ${{ !contains(github.event.head_commit.message, '[windows only]') }}
+    runs-on: ubuntu-latest
+    container: ubuntu:20.04
+    timeout-minutes: 45
+    steps:
+      - name: Toolchain
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            git ca-certificates curl build-essential pkg-config xz-utils zlib1g-dev
+          # 20.04's nasm 2.14 cannot assemble FFmpeg 8 (libswscale/x86/ops_float.asm).
+          cd "$(mktemp -d)"
+          curl -fsSL --retry 3 -o nasm.tar.xz https://archive.ubuntu.com/ubuntu/pool/universe/n/nasm/nasm_2.16.01.orig.tar.xz
+          echo "c77745f4802375efeee2ec5c0ad6b7f037ea9c87c92b149a9637ff099f162558  nasm.tar.xz" | sha256sum -c
+          tar -xJf nasm.tar.xz && cd nasm-2.16.01
+          ./configure --prefix=/usr/local > /dev/null && make -j"$(nproc)" > /dev/null 2>&1
+          install -m755 nasm /usr/local/bin/nasm && nasm -v
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/release
+      - name: Build
+        run: tools/release/build_ffmpeg.sh "$PWD/ffmpeg-out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-linux
+          path: ffmpeg-out
+          retention-days: 3
+
+  suite:
+    if: ${{ !contains(github.event.head_commit.message, '[no suite]') && !contains(github.event.head_commit.message, '[windows only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot, Python packages, a virtual screen
+        run: |
+          bash tools/cloud_setup.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb mesa-vulkan-drivers
+          echo "GODOT=$HOME/godot/godot" >> "$GITHUB_ENV"
+      - name: Test suite
+        run: tools/run_tests.sh
+      - name: Draw level 1 in each look
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/pics"
+          printf '#!/bin/sh\nexec "%s" --audio-driver Dummy "$@"\n' "$GODOT" > "$RUNNER_TEMP/godot-quiet"
+          chmod +x "$RUNNER_TEMP/godot-quiet"
+          for look in faithful ascension; do
+            GODOT="$RUNNER_TEMP/godot-quiet" timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" \
+              tools/screenshot.sh "$RUNNER_TEMP/pics/level1_$look.png" 40 --level 2001 --ticks 60 --gfx look=$look
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: linux-level-pictures
+          path: ${{ runner.temp }}/pics
+          retention-days: 3
+
+  package:
+    needs: ffmpeg
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot and its Linux export template
+        run: |
+          bash tools/cloud_setup.sh
+          echo "GODOT=$HOME/godot/godot" >> "$GITHUB_ENV"
+          T="$HOME/.local/share/godot/export_templates/$GODOT_VER.stable"
+          mkdir -p "$T"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/t.tpz" \
+            "https://github.com/godotengine/godot/releases/download/$GODOT_VER-stable/Godot_v$GODOT_VER-stable_export_templates.tpz"
+          unzip -q -j "$RUNNER_TEMP/t.tpz" 'templates/linux_*.x86_64' templates/version.txt -d "$T"
+          rm "$RUNNER_TEMP/t.tpz"
+          ls -l "$T"; df -h / | tail -1
+      - name: Freeze the converter
+        run: |
+          python3 -m pip install -q uv
+          uv venv -q --managed-python --python 3.13 "$RUNNER_TEMP/venv"
+          uv pip install -q --python "$RUNNER_TEMP/venv/bin/python" pyinstaller pefile capstone pillow
+          PYTHON="$RUNNER_TEMP/venv/bin/python" tools/release/freeze_converter.sh "$RUNNER_TEMP/freeze/dist"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ffmpeg-linux
+          path: ${{ runner.temp }}/freeze/dist/convert_all/ffmpeg
+      - name: Convert the game with it, in an empty environment
+        run: |
+          chmod +x "$RUNNER_TEMP"/freeze/dist/convert_all/ffmpeg/ff*
+          env -i HOME="$RUNNER_TEMP" "$RUNNER_TEMP/freeze/dist/convert_all/convert_all" --player \
+            --src "$PWD/gamefiles/extracted" --out "$RUNNER_TEMP/out" | tee "$RUNNER_TEMP/convert.log"
+          grep -q '^DONE' "$RUNNER_TEMP/convert.log"
+          ! grep -q 'ffmpeg/ffprobe not found' "$RUNNER_TEMP/convert.log"
+      # x86 and ARM round the drones' floating point differently, so those are
+      # held by decoded samples, and the upscaled Blast frames by pixel (Pillow's
+      # Linux build compresses them differently); media.json lists movie stills this copy lacks.
+      - name: Every converted file equals the committed one
+        run: |
+          export PATH="$RUNNER_TEMP/freeze/dist/convert_all/ffmpeg:$PATH"
+          python3 tools/release/compare_conversion.py "$RUNNER_TEMP/out/gamedata.zip" \
+            --require media/drones --near media/drones --near blast_vfx --allow gamedata/media/media.json
+      # The steps below run even after a failed comparison, so one run shows
+      # every problem; the job still fails.
+      - name: Package
+        if: ${{ !cancelled() }}
+        run: |
+          tools/release/build.sh linux --converter "$RUNNER_TEMP/freeze/dist/convert_all" --out "$RUNNER_TEMP/build"
+          ls -l "$RUNNER_TEMP/build"
+      - name: Unpack as a player would; oldest Linux it can run on
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/play"
+          tar -xzf "$RUNNER_TEMP"/build/*.tar.gz -C "$RUNNER_TEMP/play"
+          cd "$RUNNER_TEMP/play/PopulousAscension"; ls -l
+          find . -type f -print0 | while IFS= read -r -d '' f; do
+            [ "$(head -c4 "$f" | tail -c3)" = ELF ] || continue
+            v="$(objdump -T "$f" 2>/dev/null | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1)"
+            echo "${v:-none} $f"
+          done 2>/dev/null | sort -V > "$RUNNER_TEMP/glibc.txt"
+          tail -5 "$RUNNER_TEMP/glibc.txt"
+          max="$(tail -1 "$RUNNER_TEMP/glibc.txt" | sed 's/GLIBC_\([0-9.]*\).*/\1/')"
+          [ "$(printf '%s\n2.31\n' "$max" | sort -V | tail -1)" = 2.31 ] || { echo "needs glibc $max, newer than 2.31"; exit 1; }
+      - name: Start the package on a virtual screen
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb mesa-vulkan-drivers imagemagick python3-xlib
+          mkdir -p "$RUNNER_TEMP/pics"
+          tools/release/linux_smoke.sh "$RUNNER_TEMP/play/PopulousAscension" "$PWD/gamefiles/extracted" "$RUNNER_TEMP/pics"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: linux-pictures
+          path: ${{ runner.temp }}/pics
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-build
+          path: ${{ runner.temp }}/build
+          compression-level: 0
+          retention-days: 3

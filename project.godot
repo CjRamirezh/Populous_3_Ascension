@@ -15,6 +15,9 @@ config/use_custom_user_dir=true
 config/custom_user_dir_name="Populous Ascension"
 run/main_scene="res://Main.tscn"
 config/features=PackedStringArray("4.6")
+config/icon="res://icon/app_icon.png"
+config/macos_native_icon="res://icon/app_icon.icns"
+config/windows_native_icon="res://icon/app_icon.ico"
 
 [autoload]
 

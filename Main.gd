@@ -34883,6 +34883,7 @@ func _exit_tree() -> void:
 	# A Callable left in a static registry is freed during GDScript's own
 	# teardown, after its mutex is gone, and Godot aborts on quit.
 	CustomSpells.clear()
+	BuildingFire.sound_hook = Callable()
 	# The sim's systems hold each other both ways, and Godot never frees a
 	# RefCounted cycle: without this every level load left the previous
 	# simulation behind (~13 MB, ~170 objects a load). sim/CycleBreaker.gd.
@@ -36271,6 +36272,27 @@ func select_followers(subtype: int, mode: String) -> int:
 					continue
 			_set_selected(u, true)
 			n += 1
+		# Housed followers too: they stay on the player's people list while
+		# inside (the census at FUN_004ecac0 does not filter them), so 0x53
+		# reaches them. Here they live in the buildings' `lodgers`, not
+		# `units`; a yard's lodgers are on the map and were counted above. An
+		# order then calls them out (_eject_selected_lodgers).
+		if buildings != null:
+			for id in buildings.items:
+				var b: Dictionary = buildings.items[id]
+				if int(b.get("owner", -1)) != 0:
+					continue
+				for q in b.get("lodgers", []):
+					if q == null or q.has("yard") or bool(q.get("selected", false)):
+						continue
+					if int(q.get("subtype", 0)) != subtype:
+						continue
+					if commandee_on:
+						var qp := PeopleCensus.pos_of(q)
+						if PeopleCensus.sq_dist(qp.x, qp.y, ref.x, ref.y) >= PeopleCensus.COMMANDEE_R2:
+							continue
+					q["selected"] = true
+					n += 1
 		return n
 	if subtype == Person.M_PERSON_MEDICINE_MAN:
 		# `0x00451720` vetoes subtype 7 outright (a compare of the subtype with 7, equal skips), so

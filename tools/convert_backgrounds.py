@@ -250,7 +250,9 @@ def main():
             name = "dsky_%s_%s.png" % (s, suffix)
             with open(src, "rb") as fi, open(os.path.join(dest, name), "wb") as fo:
                 fo.write(fi.read())
-            got[suffix] = {"source": os.path.relpath(src, game).replace("\\", "/"),
+            # The name as asked for, not as found: theme b's files are really DSky0-B*,
+            # which only a case-sensitive disk (Linux) reports.
+            got[suffix] = {"source": "data/d3d/DSky0-%s%s.PNG" % (s, suffix),
                            "size": [w, h], "colour_type": ct, "role": what}
         if got:
             manifest["d3d_skies"][s] = got

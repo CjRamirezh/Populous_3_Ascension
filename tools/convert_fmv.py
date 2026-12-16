@@ -65,6 +65,21 @@ def probe(path):
     return info
 
 
+# EA TQI runs at a fixed 25 fps: each clip's frame count over its audio length
+# says so (blogo 188 frames / 7.52 s, pop3mask 300 / 11.93 s, outro 2094 / 85.68 s),
+# and convert_media.py reads the same streams at 25. ffprobe's guess is not
+# reliable for this codec: 6.1 (Ubuntu 24.04) reports 15/1, which played the
+# movies 1.67x slow. Other codecs keep the probed rate.
+TQI_FPS = 25.0
+
+
+def frame_rate(video):
+    if video.get("codec_name") == "eatqi":
+        return TQI_FPS
+    num, den = (int(x) for x in video["r_frame_rate"].split("/"))
+    return num / den
+
+
 def convert(game, out, name, rel, ext, how):
     src = _find(game, rel)
     if src is None:
@@ -72,7 +87,7 @@ def convert(game, out, name, rel, ext, how):
         return None
     info = probe(src)
     v, a = info["video"], info["audio"]
-    num, den = (int(x) for x in v["r_frame_rate"].split("/"))
+    fps = frame_rate(v)
     dst = os.path.join(out, "fmv", name)
     shutil.rmtree(dst, ignore_errors=True)
     os.makedirs(dst)
@@ -85,10 +100,10 @@ def convert(game, out, name, rel, ext, how):
          os.path.join(dst, name + ".wav")])
     frames = sorted(f for f in os.listdir(dst) if f.endswith("." + ext))
     print("fmv: %s -> %d frames %dx%d @ %g fps + wav" % (
-        name, len(frames), v["width"], v["height"], num / den))
+        name, len(frames), v["width"], v["height"], fps))
     return {
         "source": "%s (EA TQI video + EA ADPCM audio), %s" % (rel, how),
-        "fps": num / den,
+        "fps": fps,
         "frames": len(frames),
         "width": int(v["width"]),
         "height": int(v["height"]),

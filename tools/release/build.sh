@@ -3,6 +3,7 @@
 #
 #   tools/release/build.sh mac --ffmpeg DIR [--out DIR]
 #   tools/release/build.sh win --converter DIR [--out DIR]
+#   tools/release/build.sh linux --converter DIR [--out DIR]      (x86_64)
 #
 # 1. Stage HEAD with `git archive` (committed files only; no gamedata/,
 #    gamefiles/, docs/ or authoring folders), so the export never sees the
@@ -18,11 +19,14 @@
 #    win: PyInstaller cannot cross-build, so --converter names a convert_all/
 #    folder frozen ON WINDOWS (tools/release/freeze_converter.sh there, or the
 #    windows-converter CI job); it goes in converter/ beside the .exe.
+#    linux: the same, frozen on Linux; .github/workflows/linux-build.yml makes
+#    it and runs this script on the same runner.
 #    ffmpeg: the minimal LGPL build (build_ffmpeg.sh; CI artifacts ffmpeg-macos /
 #    ffmpeg-windows) in converter/ffmpeg/. mac takes it as --ffmpeg; the
 #    Windows converter artifact already holds it. Without it a tester's
 #    conversion skips the drone music and the FMV, so the build refuses.
-# 5. mac: ad-hoc sign and check. Both: zip.
+# 5. mac: ad-hoc sign and check. Then zip (linux: .tar.gz, which keeps the
+#    executable bits whatever unpacks it).
 # 6. List the PCK and FAIL if anything derived from the original game is in it
 #    (the one sanctioned exception: release/level_variants.json, step 1).
 #
@@ -34,7 +38,8 @@ PLATFORM="${1:-}"; shift || true
 case "$PLATFORM" in
 	mac) PRESET="macOS (tester)"; SUFFIX="macos" ;;
 	win) PRESET="Windows (tester)"; SUFFIX="windows" ;;
-	*) echo "usage: $0 mac|win [--converter DIR] [--out DIR]"; exit 2 ;;
+	linux) PRESET="Linux (tester)"; SUFFIX="linux" ;;
+	*) echo "usage: $0 mac|win|linux [--converter DIR] [--out DIR]"; exit 2 ;;
 esac
 PROJ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT="$PROJ/build/tester/$SUFFIX"
@@ -53,6 +58,9 @@ if [ "$PLATFORM" = win ] && [ ! -f "$CONVERTER/convert_all.exe" ]; then
 fi
 if [ "$PLATFORM" = win ] && [ ! -f "$CONVERTER/ffmpeg/ffmpeg.exe" ]; then
 	echo "BUILD FAILED: $CONVERTER has no ffmpeg/ffmpeg.exe (use the windows-converter CI artifact)"; exit 2
+fi
+if [ "$PLATFORM" = linux ] && { [ ! -x "$CONVERTER/convert_all" ] || [ ! -x "$CONVERTER/ffmpeg/ffmpeg" ] || [ ! -x "$CONVERTER/ffmpeg/ffprobe" ]; }; then
+	echo "BUILD FAILED: linux needs --converter <dir holding executable convert_all and ffmpeg/ffmpeg + ffprobe> (linux-build CI)"; exit 2
 fi
 if [ "$PLATFORM" = mac ] && { [ ! -f "$FFMPEG/ffmpeg" ] || [ ! -f "$FFMPEG/ffprobe" ]; }; then
 	echo "BUILD FAILED: mac needs --ffmpeg <dir holding ffmpeg + ffprobe> (build_ffmpeg.sh, or the ffmpeg-macos CI artifact)"; exit 2
@@ -101,13 +109,14 @@ if [ "$PLATFORM" = mac ]; then
 	PCK="$(find "$DEST" -maxdepth 1 -name '*.pck' | head -1)"
 else
 	APP="$WORK/PopulousAscension"
+	EXE="PopulousAscension.exe"; [ "$PLATFORM" = linux ] && EXE="PopulousAscension.x86_64"
 	mkdir -p "$APP"
-	"$GODOT" --headless --path "$STAGE" --export-release "$PRESET" "$APP/PopulousAscension.exe" \
+	"$GODOT" --headless --path "$STAGE" --export-release "$PRESET" "$APP/$EXE" \
 		> "$WORK/export.log" 2>&1 || true
-	[ -s "$APP/PopulousAscension.exe" ] && [ -s "$APP/PopulousAscension.pck" ] || {
+	[ -s "$APP/$EXE" ] && [ -s "$APP/PopulousAscension.pck" ] || {
 		grep -E "ERROR" -A2 "$WORK/export.log" | head -30
 		echo "BUILD FAILED: export produced no exe + pck (log above)"; exit 1; }
-	DEST="$APP"                               # everything beside the .exe
+	DEST="$APP"                               # everything beside the executable
 	PCK="$APP/PopulousAscension.pck"
 fi
 
@@ -161,9 +170,13 @@ fi
 echo "PCK: $(wc -l < "$WORK/pck.txt") entries, $(du -h "$PCK" | cut -f1)"
 
 ZIP="$OUT/PopulousAscension-$ID-$SUFFIX.zip"
+[ "$PLATFORM" = linux ] && ZIP="${ZIP%.zip}.tar.gz"
 rm -f "$ZIP"
 if [ "$PLATFORM" = mac ]; then
 	ditto -c -k --keepParent "$APP" "$ZIP"
+elif [ "$PLATFORM" = linux ]; then
+	chmod +x "$APP/$EXE"
+	tar -C "$WORK" --owner=0 --group=0 -czf "$ZIP" PopulousAscension
 else
 	# A plain zip (no macOS metadata), the folder at its root.
 	(cd "$WORK" && python3 -c 'import shutil,sys; shutil.make_archive(sys.argv[1], "zip", ".", "PopulousAscension")' "${ZIP%.zip}")

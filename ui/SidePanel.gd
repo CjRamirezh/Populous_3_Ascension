@@ -123,7 +123,8 @@ signal disguise_strip_clicked(n: int)
 # window makes a glyph taller against its tile (tiles scale y by screen_h/480).
 # "fit" is OURS: art px * min(screen_w/640, screen_h/480), so the icon keeps the
 # proportion to its tile it has at 640x480 at every window shape. Frames,
-# wallpaper, portrait, fonts and element rects are never touched.
+# wallpaper, fonts and element rects are never touched. The live portrait follows
+# the same choice (portrait_k).
 @export_enum("fit", "width") var icon_scale_mode := "width":
 	set(v):
 		if v == icon_scale_mode:
@@ -1397,6 +1398,21 @@ static func icon_k(sx: float, sy: float, mode: String) -> float:
 	return minf(sx, sy) if mode == "fit" else sx
 
 
+# Screen px per art px for the live portrait figure. "width": the engine's rule,
+# each axis by its own window ratio, so the shaman widens with the window (1.33x
+# at 16:9, 1.79x at 21:9). "fit" (OURS): the smaller ratio on both axes, so she
+# keeps her drawn shape on any screen.
+static func portrait_k(vw: float, vh: float, mode: String) -> Vector2:
+	if vw <= ART_SPRITE_MIN_W:
+		return Vector2.ONE
+	var sx8 := float(int(int(vw * 256.0 / DESIGN_W) * ART_SPRITE_NUM) / ART_SPRITE_DEN)
+	var sy8 := float(int(int(vh * 256.0 / DESIGN_H) * ART_SPRITE_NUM) / ART_SPRITE_DEN)
+	if mode == "fit":
+		sx8 = minf(sx8, sy8)
+		sy8 = sx8
+	return Vector2(sx8, sy8) / 256.0
+
+
 # The screen width the engine's icon-scale formula `(w << 16) / 640` is fed:
 # the real width under "width", the width of the 4:3 box that fits the window
 # under "fit" (so the ratio is min(w/640, h/480)).
@@ -1581,12 +1597,7 @@ func _rebuild() -> void:
 	# computes it: integer 8.8 fixed point, and NO scaling at all at or below 640
 	# columns. Divided by `zoom` because this node's local units are screen px
 	# over the zoom (see the `scale =` above).
-	if vw > ART_SPRITE_MIN_W:
-		var sx8 := float(int(int(vw * 256.0 / DESIGN_W) * ART_SPRITE_NUM) / ART_SPRITE_DEN)
-		var sy8 := float(int(int(vh * 256.0 / DESIGN_H) * ART_SPRITE_NUM) / ART_SPRITE_DEN)
-		_art_px = Vector2(sx8, sy8) / 256.0 / zoom
-	else:
-		_art_px = Vector2.ONE / zoom
+	_art_px = portrait_k(vw, vh, icon_scale_mode) / zoom
 	panel_width = NATIVE_W * _sx
 	minimap_size = NATIVE_MAP * Vector2(_sx, _sy)
 	custom_minimum_size = Vector2(panel_width, DESIGN_H * _sy)

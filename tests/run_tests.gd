@@ -22348,6 +22348,15 @@ func test_panel_icon_scale() -> void:
 	# Pure helpers.
 	eq(P.icon_k(3.0, 2.25, "width"), 3.0, "width: screen_w/640")
 	eq(P.icon_k(3.0, 2.25, "fit"), 2.25, "fit: the smaller ratio")
+	# The live portrait: the engine widens it with the window, "fit" must not.
+	var pw: Vector2 = P.portrait_k(3440.0, 1440.0, "width")
+	check(pw.x / pw.y > 1.7, "portrait, width: stretched at 21:9 as the engine does")
+	for scr in [Vector2(1920, 1080), Vector2(3440, 1440), Vector2(5120, 1440), Vector2(1280, 1024)]:
+		var pf: Vector2 = P.portrait_k(scr.x, scr.y, "fit")
+		var pe: Vector2 = P.portrait_k(scr.x, scr.y, "width")
+		eq(pf.x, pf.y, "portrait, fit: keeps its shape at %s" % scr)
+		eq(pf.x, minf(pe.x, pe.y), "...at the smaller engine scale")
+	eq(P.portrait_k(640.0, 480.0, "fit"), Vector2.ONE, "portrait: no scaling at 640")
 	eq(P.icon_screen_w(Vector2i(1920, 1080), "fit"), 1440, "fit feeds the 4:3 box width")
 	eq(P.icon_screen_w(Vector2i(1920, 1080), "width"), 1920, "width feeds the real width")
 	# Live panels at three shapes. The tile is 31x43 design units; a glyph of
@@ -27407,6 +27416,25 @@ func test_unit_selection() -> void:
 	check(not bool(enemy["selected"]), "and none of another tribe's")
 	eq(m.select_followers(Person.M_PERSON_BRAVE, "all"), 0,
 		"asking again selects nobody new")
+	# ...and the braves INSIDE the player's huts (0x53 walks the people list,
+	# which keeps housed people). Another tribe's lodgers and other subtypes
+	# stay out; a yard's lodger is a unit on the map, counted once.
+	m._deselect_all()
+	var bld := CensusStubBuildings.new()
+	var in_hut := {"subtype": Person.M_PERSON_BRAVE, "selected": false}
+	var in_hut_w := {"subtype": Person.M_PERSON_WARRIOR, "selected": false}
+	var in_foe := {"subtype": Person.M_PERSON_BRAVE, "selected": false}
+	bld.items[1] = {"owner": 0, "subtype": 1, "lodgers": [in_hut, null, in_hut_w]}
+	bld.items[2] = {"owner": 1, "subtype": 1, "lodgers": [in_foe]}
+	m.buildings = bld
+	eq(m.select_followers(Person.M_PERSON_BRAVE, "all"), 6,
+		"all takes the five outside and the one in our hut")
+	check(bool(in_hut["selected"]), "the housed brave is selected")
+	check(not bool(in_hut_w["selected"]), "a housed warrior is not")
+	check(not bool(in_foe["selected"]), "another tribe's housed brave is not")
+	m._deselect_all()
+	check(not bool(in_hut["selected"]), "deselect-all reaches him too")
+	m.buildings = null
 
 	# The shaman has her own branch (0x00441b66) because the search vetoes her.
 	m._deselect_all()

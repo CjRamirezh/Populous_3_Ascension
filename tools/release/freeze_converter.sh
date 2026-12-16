@@ -56,4 +56,10 @@ done
 	--exclude-module tkinter --exclude-module matplotlib \
 	"$PROJ/tools/convert_all.py"
 
+# Linux: PyInstaller copies the BUILD machine's C++ runtime in, which needs that
+# machine's (newer) glibc. Every desktop has its own copy: use that one.
+if [ "$(uname -s)" = Linux ]; then
+	rm -f "$DIST"/convert_all/_internal/libstdc++.so.6 "$DIST"/convert_all/_internal/libgcc_s.so.1
+fi
+
 echo "built $DIST/convert_all ($(du -sh "$DIST/convert_all" | cut -f1))"

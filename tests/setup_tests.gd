@@ -132,12 +132,50 @@ func _game_dir(t) -> void:
 		t.skipped += 1
 		print("  skip: the retail folder is not in this checkout")
 	t.eq(Model.find_game([base + "/nope", base]).get("dir", ""), "", "find: a candidate that fails the hash is not found")
+	# Linux: Wine, Lutris, Heroic and an unpacked folder, under a made-up home.
+	var home := base + "/linux_home"
+	var want: Array = []
+	for d in ["/Populous unpacked", "/Games/Heroic/Populous The Beginning",
+			"/.wine/drive_c/GOG Games/Populous - The Beginning",
+			"/Games/populous-lutris/drive_c/GOG Games/Populous - The Beginning"]:
+		DirAccess.make_dir_recursive_absolute(home + d)
+		want.append(home + d)
+	DirAccess.make_dir_recursive_absolute(home + "/Games/Heroic/Another Game")
+	var got := Model.linux_dirs(home)
+	for w in want:
+		t.check(got.has(w), "find: Linux looks in %s" % String(w).trim_prefix(home))
+	t.check(not got.has(home + "/Games/Heroic/Another Game"), "find: ...and not in other games")
+	t.eq(Model.linux_dirs(home + "/nope"), [], "find: an empty home finds nothing")
+
+	# Steam: libraryfolders.vdf lists every library; the game is
+	# steamapps/common/Populous 3 in one of them (Windows paths escaped).
+	var vdf := '"libraryfolders"\n{\n\t"0"\n\t{\n\t\t"path"\t\t"C:\\\\Program Files (x86)\\\\Steam"\n' \
+		+ '\t\t"label"\t\t""\n\t}\n\t"1"\n\t{\n\t\t"path"\t\t"D:\\\\SteamLibrary"\n\t}\n}\n'
+	t.eq(Model.parse_library_paths(vdf), ["C:/Program Files (x86)/Steam", "D:/SteamLibrary"],
+		"steam: every library path, with / separators")
+	t.eq(Model.parse_reg_value("    SteamPath    REG_SZ    c:/program files (x86)/steam\n", "SteamPath"),
+		"c:/program files (x86)/steam", "steam: SteamPath out of reg query")
+	var sroot := base + "/steam_root"
+	var slib := base + "/steam_lib2"
+	DirAccess.make_dir_recursive_absolute(sroot + "/steamapps")
+	DirAccess.make_dir_recursive_absolute(slib + "/steamapps/common/" + Model.STEAM_FOLDER)
+	DirAccess.make_dir_recursive_absolute(slib + "/steamapps/common/Another Game")
+	var fv := FileAccess.open(sroot + "/steamapps/libraryfolders.vdf", FileAccess.WRITE)
+	fv.store_string('"libraryfolders"\n{\n\t"0"\n\t{\n\t\t"path"\t\t"%s"\n\t}\n\t"1"\n\t{\n\t\t"path"\t\t"%s"\n\t}\n}\n' % [sroot, slib])
+	fv.close()
+	t.eq(Model.steam_dirs([sroot]), [slib + "/steamapps/common/" + Model.STEAM_FOLDER],
+		"steam: the game is found in a second library the vdf lists")
+	t.eq(Model.steam_dirs([base + "/no_steam"]), [], "steam: no Steam, nothing found")
+	t.check(Model.linux_steam_roots(home).has(home + "/.steam/steam"), "steam: Linux tries ~/.steam/steam")
+	t.check(Model.linux_steam_roots(home).has(home + "/.var/app/com.valvesoftware.Steam/.local/share/Steam"),
+		"steam: and the Flatpak")
 
 
 func _folder_dialog(t) -> void:
 	# The macOS system panel never reports the choice (SetupModel.use_native_dialog).
 	t.check(not Model.use_native_dialog("macOS", true), "macOS browses with Godot's own dialog")
 	t.check(Model.use_native_dialog("Windows", true), "Windows browses with the system dialog")
+	t.check(not Model.use_native_dialog("Linux", true), "Linux browses with Godot's own dialog")
 	t.check(not Model.use_native_dialog("Windows", false), "no system dialog: Godot's own")
 	t.check(FileAccess.get_file_as_string("res://ui/SetupScreen.gd").contains(
 		"if Model.use_native_dialog(OS.get_name(),"), "Browse asks use_native_dialog")
@@ -301,6 +339,6 @@ func _no_unpackable_paths(t) -> void:
 	var ep := FileAccess.get_file_as_string("res://tools/release/export_presets.template.cfg")
 	t.check(bm.contains("git show HEAD:gamedata/level_variants.json > \"$STAGE/release/level_variants.json\""),
 		"build.sh ships the level variants table as release/level_variants.json")
-	t.check(ep.count("release/level_variants.json") == 2, "...both export presets include it")
+	t.check(ep.count("release/level_variants.json") == 3, "...all three export presets include it")
 	t.check(mg.contains("vpath = \"res://release/level_variants.json\""),
 		"...and Main reads it when the mounted data has none")

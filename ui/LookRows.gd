@@ -353,7 +353,7 @@ const DESC := {
 	"menu_scale": "The size of the pause menu text. 1:1 is the original size.",
 	"title_smooth": "Smooths the 640x480 front end when it is scaled up, instead of hard pixels.",
 	"panel_glyphs": "The small globe icon on the side panel: the original slightly off-centre spot, or centred.",
-	"panel_icon_scale": "Spell and building icons on the side panel. Ascension keeps them the size they had at 640x480 inside their tiles on any screen shape.",
+	"panel_icon_scale": "Spell and building icons and the shaman portrait on the side panel. Ascension keeps their shape and size inside their tiles on any screen shape.",
 	"hover_bracket": "The corner marks round the person under the pointer. Ascension scales them with the person.",
 	"sky_marquee": "A drag that starts on the sky. Ascension draws a selection box on screen; the original has no screen box.",
 	"health_bar_px": "The health bar over a hurt follower. Faithful is the plain 6 x 26 pixels of the original at any screen size; Ascension scales it with the person.",
