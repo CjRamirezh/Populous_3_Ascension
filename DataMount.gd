@@ -136,3 +136,13 @@ func run_setup() -> void:
 	setup_pending = false
 	layer.queue_free()
 	setup_finished.emit()
+
+
+# The program is closing (an autoload leaves the tree only then; Main's
+# _exit_tree also runs on every level change). Drop the Ascension models' parse
+# cache, a static of meshes and textures, while the renderer is still up, rather
+# than leaving it to GDScript's own teardown after the rendering server is gone.
+func _exit_tree() -> void:
+	const AM_PATH := "res://render/AscensionModels.gd"
+	if ResourceLoader.has_cached(AM_PATH):
+		load(AM_PATH).clear_parse_cache()

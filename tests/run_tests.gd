@@ -932,6 +932,7 @@ func _init() -> void:
 	_run("test_bound_constants")
 	_run("test_model_shade_law")
 	_run("test_asc_model_shade")
+	_run("test_asc_model_file_cache")
 	_run("test_pray_pose_clock")
 	_run("test_capture_badge")
 	_run("test_fog_of_war")
@@ -70138,13 +70139,23 @@ func test_ascension_monuments() -> void:
 	check(main_src.contains('const STONEHEAD_MORPH_FRAMES := ["obj083", "obj084"]')
 		and main_src.contains('const VAULT_MORPH_FRAMES := ["obj191", "obj192", "obj193"]'),
 		"AscensionModels.MONUMENTS names Main's own keyframe chains")
-	var mglb := FileAccess.get_file_as_bytes("res://ascension_data/models/monuments.glb").size()
-	check(mglb > 100000 and mglb < 7000000, "monuments.glb stays within its size budget (%d bytes, cap 7 MB)" % mglb)
+	# monuments.glb (the carved Vault) is built from the original's faces and tiles,
+	# so the public tree and release builds leave it out (docs/release/README.md):
+	# without it those checks skip, and the game draws the original Vault.
+	var has_vault_glb := FileAccess.file_exists(AM.MONUMENTS_GLB)
+	if has_vault_glb:
+		var mglb := FileAccess.get_file_as_bytes(AM.MONUMENTS_GLB).size()
+		check(mglb > 100000 and mglb < 7000000, "monuments.glb stays within its size budget (%d bytes, cap 7 MB)" % mglb)
+	else:
+		print("  SKIP - no monuments.glb (left out of the public tree): the carved-Vault checks")
+		skipped += 1
 	var am = AM.new()
 	var built := {}
 	for base in AM.MONUMENTS:
 		if AM.MONUMENT_VARIANT_ONLY.has(base):
 			continue      # the Meshy-only totem: test_meshy_totem
+		if AM.monument_glb(base) == AM.MONUMENTS_GLB and not has_vault_glb:
+			continue      # the carved Vault: no monuments.glb (above)
 		var frames: Array = AM.MONUMENTS[base]
 		var ws: float = ml.world_size(base)
 		var orig: ArrayMesh = ml.mesh_with_morphs(base, frames, ws)
@@ -70320,6 +70331,8 @@ func test_ascension_monuments() -> void:
 	s1.set_look("ascension")
 	eq(s1.monument_model, "meshy", "...and flipping back restores the Meshy head")
 	# --- the live swap, through Main's own code, keeping each pose
+	if not has_vault_glb:
+		return            # every swap below counts the carved Vault (skipped above)
 	var m = load("res://Main.gd").new()
 	m.settings = St.new()
 	m.models = ml
@@ -74157,6 +74170,13 @@ func test_cursor_art_look() -> void:
 	eq(String(s.cursor_art), "original", "look=faithful flips the cursors")
 	s.set_look("ascension")
 	eq(String(s.cursor_art), "upscaled", "look=ascension flips them back")
+	# The HD art is an OPTIONAL conversion step (tools/convert_cursors_hd.py needs
+	# PyTorch, spandrel and an upscaling model): without it the HD checks skip,
+	# and the game keeps the original cursor pixels.
+	var has_hd := FileAccess.file_exists(Hd.META_PATH)
+	if not has_hd:
+		print("  SKIP - no gamedata/cursors_hd.json (optional HD cursor step not run): the HD checks")
+		skipped += 1
 	# Every POINT0-0 frame the game draws has an HD file of exactly 4x its size.
 	var frames: Array = Os.all_frames() + [28, 29] + range(58, 67) + range(80, 84)
 	var cmds = JSON.parse_string(FileAccess.get_file_as_string("res://gamedata/commands.json"))
@@ -74169,7 +74189,7 @@ func test_cursor_art_look() -> void:
 			frames.append(int(rec["icon"]))
 	var seen := {}
 	var bad := 0
-	for f in frames:
+	for f in frames if has_hd else []:
 		if seen.has(f):
 			continue
 		seen[f] = true
@@ -74182,11 +74202,12 @@ func test_cursor_art_look() -> void:
 		var sz: Array = inf["size"]
 		if src.get_width() != int(sz[0]) * 4 or src.get_height() != int(sz[1]) * 4:
 			bad += 1
-	eq(bad, 0, "%d used POINT0-0 frames all have an HD file of exactly 4x their size" % seen.size())
-	var ref: Image = Hd.source(Hd.REFUSED)
-	check(ref != null and ref.get_width() == 23 * 4, "the refused slash has an HD file")
+	if has_hd:
+		eq(bad, 0, "%d used POINT0-0 frames all have an HD file of exactly 4x their size" % seen.size())
+		var ref: Image = Hd.source(Hd.REFUSED)
+		check(ref != null and ref.get_width() == 23 * 4, "the refused slash has an HD file")
 	# The HD image is resized to the SAME final pixel size as the original's.
-	for sc in [1.0, 1.5, 2.0]:
+	for sc in ([1.0, 1.5, 2.0] if has_hd else []):
 		var o: Image = Os.cursor_image(14, sc, false)
 		var h: Image = Os.cursor_image(14, sc, true)
 		eq(h.get_size(), o.get_size(), "frame 14 at ui scale %s: HD and original are the same pixel size" % str(sc))
@@ -74205,7 +74226,8 @@ func test_cursor_art_look() -> void:
 	var k1 := Os.current_key()
 	Os.apply(14, 1.0, true)
 	var k2 := Os.current_key()
-	check(k1 != k2 and k2.ends_with("hd"), "OsPointer re-installs when only the art changes")
+	if has_hd:
+		check(k1 != k2 and k2.ends_with("hd"), "OsPointer re-installs when only the art changes")
 	Os.apply(14, 1.0, false)
 	eq(Os.current_key(), k1, "...and flips back")
 	Os.release()
@@ -76051,6 +76073,52 @@ func test_cycle_breaker() -> void:
 # docs/ascension/README.md "Debris"). A shattered Meshy building throws chunks
 # of itself instead of the original's face polygons - the SAME pieces, flown by
 # the same engine arithmetic (sim/DebrisFlight.gd); only the drawing changes.
+func test_asc_model_file_cache() -> void:
+	# A level change builds a new AscensionModels. The glbs the last level parsed
+	# are not read and decoded again (a Meshy building file is ~0.5 s); the new
+	# loader still builds its own meshes and materials from the parsed parts, so
+	# per-loader state (yard, crest, model shading) is as before.
+	print("\n[ascension model parse cache]")
+	var AM = load("res://render/AscensionModels.gd")
+	AM.clear_parse_cache()
+	var n0: int = AM.parse_count
+	var a = AM.new()
+	var m1: ArrayMesh = a.mesh_for("obj013")
+	check(m1 != null, "parse cache: the first loader builds the tree mesh")
+	eq(AM.parse_count, n0 + 1, "parse cache: ...parsing its glb once")
+	var b = AM.new()
+	var m2: ArrayMesh = b.mesh_for("obj013")
+	eq(AM.parse_count, n0 + 1, "parse cache: the next level's loader does not parse it again")
+	check(m2 != null and not is_same(m1, m2) and m2.get_surface_count() == m1.get_surface_count(),
+		"parse cache: ...but builds its own mesh, with the same surfaces")
+	var mats_ok := m2 != null and m2.get_surface_count() > 0
+	if m2 != null:
+		for i in range(m2.get_surface_count()):
+			var mm = m2.surface_get_material(i)
+			if not b.materials().has(mm) or a.materials().has(mm):
+				mats_ok = false
+	check(mats_ok, "parse cache: ...and its own materials, listed for the new level's shading")
+	AM.clear_parse_cache()
+	var c = AM.new()
+	c.mesh_for("obj013")
+	eq(AM.parse_count, n0 + 2, "parse cache: clear_parse_cache() makes the next loader parse again")
+	# The LIMIT: a new loader keeps only what the previous loader used. d parses
+	# the stone (and not the tree); e, the next level, still has the stone but
+	# has dropped the tree, which c (two loaders back) was the last to use.
+	var d = AM.new()
+	var n1: int = AM.parse_count
+	check(d.talon_base_mesh("claw") != null, "parse cache: a loader that draws only a stone")
+	eq(AM.parse_count, n1 + 1, "parse cache: ...parses the stone's file")
+	var e = AM.new()
+	eq(AM.parse_cached_count(), 1, "parse cache: the next loader keeps only the previous level's file")
+	e.talon_base_mesh("claw")
+	eq(AM.parse_count, n1 + 1, "parse cache: ...and reads that one from the cache")
+	e.mesh_for("obj013")
+	eq(AM.parse_count, n1 + 2, "parse cache: a file two levels back is parsed again")
+	AM.clear_parse_cache()
+	eq(AM.parse_cached_count(), 0, "parse cache: clear_parse_cache() empties it")
+
+
 func test_asc_debris() -> void:
 	print("\n[ascension debris]")
 	var St = load("res://Settings.gd")

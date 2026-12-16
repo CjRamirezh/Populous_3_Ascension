@@ -56,6 +56,22 @@ def _find(root, rel):
     return cur
 
 
+# EA TQI in these .tgq files runs at 25 fps: each movie's audio lasts frames / 25
+# seconds (BLOGO: 188 frames, 7.52 s; POP3MASK: 300 frames, 11.93 s; OUTRO: 2094
+# frames, 85.68 s), and convert_media.py already treats the same streams as 25.
+# ffprobe's r_frame_rate for them depends on the ffmpeg version: Ubuntu 24.04's
+# 6.1.1 reports 15/1, which made every FMV play 1.67x slow against its audio.
+TQI_FPS = 25.0
+
+
+def frame_rate(video_stream):
+    """The movie's frame rate: fixed for EA TQI, ffprobe's r_frame_rate otherwise."""
+    if video_stream.get("codec_name") in ("tqi", "eatqi"):
+        return TQI_FPS
+    num, den = (int(x) for x in video_stream["r_frame_rate"].split("/"))
+    return num / den
+
+
 def probe(path):
     out = subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_streams", "-of", "json", path])
@@ -63,21 +79,6 @@ def probe(path):
     for s in json.loads(out)["streams"]:
         info[s["codec_type"]] = s
     return info
-
-
-# EA TQI runs at a fixed 25 fps: each clip's frame count over its audio length
-# says so (blogo 188 frames / 7.52 s, pop3mask 300 / 11.93 s, outro 2094 / 85.68 s),
-# and convert_media.py reads the same streams at 25. ffprobe's guess is not
-# reliable for this codec: 6.1 (Ubuntu 24.04) reports 15/1, which played the
-# movies 1.67x slow. Other codecs keep the probed rate.
-TQI_FPS = 25.0
-
-
-def frame_rate(video):
-    if video.get("codec_name") == "eatqi":
-        return TQI_FPS
-    num, den = (int(x) for x in video["r_frame_rate"].split("/"))
-    return num / den
 
 
 def convert(game, out, name, rel, ext, how):

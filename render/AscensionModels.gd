@@ -540,12 +540,33 @@ func _load_file(path: String) -> void:
 		alt = ua[ai + 1]
 	if alt != "" and FileAccess.file_exists(alt.path_join(path.get_file())):
 		src_path = alt.path_join(path.get_file())
-	if doc.append_from_file(src_path, st) != OK:
-		return
-	cap_textures(st)
-	var root: Node = doc.generate_scene(st)
-	if root == null:
-		return
+	# The parse (the glb, its embedded textures, the texture cap) is the costly
+	# part and depends only on the file and the cap, so it is done once a
+	# session; everything this loader builds from it (meshes, materials, yard
+	# and crest state) is still made per loader, as before.
+	var pk := "%s|%d" % [src_path, tex_max()]
+	_parse_used[pk] = _generation
+	var parts: Array = _parse_cache.get(pk, [])
+	var cached := _parse_cache.has(pk)
+	if not cached:
+		if doc.append_from_file(src_path, st) != OK:
+			return
+		cap_textures(st)
+		var root: Node = doc.generate_scene(st)
+		if root == null:
+			return
+		for n in root.find_children("*", "", true, false) + [root]:
+			var pm: Mesh = null
+			if n is MeshInstance3D:
+				pm = (n as MeshInstance3D).mesh
+			elif n is ImporterMeshInstance3D:
+				var pim: ImporterMesh = (n as ImporterMeshInstance3D).mesh
+				pm = pim.get_mesh() if pim != null else null
+			if pm != null:
+				parts.append([String(n.name), pm, (n as Node3D).transform])
+		root.free()
+		_parse_cache[pk] = parts
+		parse_count += 1
 	if _shader == null:
 		_shader = load(SHADER_PATH)
 	# which models this file serves, by node name ("" = the whole file)
@@ -585,17 +606,10 @@ func _load_file(path: String) -> void:
 			if String(CREATURE_VARIANTS[v][m]) == path:
 				want[m] = _monument_key(m, v)
 	var whole := ArrayMesh.new()
-	for n in root.find_children("*", "", true, false) + [root]:
-		var src: Mesh = null
-		if n is MeshInstance3D:
-			src = (n as MeshInstance3D).mesh
-		elif n is ImporterMeshInstance3D:
-			var im: ImporterMesh = (n as ImporterMeshInstance3D).mesh
-			src = im.get_mesh() if im != null else null
-		if src == null:
-			continue
-		var xf := (n as Node3D).transform
-		var nm := String(n.name)
+	for part in parts:
+		var nm: String = part[0]
+		var src: Mesh = part[1]
+		var xf: Transform3D = part[2]
 		if want.has(nm) and morph_frames(String(want[nm]).get_slice("@", 0)).size() > 0:
 			_raw[want[nm]] = [src, xf]
 		elif want.has(nm):
@@ -609,9 +623,40 @@ func _load_file(path: String) -> void:
 	if want.has("") and whole.get_surface_count() > 0:
 		whole.custom_aabb = whole.get_aabb().grow(CURVE_CULL_MARGIN)
 		_meshes[want[""]] = whole
-	root.free()
-	print("ASCENSION_LOAD %s meshes=%d ms=%.0f" % [path.get_file(), want.size(),
-		(Time.get_ticks_usec() - t0) / 1000.0])
+	print("ASCENSION_LOAD %s meshes=%d ms=%.0f%s" % [path.get_file(), want.size(),
+		(Time.get_ticks_usec() - t0) / 1000.0, " parse-cached" if cached else ""])
+
+
+# OURS: each glb parsed this session, as [node name, Mesh, Transform3D] parts, so
+# a level change does not read and decode it again (a Meshy building file is
+# ~0.5 s; level 2 re-read 13 files that level 1 had already read). Keyed by the
+# file actually read and the texture cap.
+# LIMITED to the files the PREVIOUS loader used (one loader per level, Main):
+# consecutive levels and restarts share most of their models, while an unlimited
+# cache would keep every model a long session ever drew resident on the GPU
+# (all 110 files: ~590 MB measured headless). A new loader drops the rest.
+static var _parse_cache := {}
+static var _parse_used := {}    # cache key -> the loader generation that last used it
+static var _generation := 0     # bumped by every new loader
+static var parse_count := 0     # files actually parsed this session (tests)
+
+
+func _init() -> void:
+	_generation += 1
+	for pk in _parse_cache.keys():
+		if int(_parse_used.get(pk, 0)) < _generation - 1:
+			_parse_cache.erase(pk)
+			_parse_used.erase(pk)
+
+
+# Forget every parsed file (tests that need a fresh read; DataMount at quit).
+static func clear_parse_cache() -> void:
+	_parse_cache.clear()
+	_parse_used.clear()
+
+
+static func parse_cached_count() -> int:
+	return _parse_cache.size()
 
 
 func _append(out: ArrayMesh, src: Mesh, xf: Transform3D) -> void:
