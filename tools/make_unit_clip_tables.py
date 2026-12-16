@@ -47,7 +47,11 @@ COMMON = {
     "38": {"clip": DEATH, "anim": "S_ANIM_BRAVE_FALL"},
     "39": {"clip": DEATH, "anim": "S_ANIM_BRAVE_LAY", "phase": 1.0},
     "8": {"clip": "pray", "anim": "S_ANIM_BRAVE_PRAY", "cycles": 1,
-          "warp": [[0, 0], [0.3333, 0.30], [0.8333, 0.64], [1, 1]]},
+          "warp": [[0, 0], [0.3333, 0.30], [0.8333, 0.64], [1, 1]],
+          # Settings.pray_motion "calm" (UnitModels.calm_pray_phase): rise over the
+          # last `rise` turns of the bow before the gesture as well as its frames 0..1,
+          # lower over frame 5 and the first `fall` turns of the next bow.
+          "calm": {"rise": 2, "fall": 2}},
     "40": {"clip": "getup", "anim": "S_ANIM_BRAVE_RISE"},
     "89": {"clip": "scratch", "anim": "S_ANIM_BRAVE_SCRATCH"},
     "17": {"clip": "throw", "anim": "S_ANIM_BRAVE_SET_FIRE", "warp": [[0, 0], [0.5, 0.45], [1, 1]]},

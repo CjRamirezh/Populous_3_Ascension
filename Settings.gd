@@ -578,6 +578,12 @@ var stride_sync := "on"
 #                  bundle (500 triangles, baked textures, UnitModels.load_bundle);
 #                  "simple" the three code-built cylinders. Draw only.
 var carry_bundle := "meshy"
+#   pray_motion    "calm": a 3D person's pray gesture rises through the bow before
+#                  it and lowers through the bow after it, arms up on exactly the
+#                  sprite's turns (UnitModels.calm_pray_phase); "turn" plays the
+#                  clip turn for turn with the sprite (bow to arms up in two
+#                  turns). Draw only.
+var pray_motion := "calm"
 var vfx_kit := "on"
 # Sky: "backdrop" = THE DECODED ONE — a screen-space band `horizon_row` rows
 # deep with the cloud sheet mapped through the engine's own perspective ceiling
@@ -1835,7 +1841,7 @@ const LOOK_FAITHFUL := {
 	"ground_contact": "off", "ground_shade": "engine", "ground_material": "original",
 	"vfx_lights": "off", "camera_impulse": "off", "spell_flash": "rect",
 	"ground_scars": "off", "lightning_afterimage": "off", "spell_peak": "off",
-	"firestorm_detail": "off", "refract_ring": "off", "vfx_kit": "off", "cast_lightning": "off", "stride_sync": "off", "carry_bundle": "simple",
+	"firestorm_detail": "off", "refract_ring": "off", "vfx_kit": "off", "cast_lightning": "off", "stride_sync": "off", "carry_bundle": "simple", "pray_motion": "turn",
 	"ssao": false, "render_cap": "off", "draw_cap": 40, "flyby_smooth": false,
 }
 # The Ascension solar system's sub-looks: key -> choices, Ascension's first.
@@ -2305,6 +2311,7 @@ func _apply_gfx_kv(k: String, v: String) -> void:
 		"cast_lightning": cast_lightning = "on" if v in ["on", "1", "true"] else "off"
 		"stride_sync": stride_sync = "on" if v in ["on", "1", "true"] else "off"
 		"carry_bundle": carry_bundle = "simple" if v in ["simple", "off", "0", "false"] else "meshy"
+		"pray_motion": pray_motion = "turn" if v in ["turn", "off", "0", "false"] else "calm"
 		"vfx_kit": vfx_kit = "on" if v in ["on", "1", "true"] else "off"
 		"fire_blend": fire_blend = v
 		"insects": insects = v if v in ["block", "moth"] else "block"

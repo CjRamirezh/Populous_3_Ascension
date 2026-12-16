@@ -177,6 +177,103 @@ func run(t) -> void:
 	um.update([p], 0.7)
 	t.eq(Vector3(um._buf[12], um._buf[13], um._buf[14]), UnitModels.clip_rows(pray, 0.0),
 		"a held sprite holds the model (no between-turn blend)")
+
+	# THE CALM PRAY (Settings.pray_motion "calm", UnitModels.calm_pray_phase).
+	var calm = pe.get("calm")
+	t.check(calm is Dictionary and int(calm.get("rise", 0)) > 0 and int(calm.get("fall", 0)) > 0,
+		"the PRAY entry carries the calm pray's rise and fall turns")
+	if calm is Dictionary:
+		var cp := func(h: bool, g: float, el: float, rem: float) -> float:
+			return UnitModels.calm_pray_phase(pe, h, g, el, rem)
+		var up_bad := []
+		for i in range(31):
+			var g := 2.0 + 3.0 * float(i) / 30.0 * 0.999
+			if absf(cp.call(false, g, 0.0, 0.0) - UnitModels.warp(pe, g / 6.0)) > 1e-4:
+				up_bad.append(g)
+		t.eq(up_bad, [], "calm: arms up over frames 2..4 exactly where the turn-for-turn pose has them")
+		t.check(absf(cp.call(true, 0.0, 5.0, 0.0) - cp.call(false, 0.0, 0.0, 0.0)) < 1e-5,
+			"calm: the rise is continuous from the bow's last instant into frame 0")
+		t.check(absf(cp.call(false, 6.0, 0.0, 0.0) - cp.call(true, 0.0, 0.0, 9.0)) < 1e-5,
+			"calm: the lowering is continuous from frame 5 into the bow")
+		t.eq(cp.call(true, 0.0, 6.0, 9.0), 0.0, "calm: mid-bow he is bowed (clip phase 0)")
+		var rise_ok := true
+		var prev := -1.0
+		for i in range(41):                # from rise+... turns before the gesture to frame 2
+			var x := -float(calm["rise"]) - 1.0 + float(i) * (float(calm["rise"]) + 3.0) / 40.0
+			var v: float = cp.call(true, 0.0, 9.0, -x) if x < 0.0 else cp.call(false, x, 0.0, 0.0)
+			rise_ok = rise_ok and v >= prev - 1e-6
+			prev = v
+		t.check(rise_ok and absf(prev - UnitModels.warp(pe, 2.0 / 6.0)) < 1e-4, "calm: the rise climbs steadily to the arms-up pose at frame 2")
+		# Live, through update(): a worshipper bowing (Worship sub 3) with turns left.
+		var um2 = UnitModels.new()
+		um2.load_unit("brave")
+		um2.calm_pray_on = true
+		var us2 = UnitSprite.new()
+		us2._anim = anim
+		us2.bank = 6
+		us2.height = 0.5
+		var p2 := {"node": us2, "subtype": 2, "kind": "brave", "owner": 1, "gx": 10, "gy": 10, "t": 1.0}
+		us2.restart_pose(8, false)
+		var live_bad := []
+		for turn in range(6):
+			us2.draw_tick(true)
+			um2.update([p2], 0.0)
+			var f2: int = us2.current_frame()
+			if f2 >= 2 and f2 <= 4:
+				var w2 := UnitModels.clip_rows(pray, UnitModels.warp(pe, float(f2) / 6.0))
+				if (Vector3(um2._buf[12], um2._buf[13], um2._buf[14]) - w2).length() > 1e-4:
+					live_bad.append([turn, f2])
+		t.eq(live_bad, [], "calm, live: frames 2..4 draw the same arms-up pose as turn for turn")
+		us2.restart_pose(8, false)
+		us2.freeze_first()
+		p2["worship"] = {"sub": 3, "pause": 9}
+		um2.update([p2], 0.0)
+		t.eq(Vector3(um2._buf[12], um2._buf[13], um2._buf[14]),
+			UnitModels.clip_rows(pray, cp.call(true, 0.0, 0.0, 9.0)),
+			"calm, live: the bow's first instant is still lowering from the gesture, not snapped to the bow")
+		# the stepper wraps 5 -> 0 a pass before the hold freezes it: still lowering
+		var us3 = UnitSprite.new()
+		us3._anim = anim
+		us3.bank = 6
+		us3.height = 0.5
+		var p3 := {"node": us3, "subtype": 2, "kind": "brave", "owner": 1, "gx": 11, "gy": 10, "t": 1.0}
+		us3.restart_pose(8, false)
+		var um3 = UnitModels.new()
+		um3.load_unit("brave")
+		um3.calm_pray_on = true
+		for k in range(6):
+			us3.draw_tick(true)
+			um3.update([p3], 0.0)
+		t.eq(us3.current_frame(), 0, "(the sprite has wrapped to frame 0, not frozen)")
+		t.check(not us3.frozen, "(...not yet frozen)")
+		t.eq(Vector3(um3._buf[12], um3._buf[13], um3._buf[14]),
+			UnitModels.clip_rows(pray, cp.call(true, 0.0, 0.0, 99.0)),
+			"calm, live: the wrap to frame 0, before the sim's bow state, keeps lowering (no flash of the rise)")
+		p3["worship"] = {"sub": 3, "pause": 0}       # the turn it sampled frame 5, pause not yet set
+		um3.update([p3], 0.0)
+		t.eq(Vector3(um3._buf[12], um3._buf[13], um3._buf[14]),
+			UnitModels.clip_rows(pray, cp.call(true, 0.0, 0.0, 1.0)),
+			"calm, live: ...and once the sim is in its bow state")
+		um3.free()
+		# late in the bow (lowering done) with one turn left: already rising
+		um2.update([p2], 0.0)
+		um2._st.values()[0][UnitModels.S_CALM_T0] = um2._clock - 5.0
+		p2["worship"] = {"sub": 3, "pause": 1}
+		um2.update([p2], 0.0)
+
+		t.eq(Vector3(um2._buf[12], um2._buf[13], um2._buf[14]),
+			UnitModels.clip_rows(pray, cp.call(true, 0.0, 5.0, 1.0)),
+			"calm, live: in the bow's last turn he is already rising")
+		um2.calm_pray_on = false
+		um2.update([p2], 0.0)
+		t.eq(Vector3(um2._buf[12], um2._buf[13], um2._buf[14]), UnitModels.clip_rows(pray, 0.0),
+			"turn for turn (calm off, live): the bow holds the bow")
+		um2.free()
+	var st_c = SettingsScript.new()
+	t.eq(st_c.pray_motion, "calm", "pray_motion defaults to the calm pray")
+	t.check("pray_motion" in SettingsScript.look_keys(), "pray_motion is a look key")
+	t.eq(SettingsScript.LOOK_FAITHFUL["pray_motion"], "turn", "LOOK_FAITHFUL plays the pray turn for turn")
+	t.eq(LookRows.row_for("pray_motion").get("group", ""), "Models", "...with a Models row in LookRows")
 	# Between turns a playing sprite blends toward its next frame.
 	us.unfreeze()
 	us.draw_tick(true)

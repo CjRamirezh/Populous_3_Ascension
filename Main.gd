@@ -4393,6 +4393,7 @@ func _unit_models_frame() -> void:
 		r.cast_on = settings != null and String(settings.cast_lightning) == "on"   # live look key
 		r.stride_on = settings != null and String(settings.stride_sync) == "on"   # live look key
 		r.set_bundle_style(settings == null or String(settings.carry_bundle) == "meshy")   # live look key
+		r.calm_pray_on = settings != null and String(settings.pray_motion) == "calm"   # live look key
 		r.audit_on = _unit_model_perf
 		if _unit_model_side:
 			r.side_offset = camera.global_transform.basis.x * 0.35

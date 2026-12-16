@@ -135,6 +135,7 @@ const S_OFF := 16                  # ... drawn phase minus the sprite-timed phas
 const S_SPF := 17                  # ... the _stamp of the last frame this ran (a gap resets it)
 const S_SPROW := 18                # ... the clip (first VAT row) it ran on (a change resets it)
 const S_APH := 19                  # audit only: the phase drawn last frame
+const S_CALM_T0 := 20              # calm pray: model clock when the bow between gestures began; NAN = not bowing
 var _stamp := 0
 # STRIDE SYNC (OURS, look key `stride_sync`, Main sets `stride_on` each frame). A
 # locomotion clip normally takes its phase from the SPRITE's frame clock, so its
@@ -176,6 +177,9 @@ var _ko := {}                      # sprite instance id -> wall second his knock
 # starts one of the entry's "variety" clips now and then, picked by this COSMETIC generator -
 # never the sim's RNG, and nothing the sim reads - seeded so a harness run repeats.
 var variety_on := false
+# Settings.pray_motion "calm" (OURS, render only; Main hands it in each frame): see
+# calm_pray_phase.
+var calm_pray_on := false
 var _crng := RandomNumberGenerator.new()
 # The nodes whose art this renderer hid, so turning it off restores every one.
 var _hidden := {}
@@ -1206,6 +1210,46 @@ static func warp(e: Dictionary, p: float) -> float:
 	return p
 
 
+# THE CALM PRAY (OURS, render only, Settings.pray_motion "calm"). The engine's
+# pray is a six-frame gesture - bow, reach, arms up for frames 2..4, reach - then
+# a bow held 4..23 turns (sim/Idle.gd _pray_hold, sim/Worship.gd sub 3). Turn for
+# turn, the model rises from the bow to arms overhead in two turns (0.17 s) and
+# lowers in one, which a sprite's three snapped poses carry and a smoothly
+# moving body does not: it reads as flapping. Calm keeps every arms-up turn
+# where the sprite has it (frames 2..4, the same clip span the warp gives) and
+# spends the bow instead: the rise starts `rise` turns before the gesture and
+# runs through frames 0..1, the lowering runs through frame 5 and the first
+# `fall` turns of the bow. Both are eased, and continuous across the frame-0
+# boundary (the same parameter on either side). Clip phases are the pray
+# clip's keys (tools/blender/bake_unit_vat.py "pray", 24 frames): bow 0 and 1;
+# frames 2..4 are the entry's own warp, so the arms-up span is the
+# turn-for-turn one by construction.
+#   e:      the PRAY bank entry (its "calm" {rise, fall} and its "warp")
+#   hold:   true in the bow (frame 0 with the sim in its bow state)
+#   g:      gesture time, sprite frame + in-between share (0..6), when not hold
+#   elapsed / remaining: turns of the bow gone / left until the gesture starts
+static func calm_pray_phase(e: Dictionary, hold: bool, g: float, elapsed: float,
+		remaining: float) -> float:
+	var c: Dictionary = e.get("calm", {})
+	var rise := maxf(0.0, float(c.get("rise", 2)))
+	var fall := maxf(0.0, float(c.get("fall", 2)))
+	var up_a := warp(e, 2.0 / 6.0)
+	var up_b := warp(e, 5.0 / 6.0)
+	if hold:
+		# the lowering first: the bow's countdown is set a turn in, so early on
+		# `remaining` can still read the last bow's spent count
+		if elapsed < fall:
+			return up_b + (1.0 - up_b) * smoothstep(0.0, 1.0, (1.0 + elapsed) / (1.0 + fall))
+		if remaining < rise:
+			return up_a * smoothstep(0.0, 1.0, (rise - remaining) / (rise + 2.0))
+		return 0.0
+	if g < 2.0:
+		return up_a * smoothstep(0.0, 1.0, (rise + g) / (rise + 2.0))
+	if g < 5.0:
+		return warp(e, g / 6.0)
+	return up_b + (1.0 - up_b) * smoothstep(0.0, 1.0, (g - 5.0) / (1.0 + fall))
+
+
 # A clip phase as (row A, row B, blend) in the VAT.
 static func clip_rows(c: Dictionary, phase: float) -> Vector3:
 	var row := int(c["row"])
@@ -1387,7 +1431,7 @@ func update(units: Array, frac: float) -> void:
 		var stepped := true
 		if st == null:
 			st = [bank, f, 0, Vector2(0, 1), -1, Vector3.ZERO, 0, s.frame_total(), false, -1, 0, 0, 0.0, 0.0,
-				-1.0, Vector2(NAN, 0.0), 0.0, -2, -1, -1.0]
+				-1.0, Vector2(NAN, 0.0), 0.0, -2, -1, -1.0, NAN]
 			_st[id] = st
 		elif int(st[S_BANK]) != bank:
 			st[S_BANK] = bank
@@ -1397,6 +1441,8 @@ func update(units: Array, frac: float) -> void:
 			st[S_NFR] = s.frame_total()
 		elif f < int(st[S_FRAME]):
 			st[S_LOOPS] = int(st[S_LOOPS]) + 1
+			if calm_pray_on and f == 0 and int(st[S_FRAME]) == 5 and is_nan(float(st[S_CALM_T0])):
+				st[S_CALM_T0] = _clock          # calm pray: the gesture ended, the bow starts here
 		else:
 			stepped = f != int(st[S_FRAME])
 		st[S_FRAME] = f
@@ -1496,6 +1542,33 @@ func update(units: Array, frac: float) -> void:
 					ph = fposmod((float(posmod(lp, k) * nfr + f) + fq) / float(nfr * k), 1.0)
 			if use[5] != null and not beat and not (variety_on and use[7] != null and not (use[7] as Array).is_empty()):
 				ph = warp(use[6], ph)
+			var calm = (use[6] as Dictionary).get("calm") if calm_pray_on and not beat else null
+			if calm is Dictionary and loop and nfr == 6:
+				# the bow between gestures: the sprite frozen on frame 0 while the sim's
+				# hold counts down (Idle `stand.phold`, Worship `worship.pause`)
+				var left := -1
+				var ws = u.get("worship")
+				var sd = u.get("stand")
+				if ws is Dictionary and int((ws as Dictionary).get("sub", 0)) == 3:
+					left = int((ws as Dictionary).get("pause", 0))
+				elif sd is Dictionary and int((sd as Dictionary).get("pmode", 0)) == 2:
+					left = int((sd as Dictionary).get("phold", 0))
+				# The bow starts where the sprite wraps from frame 5 to 0 (above), a
+				# pass or two before the sim's state and the freeze catch up.
+				var t0 := float(st[S_CALM_T0])
+				if f == 0 and left >= 0:
+					if is_nan(t0):
+						t0 = _clock
+						st[S_CALM_T0] = t0
+					# the turn the counter reaches 0 leaves the bow (Worship sub 3 -> 2,
+					# Idle pmode 2 -> 1), so the gesture's frame 0 starts `left` turns on
+					ph = calm_pray_phase(use[6], true, 0.0, _clock - t0, float(left) - frac)
+				elif f == 0 and not is_nan(t0) and _clock - t0 < float((calm as Dictionary).get("fall", 2)):
+					ph = calm_pray_phase(use[6], true, 0.0, _clock - t0, 99.0)
+				else:
+					if f != 0:
+						st[S_CALM_T0] = NAN
+					ph = calm_pray_phase(use[6], false, float(f) + fq, 0.0, 0.0)
 			if loop and nfr > 1 and (stride_on or audit_on) and use[5] == null and not beat:
 				var sv: float = _stride.get(row, 0.0)
 				if sv < 0.0:
