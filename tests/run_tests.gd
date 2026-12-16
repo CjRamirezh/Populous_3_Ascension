@@ -75995,6 +75995,28 @@ func test_cycle_breaker() -> void:
 	p2.clear()
 	check(wh.get_ref() == null and wa.get_ref() == null,
 		"cycle breaker: objects held through cyclic dicts free")
+	# MANY LEAF CONTAINERS OF ONE SIZE (a level's [x, y] pairs and small
+	# records). A leaf reaches nothing and cannot hold itself, so it is not
+	# recorded. Recording every one put tens of thousands of same-size Arrays in
+	# one _walked bucket and made the walk quadratic: leaving a level (Quit Game,
+	# or any level change) stalled for over a minute in Main._exit_tree.
+	var many: Array = []
+	for i in range(30000):
+		many.append([i, i + 1])
+	var lh = sc.new()
+	var la = sc.new()
+	lh.list.append(la)
+	la.list.append(lh)
+	lh.list.append(many)
+	var wl: WeakRef = weakref(lh)
+	var t0 := Time.get_ticks_msec()
+	eq(CycleBreaker.break_cycles([lh]), 2,
+		"cycle breaker: 30000 leaf pairs do not hide the objects")
+	var ms := Time.get_ticks_msec() - t0
+	check(ms < 5000, "cycle breaker: 30000 same-size leaf pairs walk in linear time (%d ms)" % ms)
+	lh = null
+	la = null
+	check(wl.get_ref() == null, "cycle breaker: ...and the pair still frees")
 
 
 # THE ASCENSION DEBRIS (OURS; Settings.debris_style, render/AscensionDebris.gd,
