@@ -50,13 +50,22 @@ static func available() -> bool:
 		load_note = "already loaded"
 		return true
 	var lib := library_path()
-	if lib == "" or not FileAccess.file_exists(lib):
+	if lib == "" or not (FileAccess.file_exists(lib) or _beside_exe(lib)):
 		load_note = "no library (%s)" % (lib if lib != "" else "no config entry")
 		return false
 	var st := GDExtensionManager.load_extension(CFG)
 	_ok = ClassDB.class_exists(CLASS)
 	load_note = "load_extension=%d" % st
 	return _ok
+
+
+# An exported build cannot load a library out of its PCK. The Linux build ships
+# it beside the executable instead (tools/release/build.sh linux), and Godot's
+# loader falls back to <exe dir>/<file name> when the res:// path is missing.
+static func _beside_exe(lib: String) -> bool:
+	if not OS.has_feature("template"):
+		return false
+	return FileAccess.file_exists(OS.get_executable_path().get_base_dir().path_join(lib.get_file()))
 
 
 # A fresh core, or null when the library is absent or `mode` is "off".

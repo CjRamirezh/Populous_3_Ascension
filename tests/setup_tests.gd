@@ -301,6 +301,6 @@ func _no_unpackable_paths(t) -> void:
 	var ep := FileAccess.get_file_as_string("res://tools/release/export_presets.template.cfg")
 	t.check(bm.contains("git show HEAD:gamedata/level_variants.json > \"$STAGE/release/level_variants.json\""),
 		"build.sh ships the level variants table as release/level_variants.json")
-	t.check(ep.count("release/level_variants.json") == 2, "...both export presets include it")
+	t.check(ep.count("release/level_variants.json") == 3, "...every export preset includes it")
 	t.check(mg.contains("vpath = \"res://release/level_variants.json\""),
 		"...and Main reads it when the mounted data has none")

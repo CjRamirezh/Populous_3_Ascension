@@ -146,6 +146,26 @@ tools/convert_assets.sh extracted
 godot --path .
 ```
 
+### Building for Linux
+
+Put the extracted game in `oldgamefiles/extracted` (the developer tools look
+for it there; some tests look in `gamefiles/extracted`, so symlink that to it,
+and add an empty `.gdignore` to both folders so Godot does not import them), install the Python packages `pefile capstone pillow unicorn
+numpy scons pyinstaller`, and use Godot 4.6.3 with its Linux export templates.
+
+```bash
+tools/convert_assets.sh oldgamefiles/extracted
+native/fetch_godot_cpp.sh
+scons -C native platform=linux target=template_debug
+scons -C native platform=linux target=template_release
+GODOT=/path/to/godot-4.6.3 tools/release/build.sh linux
+```
+
+The result is `build/tester/linux/PopulousAscension-<id>-linux.tar.gz`. It
+contains the game, its own copy of the converter and the native route planner.
+On first launch, Setup asks for your game folder and uses the `ffmpeg` on your
+`PATH` (pass `--ffmpeg DIR` to `build.sh` to bundle one instead).
+
 ## How the game is tested
 
 The [engine and file format notes](docs/) describe how the original game

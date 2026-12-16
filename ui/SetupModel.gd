@@ -140,9 +140,28 @@ static func parse_reg_path(text: String) -> String:
 	return ""
 
 
-# Folders the game may be in, best first. Windows only; GOG ships no Mac build.
+# Linux: where a Wine prefix, Heroic or Lutris usually puts the GOG install,
+# relative to $HOME. Browse covers anything else.
+const LINUX_HOME_DIRS := [
+	".wine/drive_c/GOG Games/Populous - The Beginning",
+	".wine/drive_c/Program Files (x86)/GOG Galaxy/Games/Populous - The Beginning",
+	"Games/Heroic/Populous - The Beginning",
+	"Games/Heroic/Populous The Beginning",
+	"Games/populous-the-beginning/drive_c/GOG Games/Populous - The Beginning",
+	"Games/gog/populous-the-beginning/drive_c/GOG Games/Populous - The Beginning",
+]
+
+
+# Folders the game may be in, best first. Windows, plus the usual Wine/Heroic/
+# Lutris locations on Linux; GOG ships no Mac build.
 static func candidate_dirs() -> Array:
 	var out: Array = []
+	if OS.get_name() == "Linux":
+		var home := OS.get_environment("HOME")
+		if home != "":
+			for d in LINUX_HOME_DIRS:
+				out.append(home.path_join(d))
+		return out
 	if OS.get_name() != "Windows":
 		return out
 	var o: Array = []

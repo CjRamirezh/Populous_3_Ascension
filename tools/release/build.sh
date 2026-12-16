@@ -3,6 +3,7 @@
 #
 #   tools/release/build.sh mac --ffmpeg DIR [--out DIR]
 #   tools/release/build.sh win --converter DIR [--out DIR]
+#   tools/release/build.sh linux [--ffmpeg DIR] [--out DIR]
 #
 # 1. Stage HEAD with `git archive` (committed files only; no gamedata/,
 #    gamefiles/, docs/ or authoring folders), so the export never sees the
@@ -18,6 +19,10 @@
 #    win: PyInstaller cannot cross-build, so --converter names a convert_all/
 #    folder frozen ON WINDOWS (tools/release/freeze_converter.sh there, or the
 #    windows-converter CI job); it goes in converter/ beside the .exe.
+#    linux: frozen here like mac, into converter/ beside the binary; the
+#    native route library (native/bin, build it first) goes beside it too.
+#    --ffmpeg is optional on linux: without it the converter uses the
+#    ffmpeg/ffprobe on the player's PATH.
 #    ffmpeg: the minimal LGPL build (build_ffmpeg.sh; CI artifacts ffmpeg-macos /
 #    ffmpeg-windows) in converter/ffmpeg/. mac takes it as --ffmpeg; the
 #    Windows converter artifact already holds it. Without it a tester's
@@ -34,7 +39,8 @@ PLATFORM="${1:-}"; shift || true
 case "$PLATFORM" in
 	mac) PRESET="macOS (tester)"; SUFFIX="macos" ;;
 	win) PRESET="Windows (tester)"; SUFFIX="windows" ;;
-	*) echo "usage: $0 mac|win [--converter DIR] [--out DIR]"; exit 2 ;;
+	linux) PRESET="Linux (tester)"; SUFFIX="linux" ;;
+	*) echo "usage: $0 mac|win|linux [--converter DIR] [--ffmpeg DIR] [--out DIR]"; exit 2 ;;
 esac
 PROJ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT="$PROJ/build/tester/$SUFFIX"
@@ -57,6 +63,13 @@ fi
 if [ "$PLATFORM" = mac ] && { [ ! -f "$FFMPEG/ffmpeg" ] || [ ! -f "$FFMPEG/ffprobe" ]; }; then
 	echo "BUILD FAILED: mac needs --ffmpeg <dir holding ffmpeg + ffprobe> (build_ffmpeg.sh, or the ffmpeg-macos CI artifact)"; exit 2
 fi
+if [ "$PLATFORM" = linux ] && [ -n "$FFMPEG" ] && { [ ! -f "$FFMPEG/ffmpeg" ] || [ ! -f "$FFMPEG/ffprobe" ]; }; then
+	echo "BUILD FAILED: --ffmpeg $FFMPEG holds no ffmpeg + ffprobe (build_ffmpeg.sh)"; exit 2
+fi
+NATIVE_SO="$PROJ/native/bin/libpopulous_native.linux.template_release.x86_64.so"
+if [ "$PLATFORM" = linux ] && [ ! -f "$NATIVE_SO" ]; then
+	echo "WARNING: $NATIVE_SO not built (native/README.md): the build will use the GDScript route planner"
+fi
 GODOT="${GODOT:-$(command -v godot || echo /Applications/Godot.app/Contents/MacOS/Godot)}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/popbuild.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
@@ -64,11 +77,14 @@ STAGE="$WORK/stage"
 mkdir -p "$STAGE" "$OUT"
 
 cd "$PROJ"
-ID="$(git rev-parse --short=8 HEAD)"
-git diff --quiet HEAD -- . || echo "WARNING: uncommitted changes are NOT in this build (it builds HEAD $ID)"
+# BUILD_REV: the commit to build (default HEAD). To try uncommitted work
+# without committing it: BUILD_REV=$(git stash create) tools/release/build.sh ...
+REV="${BUILD_REV:-HEAD}"
+ID="$(git rev-parse --short=8 "$REV")"
+[ "$REV" = HEAD ] && { git diff --quiet HEAD -- . || echo "WARNING: uncommitted changes are NOT in this build (it builds HEAD $ID)"; }
 
-echo "== 1. stage HEAD $ID"
-git archive HEAD -- . \
+echo "== 1. stage $REV $ID"
+git archive "$REV" -- . \
 	':!gamedata' ':!gamefiles' ':!docs' ':!populous_menu_screenshots' \
 	':!enhanced' ':!footage' ':!reference' ':!ascension_data' ':!ascension' \
 	| tar -x -C "$STAGE"
@@ -78,7 +94,14 @@ printf '{"id": "%s", "date": "%s"}\n' "$ID" "$(date +%Y-%m-%d)" > "$STAGE/build_
 # player's converter cannot make it (it runs the exe in Unicorn), so the
 # build carries the committed one. A 0/1/2 per hut slot (Main._variants_ready).
 mkdir -p "$STAGE/release"
-git show HEAD:gamedata/level_variants.json > "$STAGE/release/level_variants.json"
+# A checkout without the committed table (the public repository) takes the
+# one its own convert_assets.sh run wrote.
+if ! git show HEAD:gamedata/level_variants.json > "$STAGE/release/level_variants.json" 2>/dev/null; then
+	[ -s gamedata/level_variants.json ] || {
+		echo "BUILD FAILED: no gamedata/level_variants.json, committed or local (run tools/convert_assets.sh)"; exit 1; }
+	cp gamedata/level_variants.json "$STAGE/release/level_variants.json"
+	echo "level_variants.json: the local gamedata/ copy (not committed in this checkout)"
+fi
 
 echo "== 2. export $PRESET (first import of the stage takes a few minutes)"
 if [ "$PLATFORM" = mac ]; then
@@ -101,14 +124,18 @@ if [ "$PLATFORM" = mac ]; then
 	PCK="$(find "$DEST" -maxdepth 1 -name '*.pck' | head -1)"
 else
 	APP="$WORK/PopulousAscension"
+	BIN="PopulousAscension.exe"; [ "$PLATFORM" = linux ] && BIN="PopulousAscension.x86_64"
 	mkdir -p "$APP"
-	"$GODOT" --headless --path "$STAGE" --export-release "$PRESET" "$APP/PopulousAscension.exe" \
+	"$GODOT" --headless --path "$STAGE" --export-release "$PRESET" "$APP/$BIN" \
 		> "$WORK/export.log" 2>&1 || true
-	[ -s "$APP/PopulousAscension.exe" ] && [ -s "$APP/PopulousAscension.pck" ] || {
+	[ -s "$APP/$BIN" ] && [ -s "$APP/PopulousAscension.pck" ] || {
 		grep -E "ERROR" -A2 "$WORK/export.log" | head -30
-		echo "BUILD FAILED: export produced no exe + pck (log above)"; exit 1; }
-	DEST="$APP"                               # everything beside the .exe
+		echo "BUILD FAILED: export produced no $BIN + pck (log above)"; exit 1; }
+	DEST="$APP"                               # everything beside the binary
 	PCK="$APP/PopulousAscension.pck"
+	if [ "$PLATFORM" = linux ] && [ -f "$NATIVE_SO" ]; then
+		cp "$NATIVE_SO" "$APP/"               # sim/NativeRoute.gd looks beside the binary
+	fi
 fi
 
 echo "== 3. ascension_data.zip"
@@ -135,7 +162,18 @@ print(f"ascension_data.zip: {n} files, {size/1e6:.0f} MB")
 EOF
 
 echo "== 4. converter"
-if [ "$PLATFORM" = mac ]; then
+if [ "$PLATFORM" = linux ]; then
+	"$PROJ/tools/release/freeze_converter.sh" "$WORK/freeze/dist" > "$WORK/freeze.log" 2>&1 \
+		|| { tail -20 "$WORK/freeze.log"; echo "BUILD FAILED: freeze"; exit 1; }
+	cp -R "$WORK/freeze/dist/convert_all" "$DEST/converter"
+	if [ -n "$FFMPEG" ]; then
+		cp -R "$FFMPEG" "$DEST/converter/ffmpeg"
+		chmod +x "$DEST/converter/ffmpeg/ffmpeg" "$DEST/converter/ffmpeg/ffprobe"
+		"$DEST/converter/ffmpeg/ffmpeg" -hide_banner -version | head -1
+	else
+		echo "converter: no --ffmpeg, the player's PATH ffmpeg/ffprobe will be used"
+	fi
+elif [ "$PLATFORM" = mac ]; then
 	"$PROJ/tools/release/freeze_converter.sh" "$WORK/freeze/dist" > "$WORK/freeze.log" 2>&1 \
 		|| { tail -20 "$WORK/freeze.log"; echo "BUILD FAILED: freeze"; exit 1; }
 	cp -R "$WORK/freeze/dist/convert_all" "$DEST/converter"
@@ -162,7 +200,10 @@ echo "PCK: $(wc -l < "$WORK/pck.txt") entries, $(du -h "$PCK" | cut -f1)"
 
 ZIP="$OUT/PopulousAscension-$ID-$SUFFIX.zip"
 rm -f "$ZIP"
-if [ "$PLATFORM" = mac ]; then
+if [ "$PLATFORM" = linux ]; then
+	ZIP="${ZIP%.zip}.tar.gz"; rm -f "$ZIP"   # tar keeps the executable bits
+	tar -C "$WORK" -czf "$ZIP" PopulousAscension
+elif [ "$PLATFORM" = mac ]; then
 	ditto -c -k --keepParent "$APP" "$ZIP"
 else
 	# A plain zip (no macOS metadata), the folder at its root.
@@ -177,6 +218,9 @@ echo "== 7. LGPL sources (attach to the release beside the zip)"
 # zlib is in the build too, but its licence asks for no source.
 # docs/release/README.md section 5 item 8.
 SRC_TXT="$DEST/converter/ffmpeg/SOURCES.txt"
+if [ "$PLATFORM" = linux ] && [ ! -d "$DEST/converter/ffmpeg" ]; then
+	echo "no bundled ffmpeg: nothing to attach"; exit 0
+fi
 [ -f "$SRC_TXT" ] || { echo "BUILD FAILED: $SRC_TXT missing (ffmpeg artifact without SOURCES.txt)"; exit 1; }
 CACHE="${POP_SOURCE_CACHE:-$HOME/Library/Caches/populous-lgpl-sources}"
 LGPL="$OUT/lgpl-sources"
