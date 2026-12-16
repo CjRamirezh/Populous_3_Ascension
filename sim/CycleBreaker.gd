@@ -74,20 +74,28 @@ static func _collect(v, stack: Array, seen: Dictionary, order: Array, containers
 			if v.is_valid() and v.is_custom():
 				stack.append(v.get_object())   # a lambda's captured self
 		TYPE_ARRAY:
-			if _walked(v, containers):
-				return
+			var kids: Array = []
 			for e in v:
 				if typeof(e) not in _SKIP_TYPES:
-					stack.append(e)
-		TYPE_DICTIONARY:
-			if _walked(v, containers):
+					kids.append(e)
+			# A LEAF (only plain values) reaches nothing and cannot hold itself,
+			# so it is never recorded: most containers are leaves ([x, y]
+			# pairs, small records), and recording them made _walked's
+			# same-size buckets quadratic.
+			if kids.is_empty() or _walked(v, containers):
 				return
+			stack.append_array(kids)
+		TYPE_DICTIONARY:
+			var kids: Array = []
 			for k in v:
 				var e = v[k]
 				if typeof(e) not in _SKIP_TYPES:
-					stack.append(e)
+					kids.append(e)
 				if typeof(k) == TYPE_OBJECT:
-					stack.append(k)
+					kids.append(k)
+			if kids.is_empty() or _walked(v, containers):
+				return
+			stack.append_array(kids)
 
 
 # Arrays and Dictionaries are shared by reference; walking one twice is only
