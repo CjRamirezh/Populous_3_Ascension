@@ -37638,6 +37638,8 @@ def main(argv):
     if len(argv) < 3:
         raise SystemExit(__doc__)
     game, out = argv[1], argv[2]
+    # The QMixer cases (tools/qmixer_oracle.py) find QMixer.dll through this.
+    os.environ['POP_GAME_DIR'] = os.path.abspath(game)
     exe = os.path.join(game, 'D3DPopTB.exe')
     only = set(argv[3:])
     o = Oracle(exe=exe, game_dir=game) if (not only or only - set(POPTB_CASES)) \

@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Regenerate every converted asset in gamedata/ from an extracted game directory.
 #
-#   tools/convert_assets.sh <path-to-extracted-game>
+#   tools/convert_assets.sh <path-to-extracted-game> [convert_all.py options]
+#
+# Options after the folder go to tools/convert_all.py; --skip oracle leaves out
+# the engine-comparison test fixtures, the slow step (about an hour).
 #
 # The argument is the directory containing data/, levels/, objects/ — i.e. the
 # output of running innoextract on a GOG installer:
@@ -13,7 +16,7 @@
 set -euo pipefail
 
 if [ $# -lt 1 ]; then
-	sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+	sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 	exit 2
 fi
 
@@ -22,7 +25,7 @@ fi
 #   tools/convert_assets.sh <extracted game dir>   ->   gamedata/
 PROJ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Protocol lines (PROGRESS/DONE) go to stdout, step output to stderr.
-python3 "$PROJ/tools/convert_all.py" --src "$1" --out "$PROJ/gamedata" >&2
+python3 "$PROJ/tools/convert_all.py" --src "$1" --out "$PROJ/gamedata" "${@:2}" >&2
 
 OUT="$PROJ/gamedata"
 echo

@@ -144,14 +144,21 @@ game is already installed.
 innoextract --gog -d extracted setup_populous_the_beginning_*.exe
 ```
 
-From the repository root, run the converter and start Godot. Replace
-`extracted` with your installation folder if you skipped the first step.
-The converter writes the game data to `gamedata/`.
+From the repository root, install the converter's Python modules, run the
+converter and start Godot. Replace `extracted` with your installation folder
+if you skipped the first step. The converter writes the game data to
+`gamedata/` and takes a few minutes.
 
 ```bash
-tools/convert_assets.sh extracted
+python3 -m pip install -r tools/requirements.txt
+tools/convert_assets.sh extracted --skip oracle
 godot --path .
 ```
+
+`--skip oracle` leaves out the test fixtures that compare this engine with the
+original executable. Building those runs the original code in an emulator and
+takes an hour or more. Leave the option out only if you want to run those
+tests, which otherwise skip.
 
 ## How the game is tested
 

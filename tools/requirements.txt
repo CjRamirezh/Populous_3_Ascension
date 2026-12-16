@@ -1,0 +1,11 @@
+# Python modules for the asset converter (tools/convert_assets.sh, tools/convert_all.py):
+#   python3 -m pip install -r tools/requirements.txt
+pefile
+capstone
+Pillow
+# Runs parts of the original executable for the converter's developer steps
+# (level model variants, the engine-comparison test fixtures).
+unicorn
+# Optional: the high-resolution cursors (convert_cursors_hd.py) also need
+# numpy, torch and spandrel. Without them that step is skipped and the game
+# uses the original cursors.

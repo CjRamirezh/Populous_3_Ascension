@@ -48,7 +48,25 @@ from unicorn.x86_const import (
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-DLL = os.path.join(ROOT, 'oldgamefiles', 'extracted', 'QMixer.dll')
+# POP_GAME_DIR (set by tools/convert_all.py --src) points at the extracted game,
+# as in x86_oracle.py; the developer checkout's oldgamefiles/ is the fallback.
+GAME_DIR = os.environ.get('POP_GAME_DIR') or os.path.join(ROOT, 'oldgamefiles', 'extracted')
+
+
+def default_dll():
+    """QMixer.dll in the game folder, matched without regard to case (a
+    Steam or Linux copy may spell it differently)."""
+    game = os.environ.get('POP_GAME_DIR') or GAME_DIR
+    try:
+        for name in os.listdir(game):
+            if name.lower() == 'qmixer.dll':
+                return os.path.join(game, name)
+    except OSError:
+        pass
+    return os.path.join(game, 'QMixer.dll')
+
+
+DLL = default_dll()
 
 HEAP = 0x30000000
 HEAP_SIZE = 0x04000000
@@ -120,10 +138,12 @@ ARGS = {
 
 
 class QMixer:
-    def __init__(self, dll=DLL):
+    def __init__(self, dll=None):
+        dll = dll or default_dll()
         if not os.path.exists(dll):
             raise SystemExit('%s not found -- the QMixer oracle needs the '
-                             'extracted game (oldgamefiles/, never committed)'
+                             'extracted game (convert_all.py --src, or '
+                             'oldgamefiles/extracted in a developer checkout)'
                              % dll)
         self.pe = pefile.PE(dll)
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
