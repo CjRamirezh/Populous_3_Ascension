@@ -176,11 +176,44 @@ static func parse_steam_libraries(text: String) -> Array:
 	return out
 
 
+# `path` with every symlink in it resolved, like realpath(3), so two spellings
+# of one folder compare equal. The first missing part ends the resolving; the
+# rest is kept as it is. Relative link targets are read against the link's
+# folder.
+static func resolve_links(path: String) -> String:
+	if not path.is_absolute_path():
+		return path.simplify_path()
+	var todo := Array(path.simplify_path().split("/", false))
+	var cur := "/"
+	var hops := 0
+	while not todo.is_empty():
+		var part: String = todo.pop_front()
+		var da := DirAccess.open(cur)
+		if da == null or not (da.dir_exists(part) or da.file_exists(part)):
+			todo.push_front(part)
+			break
+		if da.is_link(part) and hops < 40:
+			hops += 1
+			var target := da.read_link(part)
+			if not target.begins_with("/"):
+				target = cur.path_join(target)
+			todo = Array(target.simplify_path().split("/", false)) + todo
+			cur = "/"
+			continue
+		cur = cur.path_join(part)
+	for part in todo:
+		cur = cur.path_join(part)
+	return cur.simplify_path()
+
+
 # The Linux candidates under `home`, best first: every Steam library the Steam
 # roots list (each root itself first, in case its .vdf is missing), then the
-# Wine/Heroic/Lutris folders.
+# Wine/Heroic/Lutris folders. A library reached twice, such as the Debian
+# package's ~/.steam/steam link and the real root it points to, is listed once,
+# under the first name seen.
 static func linux_candidate_dirs(home: String) -> Array:
 	var out: Array = []
+	var seen := {}
 	if home == "":
 		return out
 	for r in STEAM_ROOTS:
@@ -191,7 +224,9 @@ static func linux_candidate_dirs(home: String) -> Array:
 			libs.append_array(parse_steam_libraries(FileAccess.get_file_as_string(vdf)))
 		for lib in libs:
 			var d := String(lib).path_join(STEAM_GAME_DIR)
-			if not out.has(d):
+			var key := resolve_links(d)
+			if not seen.has(key):
+				seen[key] = true
 				out.append(d)
 	for d in LINUX_HOME_DIRS:
 		out.append(home.path_join(d))

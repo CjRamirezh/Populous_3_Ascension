@@ -39,8 +39,12 @@ func _cleanup() -> void:
 	while not stack.is_empty():
 		var d: String = stack.pop_back()
 		dirs.append(d)
+		var da := DirAccess.open(d)
 		for sd in DirAccess.get_directories_at(d):
-			stack.append(d.path_join(sd))
+			if da != null and da.is_link(sd):
+				DirAccess.remove_absolute(d.path_join(sd))
+			else:
+				stack.append(d.path_join(sd))
 		for f in DirAccess.get_files_at(d):
 			DirAccess.remove_absolute(d.path_join(f))
 	dirs.reverse()
@@ -172,6 +176,23 @@ func _lines_and_commands(t) -> void:
 	t.check(lc.has(steam_home + "/.wine/drive_c/GOG Games/Populous - The Beginning"),
 		"linux: the Wine GOG folder is still a candidate")
 	t.eq(Model.linux_candidate_dirs(""), [], "linux: no HOME, no candidates")
+	# The Debian steam package: ~/.steam/steam links to ~/.steam/debian-installation,
+	# whose .vdf names the real root. One folder, so one candidate.
+	var deb_home := ProjectSettings.globalize_path(ROOT.path_join("deb_home"))
+	var deb_root := deb_home.path_join(".steam/debian-installation")
+	DirAccess.make_dir_recursive_absolute(deb_root.path_join("steamapps"))
+	_write(deb_root.path_join("steamapps/libraryfolders.vdf"),
+		"\"libraryfolders\"\n{\n\t\"0\"\n\t{\n\t\t\"path\"\t\t\"" + deb_root + "\"\n\t}\n}\n")
+	t.eq(DirAccess.open(deb_home.path_join(".steam")).create_link("debian-installation", "steam"), OK,
+		"linux: the test makes the Debian steam link")
+	t.eq(Model.resolve_links(deb_home.path_join(".steam/steam/steamapps/common/Populous 3")),
+		deb_root.path_join("steamapps/common/Populous 3"),
+		"linux: a path through a relative link resolves to the real folder, missing tail kept")
+	t.eq(Model.resolve_links("/nonexistent/x/../y"), "/nonexistent/y", "linux: a missing path is only simplified")
+	var dc := Model.linux_candidate_dirs(deb_home)
+	t.eq(dc.slice(0, 2), [deb_home + "/.steam/steam/steamapps/common/Populous 3",
+		deb_home + "/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Populous 3"],
+		"linux: the Debian root reached through the link and the .vdf is listed once, under the link")
 	t.eq(Model.parse_reg_path("ERROR: The system was unable to find the specified registry key"), "",
 		"registry: an error is no path")
 	t.eq(Model.parse_line("PROGRESS 3/41 building types"),
