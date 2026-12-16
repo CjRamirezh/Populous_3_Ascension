@@ -932,6 +932,7 @@ func _init() -> void:
 	_run("test_bound_constants")
 	_run("test_model_shade_law")
 	_run("test_asc_model_shade")
+	_run("test_asc_model_file_cache")
 	_run("test_pray_pose_clock")
 	_run("test_capture_badge")
 	_run("test_fog_of_war")
@@ -76023,6 +76024,37 @@ func test_cycle_breaker() -> void:
 # docs/ascension/README.md "Debris"). A shattered Meshy building throws chunks
 # of itself instead of the original's face polygons - the SAME pieces, flown by
 # the same engine arithmetic (sim/DebrisFlight.gd); only the drawing changes.
+func test_asc_model_file_cache() -> void:
+	# A level change builds a new AscensionModels. The glbs the last level parsed
+	# are not read and decoded again (a Meshy building file is ~0.5 s); the new
+	# loader still builds its own meshes and materials from the parsed parts, so
+	# per-loader state (yard, crest, model shading) is as before.
+	print("\n[ascension model parse cache]")
+	var AM = load("res://render/AscensionModels.gd")
+	AM.clear_parse_cache()
+	var n0: int = AM.parse_count
+	var a = AM.new()
+	var m1: ArrayMesh = a.mesh_for("obj013")
+	check(m1 != null, "parse cache: the first loader builds the tree mesh")
+	eq(AM.parse_count, n0 + 1, "parse cache: ...parsing its glb once")
+	var b = AM.new()
+	var m2: ArrayMesh = b.mesh_for("obj013")
+	eq(AM.parse_count, n0 + 1, "parse cache: the next level's loader does not parse it again")
+	check(m2 != null and not is_same(m1, m2) and m2.get_surface_count() == m1.get_surface_count(),
+		"parse cache: ...but builds its own mesh, with the same surfaces")
+	var mats_ok := m2 != null and m2.get_surface_count() > 0
+	if m2 != null:
+		for i in range(m2.get_surface_count()):
+			var mm = m2.surface_get_material(i)
+			if not b.materials().has(mm) or a.materials().has(mm):
+				mats_ok = false
+	check(mats_ok, "parse cache: ...and its own materials, listed for the new level's shading")
+	AM.clear_parse_cache()
+	var c = AM.new()
+	c.mesh_for("obj013")
+	eq(AM.parse_count, n0 + 2, "parse cache: clear_parse_cache() makes the next loader parse again")
+
+
 func test_asc_debris() -> void:
 	print("\n[ascension debris]")
 	var St = load("res://Settings.gd")
