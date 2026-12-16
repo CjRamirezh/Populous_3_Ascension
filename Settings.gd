@@ -2135,7 +2135,7 @@ func load_look(cfg: ConfigFile) -> void:
 			if k == "hut_crest" or k == "ground_detail" or k == "footprint_grid" \
 					or k == "stride_sync" or k == "terrain_scale" \
 					or k == "terrain_detail" or k == "sky_art" or k == "sky_lens" \
-					or k == "hurricane_clouds" or k == "smoke_blend":
+					or k == "hurricane_clouds" or k == "smoke_blend" or k == "pray_motion":
 				continue   # no longer player choices (2026-11-18): Meshy panels; High
 			if k == "guardpost_model" and not (vals[k] in GUARDPOST_ROW):
 				guardpost_model = "fire_low"

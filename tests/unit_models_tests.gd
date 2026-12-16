@@ -273,7 +273,8 @@ func run(t) -> void:
 	t.eq(st_c.pray_motion, "calm", "pray_motion defaults to the calm pray")
 	t.check("pray_motion" in SettingsScript.look_keys(), "pray_motion is a look key")
 	t.eq(SettingsScript.LOOK_FAITHFUL["pray_motion"], "turn", "LOOK_FAITHFUL plays the pray turn for turn")
-	t.eq(LookRows.row_for("pray_motion").get("group", ""), "Models", "...with a Models row in LookRows")
+	t.check(LookRows.row_for("pray_motion").is_empty() and LookRows.desc_for("pray_motion") == "",
+		"...with no Ascension-page row: on whenever the look is Ascension (rule 5)")
 	# Between turns a playing sprite blends toward its next frame.
 	us.unfreeze()
 	us.draw_tick(true)
