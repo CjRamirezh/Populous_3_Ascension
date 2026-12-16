@@ -151,17 +151,59 @@ const LINUX_HOME_DIRS := [
 	"Games/gog/populous-the-beginning/drive_c/GOG Games/Populous - The Beginning",
 ]
 
+# Steam (app 2616430) ships the same D3DPopTB.exe and constant.dat as GOG 1.02,
+# in <library>/steamapps/common/Populous 3. The Steam roots, relative to $HOME:
+# ~/.steam/steam is the link Steam keeps to its real root on every distro; the
+# second is the Flatpak. Each root's steamapps/libraryfolders.vdf lists every
+# library, the root's own included.
+const STEAM_ROOTS := [
+	".steam/steam",
+	".var/app/com.valvesoftware.Steam/.local/share/Steam",
+]
+const STEAM_GAME_DIR := "steamapps/common/Populous 3"
 
-# Folders the game may be in, best first. Windows, plus the usual Wine/Heroic/
-# Lutris locations on Linux; GOG ships no Mac build.
+
+# The library paths in a libraryfolders.vdf:
+#     "0"  {  "path"  "/home/me/.local/share/Steam"  ... }
+# VDF escapes a backslash as \\ (a Windows path); quotes cannot occur in a path.
+static func parse_steam_libraries(text: String) -> Array:
+	var out: Array = []
+	var re := RegEx.create_from_string("\"path\"\\s+\"((?:[^\"\\\\]|\\\\.)*)\"")
+	for m in re.search_all(text):
+		var p := m.get_string(1).replace("\\\\", "\\")
+		if p != "" and not out.has(p):
+			out.append(p)
+	return out
+
+
+# The Linux candidates under `home`, best first: every Steam library the Steam
+# roots list (each root itself first, in case its .vdf is missing), then the
+# Wine/Heroic/Lutris folders.
+static func linux_candidate_dirs(home: String) -> Array:
+	var out: Array = []
+	if home == "":
+		return out
+	for r in STEAM_ROOTS:
+		var root := home.path_join(r)
+		var libs: Array = [root]
+		var vdf := root.path_join("steamapps/libraryfolders.vdf")
+		if FileAccess.file_exists(vdf):
+			libs.append_array(parse_steam_libraries(FileAccess.get_file_as_string(vdf)))
+		for lib in libs:
+			var d := String(lib).path_join(STEAM_GAME_DIR)
+			if not out.has(d):
+				out.append(d)
+	for d in LINUX_HOME_DIRS:
+		out.append(home.path_join(d))
+	return out
+
+
+# Folders the game may be in, best first. Windows, plus the usual Steam, Wine,
+# Heroic and Lutris locations on Linux; GOG ships no Mac build.
 static func candidate_dirs() -> Array:
 	var out: Array = []
 	if OS.get_name() == "Linux":
-		var home := OS.get_environment("HOME")
-		if home != "":
-			for d in LINUX_HOME_DIRS:
-				out.append(home.path_join(d))
-		return out
+		return linux_candidate_dirs(OS.get_environment("HOME"))
 	if OS.get_name() != "Windows":
 		return out
 	var o: Array = []

@@ -148,23 +148,35 @@ godot --path .
 
 ### Building for Linux
 
-Put the extracted game in `oldgamefiles/extracted` (the developer tools look
-for it there; some tests look in `gamefiles/extracted`, so symlink that to it,
-and add an empty `.gdignore` to both folders so Godot does not import them), install the Python packages `pefile capstone pillow unicorn
-numpy scons pyinstaller`, and use Godot 4.6.3 with its Linux export templates.
+Put the extracted game in `oldgamefiles/extracted`, where the developer tools
+look for it. Some tests look in `gamefiles/extracted`, so symlink that to it,
+and add an empty `.gdignore` to both folders so Godot does not import them.
+Install the Python packages `pefile capstone pillow unicorn numpy scons
+pyinstaller`, and use Godot 4.6.3 with its Linux export templates.
+
+To play from source, convert the game and build the native route planner:
 
 ```bash
 tools/convert_assets.sh oldgamefiles/extracted
 native/fetch_godot_cpp.sh
 scons -C native platform=linux target=template_debug
-scons -C native platform=linux target=template_release
-GODOT=/path/to/godot-4.6.3 tools/release/build.sh linux
+godot --path .
+```
+
+To make a bundle for other Linux machines, build its native parts in an
+Ubuntu 22.04 container first. This needs podman or docker (`CONTAINER=docker`
+to choose), and makes the bundle run on any distro with glibc 2.35 or later,
+whatever the build machine runs.
+
+```bash
+tools/release/build_linux_deps.sh build/linux-deps
+GODOT=/path/to/godot-4.6.3 tools/release/build.sh linux --deps build/linux-deps
 ```
 
 The result is `build/tester/linux/PopulousAscension-<id>-linux.tar.gz`. It
-contains the game, its own copy of the converter and the native route planner.
-On first launch, Setup asks for your game folder and uses the `ffmpeg` on your
-`PATH` (pass `--ffmpeg DIR` to `build.sh` to bundle one instead).
+contains the game, the converter with its own ffmpeg, and the native route
+planner. On first launch, Setup looks for a Steam, Wine, Heroic or Lutris
+install and otherwise asks for your game folder.
 
 ## How the game is tested
 

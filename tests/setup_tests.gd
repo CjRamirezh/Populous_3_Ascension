@@ -147,6 +147,31 @@ func _lines_and_commands(t) -> void:
 	t.eq(Model.parse_reg_path("\nHKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\GOG.com\\Games\\1207659027\n"
 		+ "    path    REG_SZ    C:\\GOG Games\\Populous - The Beginning\n\n"),
 		"C:\\GOG Games\\Populous - The Beginning", "registry: the path value, spaces kept")
+	# Steam on Linux: libraryfolders.vdf lists every library; a Windows-style
+	# path keeps its backslashes once unescaped; duplicates are dropped.
+	t.eq(Model.parse_steam_libraries("\"libraryfolders\"\n{\n\t\"0\"\n\t{\n"
+		+ "\t\t\"path\"\t\t\"/home/me/.local/share/Steam\"\n\t\t\"label\"\t\t\"\"\n"
+		+ "\t\t\"apps\"\n\t\t{\n\t\t\t\"2616430\"\t\t\"81000000\"\n\t\t}\n\t}\n"
+		+ "\t\"1\"\n\t{\n\t\t\"path\"\t\t\"/mnt/games/Steam Library\"\n\t}\n"
+		+ "\t\"2\"\n\t{\n\t\t\"path\"\t\t\"D:\\\\SteamLibrary\"\n\t}\n"
+		+ "\t\"3\"\n\t{\n\t\t\"path\"\t\t\"/mnt/games/Steam Library\"\n\t}\n}\n"),
+		["/home/me/.local/share/Steam", "/mnt/games/Steam Library", "D:\\SteamLibrary"],
+		"steam: every library path, spaces and backslashes kept, no duplicates")
+	t.eq(Model.parse_steam_libraries("not a vdf"), [], "steam: nothing to parse is no libraries")
+	var steam_home := ProjectSettings.globalize_path(ROOT.path_join("steam_home"))
+	var steam_root := steam_home.path_join(".steam/steam/steamapps")
+	DirAccess.make_dir_recursive_absolute(steam_root)
+	_write(steam_root.path_join("libraryfolders.vdf"),
+		"\"libraryfolders\"\n{\n\t\"0\"\n\t{\n\t\t\"path\"\t\t\"/mnt/extra\"\n\t}\n}\n")
+	var lc := Model.linux_candidate_dirs(steam_home)
+	t.eq(lc.slice(0, 2), [steam_home + "/.steam/steam/steamapps/common/Populous 3",
+		"/mnt/extra/steamapps/common/Populous 3"],
+		"linux: the Steam root first, then the libraries its .vdf lists")
+	t.check(lc.has(steam_home + "/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Populous 3"),
+		"linux: the Flatpak Steam root is a candidate")
+	t.check(lc.has(steam_home + "/.wine/drive_c/GOG Games/Populous - The Beginning"),
+		"linux: the Wine GOG folder is still a candidate")
+	t.eq(Model.linux_candidate_dirs(""), [], "linux: no HOME, no candidates")
 	t.eq(Model.parse_reg_path("ERROR: The system was unable to find the specified registry key"), "",
 		"registry: an error is no path")
 	t.eq(Model.parse_line("PROGRESS 3/41 building types"),

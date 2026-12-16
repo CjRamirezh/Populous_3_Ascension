@@ -3,7 +3,7 @@
 #
 #   tools/release/build.sh mac --ffmpeg DIR [--out DIR]
 #   tools/release/build.sh win --converter DIR [--out DIR]
-#   tools/release/build.sh linux [--ffmpeg DIR] [--out DIR]
+#   tools/release/build.sh linux --deps DIR [--out DIR]
 #
 # 1. Stage HEAD with `git archive` (committed files only; no gamedata/,
 #    gamefiles/, docs/ or authoring folders), so the export never sees the
@@ -19,10 +19,11 @@
 #    win: PyInstaller cannot cross-build, so --converter names a convert_all/
 #    folder frozen ON WINDOWS (tools/release/freeze_converter.sh there, or the
 #    windows-converter CI job); it goes in converter/ beside the .exe.
-#    linux: frozen here like mac, into converter/ beside the binary; the
-#    native route library (native/bin, build it first) goes beside it too.
-#    --ffmpeg is optional on linux: without it the converter uses the
-#    ffmpeg/ffprobe on the player's PATH.
+#    linux: --deps names the folder tools/release/build_linux_deps.sh made
+#    in an Ubuntu 22.04 container (glibc 2.35, so the bundle runs on older
+#    distros than the build machine): its converter/ (with its ffmpeg/ in
+#    converter/ffmpeg/) goes beside the binary, and so does its native route
+#    library, where sim/NativeRoute.gd looks for it.
 #    ffmpeg: the minimal LGPL build (build_ffmpeg.sh; CI artifacts ffmpeg-macos /
 #    ffmpeg-windows) in converter/ffmpeg/. mac takes it as --ffmpeg; the
 #    Windows converter artifact already holds it. Without it a tester's
@@ -40,17 +41,19 @@ case "$PLATFORM" in
 	mac) PRESET="macOS (tester)"; SUFFIX="macos" ;;
 	win) PRESET="Windows (tester)"; SUFFIX="windows" ;;
 	linux) PRESET="Linux (tester)"; SUFFIX="linux" ;;
-	*) echo "usage: $0 mac|win|linux [--converter DIR] [--ffmpeg DIR] [--out DIR]"; exit 2 ;;
+	*) echo "usage: $0 mac|win|linux [--converter DIR] [--ffmpeg DIR] [--deps DIR] [--out DIR]"; exit 2 ;;
 esac
 PROJ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT="$PROJ/build/tester/$SUFFIX"
 CONVERTER=""
 FFMPEG=""
+DEPS=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--out) OUT="$2"; shift 2 ;;
 		--converter) CONVERTER="$(cd "$2" && pwd)"; shift 2 ;;
 		--ffmpeg) FFMPEG="$(cd "$2" && pwd)"; shift 2 ;;
+		--deps) DEPS="$(cd "$2" && pwd)"; shift 2 ;;
 		*) echo "unknown argument $1"; exit 2 ;;
 	esac
 done
@@ -63,12 +66,10 @@ fi
 if [ "$PLATFORM" = mac ] && { [ ! -f "$FFMPEG/ffmpeg" ] || [ ! -f "$FFMPEG/ffprobe" ]; }; then
 	echo "BUILD FAILED: mac needs --ffmpeg <dir holding ffmpeg + ffprobe> (build_ffmpeg.sh, or the ffmpeg-macos CI artifact)"; exit 2
 fi
-if [ "$PLATFORM" = linux ] && [ -n "$FFMPEG" ] && { [ ! -f "$FFMPEG/ffmpeg" ] || [ ! -f "$FFMPEG/ffprobe" ]; }; then
-	echo "BUILD FAILED: --ffmpeg $FFMPEG holds no ffmpeg + ffprobe (build_ffmpeg.sh)"; exit 2
-fi
-NATIVE_SO="$PROJ/native/bin/libpopulous_native.linux.template_release.x86_64.so"
-if [ "$PLATFORM" = linux ] && [ ! -f "$NATIVE_SO" ]; then
-	echo "WARNING: $NATIVE_SO not built (native/README.md): the build will use the GDScript route planner"
+NATIVE_SO="$DEPS/native/libpopulous_native.linux.template_release.x86_64.so"
+if [ "$PLATFORM" = linux ] && { [ ! -x "$DEPS/converter/convert_all" ] || [ ! -f "$DEPS/ffmpeg/ffmpeg" ] \
+		|| [ ! -f "$DEPS/ffmpeg/ffprobe" ] || [ ! -f "$NATIVE_SO" ]; }; then
+	echo "BUILD FAILED: linux needs --deps <dir made by tools/release/build_linux_deps.sh>"; exit 2
 fi
 GODOT="${GODOT:-$(command -v godot || echo /Applications/Godot.app/Contents/MacOS/Godot)}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/popbuild.XXXXXX")"
@@ -133,7 +134,7 @@ else
 		echo "BUILD FAILED: export produced no $BIN + pck (log above)"; exit 1; }
 	DEST="$APP"                               # everything beside the binary
 	PCK="$APP/PopulousAscension.pck"
-	if [ "$PLATFORM" = linux ] && [ -f "$NATIVE_SO" ]; then
+	if [ "$PLATFORM" = linux ]; then
 		cp "$NATIVE_SO" "$APP/"               # sim/NativeRoute.gd looks beside the binary
 	fi
 fi
@@ -163,16 +164,10 @@ EOF
 
 echo "== 4. converter"
 if [ "$PLATFORM" = linux ]; then
-	"$PROJ/tools/release/freeze_converter.sh" "$WORK/freeze/dist" > "$WORK/freeze.log" 2>&1 \
-		|| { tail -20 "$WORK/freeze.log"; echo "BUILD FAILED: freeze"; exit 1; }
-	cp -R "$WORK/freeze/dist/convert_all" "$DEST/converter"
-	if [ -n "$FFMPEG" ]; then
-		cp -R "$FFMPEG" "$DEST/converter/ffmpeg"
-		chmod +x "$DEST/converter/ffmpeg/ffmpeg" "$DEST/converter/ffmpeg/ffprobe"
-		"$DEST/converter/ffmpeg/ffmpeg" -hide_banner -version | head -1
-	else
-		echo "converter: no --ffmpeg, the player's PATH ffmpeg/ffprobe will be used"
-	fi
+	cp -R "$DEPS/converter" "$DEST/converter"
+	cp -R "$DEPS/ffmpeg" "$DEST/converter/ffmpeg"
+	"$DEST/converter/ffmpeg/ffmpeg" -hide_banner -version | head -1
+	echo "converter: $(du -sh "$DEST/converter" | cut -f1) from $DEPS"
 elif [ "$PLATFORM" = mac ]; then
 	"$PROJ/tools/release/freeze_converter.sh" "$WORK/freeze/dist" > "$WORK/freeze.log" 2>&1 \
 		|| { tail -20 "$WORK/freeze.log"; echo "BUILD FAILED: freeze"; exit 1; }
@@ -218,11 +213,9 @@ echo "== 7. LGPL sources (attach to the release beside the zip)"
 # zlib is in the build too, but its licence asks for no source.
 # docs/release/README.md section 5 item 8.
 SRC_TXT="$DEST/converter/ffmpeg/SOURCES.txt"
-if [ "$PLATFORM" = linux ] && [ ! -d "$DEST/converter/ffmpeg" ]; then
-	echo "no bundled ffmpeg: nothing to attach"; exit 0
-fi
 [ -f "$SRC_TXT" ] || { echo "BUILD FAILED: $SRC_TXT missing (ffmpeg artifact without SOURCES.txt)"; exit 1; }
-CACHE="${POP_SOURCE_CACHE:-$HOME/Library/Caches/populous-lgpl-sources}"
+DEFAULT_CACHE="$HOME/Library/Caches"; [ "$PLATFORM" = linux ] && DEFAULT_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}"
+CACHE="${POP_SOURCE_CACHE:-$DEFAULT_CACHE/populous-lgpl-sources}"
 LGPL="$OUT/lgpl-sources"
 mkdir -p "$CACHE" "$LGPL"
 cp "$SRC_TXT" "$LGPL/SOURCES.txt"
