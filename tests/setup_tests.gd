@@ -112,6 +112,43 @@ func _game_dir(t) -> void:
 	_write(base + "/levels/constant.dat", "constants")
 	r = Model.check_game_dir(base)
 	t.check(not r["ok"] and String(r["error"]).contains("1.02"), "game: a different exe is refused, naming 1.02")
+	# The GOG installer route: a cheap check here, the converter does the rest.
+	t.check(not Model.check_installer(base + "/nope.exe")["ok"], "installer: a missing file is refused")
+	t.check(String(Model.check_installer(base + "/levels/constant.dat")["error"]).contains("setup_populous"),
+		"installer: a non-.exe is refused, naming the installer's file name")
+	var ri := Model.check_installer(base + "/D3DPopTB.exe")
+	t.check(not ri["ok"] and String(ri["error"]).contains("too small"), "installer: a small .exe is refused as not the installer")
+	t.check(Model.INSTALLER_MIN_BYTES < 394 * 1024 * 1024, "installer: the size floor is below the real 1.02 installer")
+	t.check(not Model.installer_supported({}), "installer: no converter, no installer route")
+	t.check(Model.installer_supported({"exe": "python3", "args": []}), "installer: a dev run's script converter offers it")
+	t.check(not Model.installer_supported({"exe": base + "/convert_all", "args": []}),
+		"installer: a frozen converter without converter/innoextract/ does not")
+	var tool := "innoextract.exe" if OS.has_feature("windows") else "innoextract"
+	DirAccess.make_dir_recursive_absolute(base + "/innoextract")
+	_write(base + "/innoextract/" + tool, "x")
+	t.check(Model.installer_supported({"exe": base + "/convert_all", "args": []}),
+		"installer: ...and with it, does")
+	var real_inst := ProjectSettings.globalize_path("res://oldgamefiles/setup_populous_the_beginning_1.02_d3dfix_(76526).exe")
+	if FileAccess.file_exists(real_inst):
+		t.check(Model.check_installer(real_inst)["ok"], "installer: the real GOG 1.02 installer passes the check")
+		# A killed converter's work folders are swept with the data files.
+	for d in ["convert_tmp/gamedata/sub", "installer_tmp/data"]:
+		DirAccess.make_dir_recursive_absolute(base + "/" + d)
+	_write(base + "/installer_tmp/data/x.dat", "x")
+	_write(base + "/convert_tmp/gamedata/sub/y.png", "y")
+	load("res://DataMount.gd").remove_data_files(base)
+	t.check(not DirAccess.dir_exists_absolute(base + "/installer_tmp")
+		and not DirAccess.dir_exists_absolute(base + "/convert_tmp"),
+		"cleanup: remove_data_files also sweeps convert_tmp/ and installer_tmp/")
+	# A modified copy (a community patch) is recorded in the log, never on screen.
+	var DM = load("res://DataMount.gd")
+	t.eq(DM.modified_note({"converter_version": 1}), "", "modified copy: an untouched 1.02 conversion logs nothing")
+	t.check(DM.modified_note({"modified": {"changed_count": 69, "added_count": 1043, "missing_count": 0,
+		"changed": ["data/al0-0.dat", "data/hspr0-0.dat"]}}).begins_with("DATA_MODIFIED_COPY 69 changed, 1043 added, 0 missing"),
+		"modified copy: the manifest's record becomes one DATA_MODIFIED_COPY log line")
+	var code := FileAccess.get_sha256(base + "/D3DPopTB.exe").substr(0, 16) + "-16"
+	t.check(String(r["error"]).contains(code) and String(r["error"]).contains(Model.ISSUES_URL),
+		"game: ...with the exe's code (hash prefix and size) and where to report it")
 	# Pass the files' own hashes as the expectation: the folder is accepted.
 	var eh := FileAccess.get_sha256(base + "/D3DPopTB.exe")
 	var ch := FileAccess.get_sha256(base + "/levels/constant.dat")
@@ -346,6 +383,11 @@ func _no_unpackable_paths(t) -> void:
 			"linux.template_release.x86_64.so"]:
 		t.check(bm.contains("libpopulous_native." + lib), "build.sh ships the native route library: " + lib)
 	t.check(bm.contains("Contents/Frameworks"), "...in the macOS app's Frameworks folder")
+	# innoextract for the GOG-installer route: required by every build.
+	t.check(bm.contains("mac needs --innoextract") and bm.contains("no innoextract/innoextract.exe")
+		and bm.contains("no executable innoextract/innoextract"),
+		"build.sh refuses a build without innoextract, on all three platforms")
+	t.check(bm.contains("\"$DEST/converter/innoextract\""), "...and puts the Mac one in converter/innoextract/")
 	t.check(ep.count("native/populous_native.gdext.cfg") == 3, "...and every preset packs its config")
 	t.check(ep.count("release/level_variants.json") == 3, "...all three export presets include it")
 	t.check(mg.contains("vpath = \"res://release/level_variants.json\""),

@@ -49,6 +49,7 @@ var _found_row: HBoxContainer
 var _browse: Button
 var _installer: Button
 var _installer_note: Label
+var _installer_ok := false
 var _step2: VBoxContainer
 var _bar: ProgressBar
 var _step_label: Label
@@ -63,6 +64,7 @@ var _dialog: FileDialog = null
 
 # the converter process
 var _pid := -1
+var _child_pid := -1          # innoextract, while the converter unpacks an installer
 var _threads: Array = []
 var _mutex := Mutex.new()
 var _lines: Array = []
@@ -87,7 +89,9 @@ func _ready() -> void:
 	for i in range(a.size() - 1):
 		if a[i] == "--setup-select":
 			pick = a[i + 1]
-	if pick != "":
+	if pick != "" and FileAccess.file_exists(pick):
+		_choose_installer(pick)
+	elif pick != "":
 		_choose_dir(pick)
 	else:
 		_auto_detect()
@@ -183,11 +187,16 @@ func _build() -> void:
 	_browse.pressed.connect(_on_browse)
 	row.add_child(_browse)
 	_installer = _button("Browse for the GOG installer...")
-	_installer.disabled = true
+	_installer.pressed.connect(_on_browse_installer)
 	row.add_child(_installer)
-	_installer_note = _label("The GOG offline installer route needs innoextract, which is not "
-		+ "included in this build yet. Install the game with GOG first, then choose its folder.",
-		13, MUTED)
+	_installer_ok = Model.installer_supported(
+		Model.converter_command("", "", _converter_override()))
+	var installer_ok := _installer_ok
+	_installer.disabled = not installer_ok
+	_installer_note = _label(("No Windows PC? Choose the GOG offline installer "
+		+ "(its name starts with setup_populous_the_beginning) instead; it is unpacked during conversion.")
+		if installer_ok else ("The installer route needs innoextract, which this build does "
+		+ "not include. Install the game with GOG first, then choose its folder."), 13, MUTED)
 	v.add_child(_installer_note)
 	_sep2 = HSeparator.new()
 	v.add_child(_sep2)
@@ -256,6 +265,7 @@ func _refresh() -> void:
 		(GOOD if state == State.READY or state == State.DONE else TEXT))
 	var converting := state == State.CONVERTING
 	_browse.disabled = converting or state == State.DONE
+	_installer.disabled = not _installer_ok or converting or state == State.DONE
 	_heading2.visible = state != State.FIND
 	_step2.visible = _heading2.visible
 	_convert.visible = state == State.READY
@@ -269,7 +279,9 @@ func _refresh() -> void:
 			_step2.visible = false
 			_step_label.text = ""
 		State.READY:
-			_step_label.text = "Ready. Converting takes a few minutes and about 400 MB of disk space."
+			_step_label.text = "Ready. Converting takes a few minutes and about 400 MB of disk space." \
+				+ (" Unpacking the installer needs about 700 MB more while it runs."
+				if game_dir.get_extension().to_lower() == "exe" else "")
 		State.DONE:
 			_step_label.text = "Finished: %d files converted. Press Continue to start the game." % _file_count
 		State.FAILED:
@@ -314,7 +326,47 @@ func _choose_dir(dir: String, auto := false) -> void:
 		_set_state(State.FIND)
 
 
+# The GOG offline installer chosen: the converter unpacks and verifies it.
+func _choose_installer(path: String) -> void:
+	path = path.replace("\\", "/")
+	var r := Model.check_installer(path)
+	if r["ok"]:
+		game_dir = path
+		game_uw = false
+		message = ("Using the installer: %s\nIt is unpacked and checked when you press Convert.") % path
+		message_bad = false
+		_set_state(State.READY)
+	else:
+		game_dir = ""
+		message = String(r["error"]) + "\n" + path
+		message_bad = true
+		_set_state(State.FIND)
+
+
 # ---- browsing -----------------------------------------------------------------
+
+func _on_browse_installer() -> void:
+	var start := OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
+	if Model.use_native_dialog(OS.get_name(),
+			DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE)):
+		DisplayServer.file_dialog_show("Choose the GOG installer", start, "", false,
+			DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.exe ; GOG installer"]),
+			func(ok: bool, paths: PackedStringArray, _f: int):
+				if ok and not paths.is_empty():
+					_choose_installer.call_deferred(paths[0]))
+		return
+	var d := FileDialog.new()
+	d.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	d.access = FileDialog.ACCESS_FILESYSTEM
+	d.filters = PackedStringArray(["*.exe ; GOG installer"])
+	d.title = "Choose the GOG installer"
+	d.size = Vector2i(720, 460)
+	d.file_selected.connect(func(p: String): _choose_installer(p))
+	d.close_requested.connect(d.queue_free)
+	add_child(d)
+	d.current_dir = start
+	d.popup_centered()
+
 
 func _on_browse() -> void:
 	var start := game_dir if game_dir != "" else (OS.get_environment("USERPROFILE") \
@@ -413,13 +465,19 @@ func _process(_dt: float) -> void:
 			"progress":
 				_bar.max_value = float(p["n"])
 				_bar.value = float(p["i"])
-				_step_label.text = "Step %d of %d: %s" % [p["i"], p["n"], p["name"]]
+				if int(p["i"]) >= 1:
+					_child_pid = -1     # unpacking is over; never kill a reused pid
+				_step_label.text = ("Unpacking the installer (a minute or two)..." if int(p["i"]) == 0
+					else "Step %d of %d: %s" % [p["i"], p["n"], p["name"]])
 			"done":
 				_saw_done = true
 			"error":
 				_saw_error = String(p["message"])
 			"log":
-				print("SETUP | ", p["text"])
+				var text := String(p["text"])
+				if text.begins_with("CHILD ") and text.substr(6).is_valid_int():
+					_child_pid = text.substr(6).to_int()   # innoextract, unpacking
+				print("SETUP | ", text)
 	if alive <= 0 and _pid >= 0 and not OS.is_process_running(_pid):
 		_converter_finished()
 
@@ -427,6 +485,7 @@ func _process(_dt: float) -> void:
 func _converter_finished() -> void:
 	var code := OS.get_process_exit_code(_pid)
 	_pid = -1
+	_child_pid = -1
 	for t in _threads:
 		(t as Thread).wait_to_finish()
 	_threads.clear()
@@ -465,6 +524,13 @@ func _fail(text: String) -> void:
 func _kill_converter() -> void:
 	if _pid >= 0 and OS.is_process_running(_pid):
 		OS.kill(_pid)
+		if _child_pid > 0:
+			OS.kill(_child_pid)     # not ours to reap: no is_process_running on it
+		# A killed converter cannot delete its work folders; let the processes
+		# let go of them (Windows refuses to delete open files), then sweep.
+		OS.delay_msec(300)
+		get_node("/root/DataMount").remove_temp_dirs(data_dir)
+	_child_pid = -1
 
 
 func _on_cancel() -> void:

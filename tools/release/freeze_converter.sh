@@ -35,14 +35,15 @@ import convert_all
 dev = {s[2][0] for s in convert_all.STEPS if s[1] == "py" and "dev" in s[3]}
 mods = [m for m in convert_all.step_modules() if m not in dev]
 mods += ["sdt_lowcodec", "popdata", "convert_constants",
-         "convert_building_types", "convert_messages", "convert_backgrounds", "dump_ai_scripts", "convert_menus"]
+         "convert_building_types", "convert_messages", "convert_backgrounds", "dump_ai_scripts", "convert_menus",
+         "make_v102_files"]
 print(" ".join("--hidden-import " + m for m in sorted(set(mods))))
 EOF
 )
 
 # Runtime data files the converters read from beside themselves.
 DATA=""
-for f in symbols.json ai_opcodes.json hfx_sprite_names.json s_anim_names.json snd_events.json; do
+for f in symbols.json ai_opcodes.json hfx_sprite_names.json s_anim_names.json snd_events.json v102_files.json; do
 	DATA="$DATA --add-data $PROJ/tools/$f:."
 done
 

@@ -57,6 +57,7 @@ import json
 import os
 import runpy
 import shutil
+import subprocess
 import sys
 import time
 import zipfile
@@ -64,7 +65,8 @@ import zipfile
 CONVERTER_VERSION = 1
 EXE_SHA256 = "815ba8a550f571c38b602cf3386f65aab942667a4a2d9c7096b3660deac2eacd"
 CONSTANT_SHA256 = "e905e513c798171d5540082565b8addc9f54e5851006b56e8d1976687ba42f24"
-CAMPAIGN_LEVEL_BYTES = 192137   # campaign maps; the rest are stubs
+CAMPAIGN_LEVEL_BYTES = 192137
+V102_FILES = "v102_files.json"   # tools/make_v102_files.py   # campaign maps; the rest are stubs
 
 if getattr(sys, "frozen", False):
     TOOLS = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
@@ -80,6 +82,27 @@ if TOOLS not in sys.path:
 # Real stdout is kept for the protocol; fd 1 is pointed at stderr so nothing a
 # child script (or a subprocess it spawns) prints can interleave with it.
 _PROTO = None
+
+
+def modified_copy(game):
+    """The copy's data files against the retail 1.02 list (tools/v102_files.json):
+    None when identical, else counts and the first names of what is changed,
+    added or missing. A community patch (1.6 keeps the 1.02 exe and changes 69
+    data files) converts fine; this only records whose data it was, so a bug
+    report's log says so. Never fatal."""
+    try:
+        import make_v102_files
+        with open(os.path.join(TOOLS, V102_FILES)) as f:
+            ref = json.load(f)["files"]
+        changed, added, missing = make_v102_files.compare(game, ref)
+    except Exception as e:
+        print("modified-copy check skipped: %s" % e)
+        return None
+    if not (changed or added or missing):
+        return None
+    return {"changed_count": len(changed), "added_count": len(added),
+            "missing_count": len(missing), "changed": changed[:40],
+            "added": added[:20], "missing": missing[:40]}
 
 
 def _claim_stdout():
@@ -228,6 +251,57 @@ class Ctx:
     pass
 
 
+def find_innoextract():
+    """innoextract beside the executable (frozen build: converter/innoextract/)
+    first, then PATH; the path or None."""
+    name = "innoextract" + (".exe" if os.name == "nt" else "")
+    for d in (os.path.join(EXE_DIR, "innoextract"), EXE_DIR):
+        p = os.path.join(d, name)
+        if os.path.isfile(p):
+            return p
+    return shutil.which("innoextract")
+
+
+# The installer route reads only what the converters read; the FMV folder and
+# the GOG wrapper files stay packed (smaller temp folder, faster).
+INSTALLER_SKIP = ("app/", "tmp/", "commonappdata/", "__redist/", "__support/")
+
+
+def unpack_installer(installer, dest):
+    """Unpack the GOG offline installer (setup_populous_the_beginning_*.exe and
+    its .bin parts beside it) into `dest` with innoextract --gog, and return
+    the game folder inside it. Fail with a plain message when innoextract is
+    missing or cannot read the file."""
+    tool = find_innoextract()
+    if not tool:
+        raise Fail("innoextract was not found, so the installer cannot be unpacked; "
+                   "install the game and choose its folder instead", 2)
+    shutil.rmtree(dest, ignore_errors=True)
+    os.makedirs(dest)
+    print("unpacking %s with %s" % (installer, tool))
+    proc = subprocess.Popen([tool, "--gog", "--silent", "--progress=0", "-d", dest, installer],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    # Setup kills the converter outright on Cancel or quit, which would leave
+    # this child unpacking on its own: name it, so Setup can stop it too.
+    say("CHILD %d" % proc.pid)
+    output = proc.communicate()[0]
+    print(output[-2000:])
+    if proc.returncode != 0:
+        lines = [l.strip() for l in output.splitlines()
+                 if l.strip() and not l.strip().startswith("Done")]
+        tail = lines[-1:] or ["exit code %d" % proc.returncode]
+        raise Fail("this file is not a GOG installer innoextract can read (%s)" % tail[0], 2)
+    for top in sorted(os.listdir(dest)):
+        if top.lower() + "/" in INSTALLER_SKIP:
+            shutil.rmtree(os.path.join(dest, top), ignore_errors=True)
+    # Older GOG installers put the game under app/; this one at the top.
+    for cand in (dest, os.path.join(dest, "app")):
+        if _find_ci(cand, "D3DPopTB.exe"):
+            return cand
+    raise Fail("the installer unpacked, but it holds no D3DPopTB.exe; is it the "
+               "Populous: The Beginning installer?", 2)
+
+
 def find_ffmpeg():
     """ffmpeg+ffprobe beside the executable (frozen build) first, then PATH; the dir or None."""
     suffix = ".exe" if os.name == "nt" else ""
@@ -265,8 +339,11 @@ def check_source(game):
     he, hc = sha256(exe), sha256(const)
     if he != EXE_SHA256:
         raise Fail("D3DPopTB.exe is not the supported build (GOG 1.02). Its SHA-256 is "
-                   "%s, expected %s. The converters read tables at fixed addresses, "
-                   "so another build would convert into garbage." % (he, EXE_SHA256), 2)
+                   "%s (%d bytes), expected %s. The converters read tables at fixed addresses, "
+                   "so another build would convert into garbage. If this copy came from "
+                   "elsewhere (a CD, a patch), please report the hash at "
+                   "https://github.com/Josh-Ascension/Populous_3_Ascension/issues"
+                   % (he, os.path.getsize(exe), EXE_SHA256), 2)
     if hc != CONSTANT_SHA256:
         raise Fail("levels/constant.dat is not the supported version. Its SHA-256 is "
                    "%s, expected %s." % (hc, CONSTANT_SHA256), 2)
@@ -330,7 +407,7 @@ def write_zip(root, zip_path):
 def main(argv=None):
     unix_newlines()
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--src", required=True, help="extracted game directory")
+    ap.add_argument("--src", required=True, help="the game folder, or the GOG offline installer .exe (unpacked with innoextract)")
     ap.add_argument("--out", help="output dir (default: the repo's gamedata/; "
                                   "required with --player)")
     ap.add_argument("--player", action="store_true", help="tester profile: zip + manifest")
@@ -342,6 +419,7 @@ def main(argv=None):
     _claim_stdout()
     t0 = time.time()
     tmp = None
+    unpacked = None
     try:
         game = os.path.abspath(args.src)
         if args.player and not args.out:
@@ -349,6 +427,12 @@ def main(argv=None):
         if not args.out and REPO is None:
             raise Fail("--out is required in the frozen converter", 2)
         out = os.path.abspath(args.out) if args.out else os.path.join(REPO, "gamedata")
+        if os.path.isfile(game):
+            # The GOG offline installer: unpack it first (the only route on a
+            # Mac without Windows), then convert from the unpacked folder.
+            say("PROGRESS 0/1 unpacking the installer")
+            unpacked = os.path.join(out, "installer_tmp")
+            game = unpack_installer(game, unpacked)
         exe_sha, const_sha = check_source(game)
         os.environ["POP_GAME_DIR"] = game   # twin_match / x86_oracle read the game from here
         # Fail early and clearly rather than halfway through. Unicorn is only
@@ -417,6 +501,12 @@ def main(argv=None):
             manifest = {"converter_version": CONVERTER_VERSION, "exe_sha256": exe_sha,
                         "constant_sha256": const_sha, "file_count": count,
                         "skipped": skipped, "profile_skipped": profile_skipped}
+            mod = modified_copy(game)
+            if mod:
+                manifest["modified"] = mod
+                print("MODIFIED_COPY %d changed, %d added, %d missing (first changed: %s)"
+                      % (mod["changed_count"], mod["added_count"], mod["missing_count"],
+                         ", ".join(mod["changed"][:5])))
             with open(os.path.join(out, "gamedata.json"), "w") as f:
                 json.dump(manifest, f, indent=1)
             print("wrote %s (%d files, %.0f MB)"
@@ -435,6 +525,8 @@ def main(argv=None):
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
+        if unpacked:
+            shutil.rmtree(unpacked, ignore_errors=True)
 
 
 if __name__ == "__main__":

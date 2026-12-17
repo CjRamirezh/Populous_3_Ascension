@@ -249,6 +249,18 @@ jobs:
             --src "$PWD/gamefiles/extracted" --out "$RUNNER_TEMP/out" | tee "$RUNNER_TEMP/convert.log"
           grep -q '^DONE' "$RUNNER_TEMP/convert.log"
           ! grep -q 'ffmpeg/ffprobe not found' "$RUNNER_TEMP/convert.log"
+      # The GOG-installer route, as in windows-converter.yml: the official
+      # innoextract 1.9 static build, run by the frozen converter on a file it
+      # must refuse (there is no installer here).
+      - name: innoextract, run by the frozen converter
+        run: |
+          tools/release/get_innoextract.sh "$RUNNER_TEMP/freeze/dist/convert_all/innoextract" --linux
+          "$RUNNER_TEMP/freeze/dist/convert_all/innoextract/innoextract" --version
+          env -i HOME="$RUNNER_TEMP" "$RUNNER_TEMP/freeze/dist/convert_all/convert_all" --player \
+            --src "$PWD/gamefiles/extracted/D3DPopTB.exe" --out "$RUNNER_TEMP/inst" > "$RUNNER_TEMP/inst.log" 2>&1 || true
+          cat "$RUNNER_TEMP/inst.log"
+          grep -q 'convert_all/innoextract/innoextract' "$RUNNER_TEMP/inst.log"
+          grep -q 'not a GOG installer innoextract can read' "$RUNNER_TEMP/inst.log"
       # x86 and ARM round the drones' floating point differently, so those are
       # held by decoded samples, and the upscaled Blast frames by pixel (Pillow's
       # Linux build compresses them differently); media.json lists movie stills this copy lacks.

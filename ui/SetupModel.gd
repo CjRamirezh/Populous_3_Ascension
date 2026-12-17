@@ -30,6 +30,7 @@ const REQUIRED_DIRS := ["data", "levels", "objects"]
 
 const ZIP_NAME := "gamedata.zip"
 const MANIFEST_NAME := "gamedata.json"
+const INSTALLER_MIN_BYTES := 100 * 1024 * 1024   # the 1.02 offline installer is 394 MiB
 
 const GOG_REG_KEY := "HKLM\\SOFTWARE\\WOW6432Node\\GOG.com\\Games\\1207659027"
 const DEFAULT_DIRS := [
@@ -104,22 +105,41 @@ static func check_game_dir(dir: String, exe_sha := EXE_SHA256,
 	if not FileAccess.file_exists(exe):
 		out["error"] = "%s is missing from this folder." % EXE_NAME
 		return out
-	if FileAccess.get_sha256(exe) != exe_sha:
+	var got_exe := FileAccess.get_sha256(exe)
+	if got_exe != exe_sha:
 		out["error"] = ("This %s is not version 1.02 (the GOG or Steam release) the "
 			+ "converter reads, so converting it would give broken data. Install the GOG or "
-			+ "Steam release of Populous: The Beginning and choose that folder.") % EXE_NAME
+			+ "Steam release of Populous: The Beginning and choose that folder.") % EXE_NAME \
+			+ version_report(exe, got_exe)
 		return out
 	var cpath := dir.path_join(CONSTANT_PATH)
 	if not FileAccess.file_exists(cpath):
 		out["error"] = "%s is missing from this folder." % CONSTANT_PATH
 		return out
-	if FileAccess.get_sha256(cpath) != const_sha:
+	var got_const := FileAccess.get_sha256(cpath)
+	if got_const != const_sha:
 		out["error"] = "%s is not the 1.02 file (the game data is a different version)." \
-			% CONSTANT_PATH
+			% CONSTANT_PATH + version_report(cpath, got_const)
 		return out
 	out["ok"] = true
 	out["uw"] = FileAccess.file_exists(dir.path_join("D3DPopTBUW.exe"))
 	return out
+
+
+const ISSUES_URL := "github.com/Josh-Ascension/Populous_3_Ascension/issues"
+
+
+# The tail of a "not 1.02" refusal: a short code naming the build the player
+# has, so a report tells us which other versions exist (a retail CD, a patch,
+# a community build). The full hash and size go to the log.
+static func version_report(path: String, sha: String) -> String:
+	var size := 0
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f != null:
+		size = f.get_length()
+	print("SETUP_VERSION %s sha256=%s size=%d" % [path.get_file(), sha, size])
+	return ("\n\nIf your copy came from somewhere else (a CD, a patch, another store), "
+		+ "please report it at %s with this code: %s-%d") % [ISSUES_URL, sha.substr(0, 16), size]
 
 
 # Whether Browse may open the system's own folder dialog. Never on macOS: Godot
@@ -293,6 +313,40 @@ static func converter_command(src: String, out_dir: String, override := "") -> D
 	if not OS.has_feature("template") and FileAccess.file_exists(script):
 		return _wrap_script(script, tail)
 	return {}
+
+
+# Whether the installer route can run: the frozen converter finds innoextract
+# in converter/innoextract/ (tools/release/build.sh puts it there); a dev run's
+# Python converter looks on PATH, which it reports itself if it fails.
+static func installer_supported(cmd: Dictionary) -> bool:
+	if cmd.is_empty():
+		return false
+	var exe := String(cmd["exe"])
+	if not exe.get_file().begins_with("convert_all"):
+		return true
+	var tool := "innoextract.exe" if OS.has_feature("windows") else "innoextract"
+	return FileAccess.file_exists(exe.get_base_dir().path_join("innoextract").path_join(tool))
+
+
+# A file chosen as the GOG offline installer. Only a cheap sanity check here:
+# the converter unpacks it and checks the 1.02 hashes itself, refusing with
+# the same messages as for a folder.
+static func check_installer(path: String) -> Dictionary:
+	var out := {"ok": false, "error": ""}
+	if not FileAccess.file_exists(path):
+		out["error"] = "That file does not exist."
+		return out
+	if path.get_extension().to_lower() != "exe":
+		out["error"] = ("Choose the GOG offline installer, a file named like "
+			+ "setup_populous_the_beginning_1.02_(...).exe.")
+		return out
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null or f.get_length() < INSTALLER_MIN_BYTES:
+		out["error"] = ("This file is too small to be the GOG offline installer (about 400 MB). "
+			+ "Download the offline backup installer from your GOG library, not the GOG Galaxy one.")
+		return out
+	out["ok"] = true
+	return out
 
 
 static func _wrap_script(path: String, tail: PackedStringArray) -> Dictionary:

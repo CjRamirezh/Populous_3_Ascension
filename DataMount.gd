@@ -105,11 +105,29 @@ static func log_native_route() -> void:
 	print("ROUTE_LIB %s (%s)" % ["native" if nr.available() else "missing", nr.load_note])
 
 
+# The log line for data converted from a MODIFIED copy (a community patch such
+# as 1.6, or a partial install), from the manifest's "modified" record
+# (tools/convert_all.py modified_copy); "" for an untouched 1.02 copy. Nothing
+# on screen: a patch's own players see what they always see; the log is for
+# bug reports, where "this icon looks wrong" may be the patch's icon.
+static func modified_note(m: Dictionary) -> String:
+	var mod = m.get("modified")
+	if not (mod is Dictionary):
+		return ""
+	var first: Array = (mod.get("changed", []) as Array).slice(0, 5)
+	return "DATA_MODIFIED_COPY %d changed, %d added, %d missing vs retail 1.02 (first changed: %s)" % [
+		int(mod.get("changed_count", 0)), int(mod.get("added_count", 0)),
+		int(mod.get("missing_count", 0)), ", ".join(first)]
+
+
 # Mount `dir`/gamedata.zip over res://. False if Godot refused it.
 func mount(dir: String) -> bool:
 	var zip := dir.path_join(Model.ZIP_NAME)
 	var ok := ProjectSettings.load_resource_pack(zip)
 	print("DATA_MOUNT %s -> %s" % [zip, "ok" if ok else "FAILED"])
+	var note := modified_note(Model.read_manifest(dir.path_join(Model.MANIFEST_NAME)))
+	if note != "":
+		print(note)
 	mounted = ok
 	return ok
 
@@ -119,6 +137,30 @@ static func remove_data_files(dir: String) -> void:
 		var p: String = dir.path_join(f)
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(p)
+	remove_temp_dirs(dir)
+
+
+# The converter's own work folders (convert_tmp/, and installer_tmp/ for the
+# installer route, ~500 MB). It deletes them itself when it ends, but a killed
+# converter (Cancel, quitting mid-conversion) cannot, so Setup sweeps them.
+const TEMP_DIRS := ["convert_tmp", "installer_tmp"]
+
+
+static func remove_temp_dirs(dir: String) -> void:
+	for d in TEMP_DIRS:
+		_remove_tree(dir.path_join(d))
+
+
+static func _remove_tree(path: String) -> void:
+	var da := DirAccess.open(path)
+	if da == null:
+		return
+	da.include_hidden = true
+	for f in da.get_files():
+		DirAccess.remove_absolute(path.path_join(f))
+	for sub in da.get_directories():
+		_remove_tree(path.path_join(sub))
+	DirAccess.remove_absolute(path)
 
 
 # Debug menu "Re-run conversion": forget the converted data so the next launch

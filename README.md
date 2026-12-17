@@ -70,10 +70,10 @@ ship the same files), and about **2 GB of free disk space**.
 
 ### Mac
 
-1. Get the original game's files. Neither GOG nor Steam has a Mac version, so copy the installed folder from a Windows PC, or unpack the GOG installer with [innoextract](https://constexpr.org/innoextract/) as shown in [Running from source](#running-from-source).
+1. Get the original game. Neither GOG nor Steam has a Mac version, but you don't need one: download the GOG **offline backup installer** (`setup_populous_the_beginning_….exe`) from your GOG library. Setup unpacks it for you. A folder copied from a Windows PC works too.
 2. Download the macOS ZIP from [Releases](https://github.com/Josh-Ascension/Populous_3_Ascension/releases) and open it to unpack the app.
 3. Open **Populous Ascension**. macOS blocks it because the beta is unsigned. Go to **System Settings → Privacy & Security**, choose **Open Anyway**, then open it again.
-4. Choose **Browse for the game folder**, click the game folder once, then **Select This Folder**. The first conversion takes a few minutes.
+4. Choose **Browse for the GOG installer** and pick the installer file (or **Browse for the game folder** for a copied folder). The first conversion takes a few minutes.
 
 ### Choosing an edition
 

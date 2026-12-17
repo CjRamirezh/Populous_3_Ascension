@@ -124,6 +124,20 @@ jobs:
           name: ffmpeg-windows
           path: ${{ runner.temp }}/freeze/dist/convert_all/ffmpeg
 
+      # The GOG-installer route: the official innoextract 1.9 in
+      # converter/innoextract/. No installer here (it is the original game),
+      # so hand it the game's exe: the converter must find and run the bundled
+      # tool, and the tool must refuse the file with the converter's message.
+      - name: innoextract, run by the frozen converter
+        run: |
+          tools/release/get_innoextract.sh "$RUNNER_TEMP/freeze/dist/convert_all/innoextract" --windows
+          "$RUNNER_TEMP/freeze/dist/convert_all/innoextract/innoextract.exe" --version
+          "$RUNNER_TEMP/freeze/dist/convert_all/convert_all.exe" --player \
+            --src gamefiles/extracted/D3DPopTB.exe --out "$RUNNER_TEMP/inst" > "$RUNNER_TEMP/inst.log" 2>&1 || true
+          cat "$RUNNER_TEMP/inst.log"
+          grep -q 'innoextract[/\\]innoextract.exe' "$RUNNER_TEMP/inst.log"
+          grep -q 'not a GOG installer innoextract can read' "$RUNNER_TEMP/inst.log"
+
       - name: Convert the game with the frozen converter
         run: |
           "$RUNNER_TEMP/freeze/dist/convert_all/convert_all.exe" --player \

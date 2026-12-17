@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build a TESTER build end to end (docs/release/README.md 3.4):
 #
-#   tools/release/build.sh mac --ffmpeg DIR [--out DIR]
+#   tools/release/build.sh mac --ffmpeg DIR --innoextract DIR [--out DIR]
 #   tools/release/build.sh win --converter DIR [--out DIR]
 #   tools/release/build.sh linux --converter DIR [--out DIR]      (x86_64)
 #
@@ -25,6 +25,10 @@
 #    ffmpeg-windows) in converter/ffmpeg/. mac takes it as --ffmpeg; the
 #    Windows converter artifact already holds it. Without it a tester's
 #    conversion skips the drone music and the FMV, so the build refuses.
+#    innoextract: Setup's GOG-installer route (tools/convert_all.py
+#    unpack_installer) in converter/innoextract/ (get_innoextract.sh: the
+#    official 1.9 build on win/linux, inside their converter artifacts; on mac
+#    built from source for macOS 11 and passed as --innoextract). Required.
 #    native: the route planner's release library (native/README.md) goes
 #    beside the executable (mac: Contents/Frameworks), where Godot's loader
 #    finds it when the PCK cannot serve it. --native DIR, default native/bin/.
@@ -43,18 +47,20 @@ case "$PLATFORM" in
 	mac) PRESET="macOS (tester)"; SUFFIX="macos" ;;
 	win) PRESET="Windows (tester)"; SUFFIX="windows" ;;
 	linux) PRESET="Linux (tester)"; SUFFIX="linux" ;;
-	*) echo "usage: $0 mac|win|linux [--converter DIR] [--ffmpeg DIR] [--native DIR] [--out DIR]"; exit 2 ;;
+	*) echo "usage: $0 mac|win|linux [--converter DIR] [--ffmpeg DIR] [--innoextract DIR] [--native DIR] [--out DIR]"; exit 2 ;;
 esac
 PROJ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT="$PROJ/build/tester/$SUFFIX"
 CONVERTER=""
 FFMPEG=""
+INNO=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--out) OUT="$2"; shift 2 ;;
 		--converter) CONVERTER="$(cd "$2" && pwd)"; shift 2 ;;
 		--ffmpeg) FFMPEG="$(cd "$2" && pwd)"; shift 2 ;;
 		--native) NATIVE_DIR="$(cd "$2" && pwd)"; shift 2 ;;
+		--innoextract) INNO="$(cd "$2" && pwd)"; shift 2 ;;
 		*) echo "unknown argument $1"; exit 2 ;;
 	esac
 done
@@ -69,6 +75,17 @@ if [ "$PLATFORM" = linux ] && { [ ! -x "$CONVERTER/convert_all" ] || [ ! -x "$CO
 fi
 if [ "$PLATFORM" = mac ] && { [ ! -f "$FFMPEG/ffmpeg" ] || [ ! -f "$FFMPEG/ffprobe" ]; }; then
 	echo "BUILD FAILED: mac needs --ffmpeg <dir holding ffmpeg + ffprobe> (build_ffmpeg.sh, or the ffmpeg-macos CI artifact)"; exit 2
+fi
+# innoextract for the GOG-installer route: mac takes it as --innoextract;
+# win/linux converter artifacts carry it in innoextract/ already.
+if [ "$PLATFORM" = mac ] && [ ! -x "$INNO/innoextract" ]; then
+	echo "BUILD FAILED: mac needs --innoextract <dir holding innoextract> (tools/release/get_innoextract.sh OUT --mac)"; exit 2
+fi
+if [ "$PLATFORM" = win ] && [ ! -f "$CONVERTER/innoextract/innoextract.exe" ]; then
+	echo "BUILD FAILED: $CONVERTER has no innoextract/innoextract.exe (get_innoextract.sh --windows)"; exit 2
+fi
+if [ "$PLATFORM" = linux ] && [ ! -x "$CONVERTER/innoextract/innoextract" ]; then
+	echo "BUILD FAILED: $CONVERTER has no executable innoextract/innoextract (get_innoextract.sh --linux)"; exit 2
 fi
 # The native route planner (native/README.md): every build ships the release
 # library, so players get the C++ search rather than the GDScript fallback.
@@ -182,6 +199,9 @@ if [ "$PLATFORM" = mac ]; then
 	cp -R "$FFMPEG" "$DEST/converter/ffmpeg"
 	chmod +x "$DEST/converter/ffmpeg/ffmpeg" "$DEST/converter/ffmpeg/ffprobe"   # artifact zips drop it
 	"$DEST/converter/ffmpeg/ffmpeg" -hide_banner -version | head -1
+	cp -R "$INNO" "$DEST/converter/innoextract"
+	chmod +x "$DEST/converter/innoextract/innoextract"
+	"$DEST/converter/innoextract/innoextract" --version | head -1
 else
 	cp -R "$CONVERTER" "$DEST/converter"
 	echo "converter: $(du -sh "$DEST/converter" | cut -f1) from $CONVERTER"
