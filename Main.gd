@@ -22257,6 +22257,7 @@ func _tick_wipe_tribe() -> void:
 # difference, not a behavioural one — and it removes a whole class of bug,
 # because a stale bitmap after a terrain deform would make units refuse routes
 # across ground the player just flattened.
+static var _route_planner_logged := false
 func _make_planner():
 	var p = RoutePlanner.new()
 	# The on-foot reachability early-out (RoutePlanner's header): exact because
@@ -22268,6 +22269,11 @@ func _make_planner():
 	# `--route-native-check` runs every search both ways and logs any mismatch.
 	p.native = NativeRoute.make(settings.route_native if settings != null else "auto")
 	p.native_check = p.native != null and "--route-native-check" in LaunchArgs.user_args()
+	# Once per run, so a player's log says which search ran (the release builds
+	# ship the library; a dev checkout without native/bin/ runs GDScript).
+	if not _route_planner_logged:
+		_route_planner_logged = true
+		print("ROUTE_PLANNER %s (%s)" % ["native" if p.native != null else "gdscript", NativeRoute.load_note])
 	# Its oracle: the terrain half of `passable` below and `slope_ok` (set in
 	# the vehicles wiring), from the live grids; a marker cell still asks the
 	# lambda below (pass-through). `--route-native-gd-oracle` keeps every

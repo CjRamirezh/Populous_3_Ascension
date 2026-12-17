@@ -25,6 +25,10 @@
 #    ffmpeg-windows) in converter/ffmpeg/. mac takes it as --ffmpeg; the
 #    Windows converter artifact already holds it. Without it a tester's
 #    conversion skips the drone music and the FMV, so the build refuses.
+#    native: the route planner's release library (native/README.md) goes
+#    beside the executable (mac: Contents/Frameworks), where Godot's loader
+#    finds it when the PCK cannot serve it. --native DIR, default native/bin/.
+#    (Loading it there: D. Can Celasun's Linux build, PR #1 on the public repo.)
 # 5. mac: ad-hoc sign and check. Then zip (linux: .tar.gz, which keeps the
 #    executable bits whatever unpacks it).
 # 6. List the PCK and FAIL if anything derived from the original game is in it
@@ -39,7 +43,7 @@ case "$PLATFORM" in
 	mac) PRESET="macOS (tester)"; SUFFIX="macos" ;;
 	win) PRESET="Windows (tester)"; SUFFIX="windows" ;;
 	linux) PRESET="Linux (tester)"; SUFFIX="linux" ;;
-	*) echo "usage: $0 mac|win|linux [--converter DIR] [--out DIR]"; exit 2 ;;
+	*) echo "usage: $0 mac|win|linux [--converter DIR] [--ffmpeg DIR] [--native DIR] [--out DIR]"; exit 2 ;;
 esac
 PROJ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT="$PROJ/build/tester/$SUFFIX"
@@ -50,6 +54,7 @@ while [ $# -gt 0 ]; do
 		--out) OUT="$2"; shift 2 ;;
 		--converter) CONVERTER="$(cd "$2" && pwd)"; shift 2 ;;
 		--ffmpeg) FFMPEG="$(cd "$2" && pwd)"; shift 2 ;;
+		--native) NATIVE_DIR="$(cd "$2" && pwd)"; shift 2 ;;
 		*) echo "unknown argument $1"; exit 2 ;;
 	esac
 done
@@ -65,6 +70,17 @@ fi
 if [ "$PLATFORM" = mac ] && { [ ! -f "$FFMPEG/ffmpeg" ] || [ ! -f "$FFMPEG/ffprobe" ]; }; then
 	echo "BUILD FAILED: mac needs --ffmpeg <dir holding ffmpeg + ffprobe> (build_ffmpeg.sh, or the ffmpeg-macos CI artifact)"; exit 2
 fi
+# The native route planner (native/README.md): every build ships the release
+# library, so players get the C++ search rather than the GDScript fallback.
+# --native names a folder holding it (CI artifacts); default native/bin/.
+case "$PLATFORM" in
+	mac) NATIVE_LIB="libpopulous_native.macos.template_release.arm64.dylib" ;;
+	win) NATIVE_LIB="libpopulous_native.windows.template_release.x86_64.dll" ;;
+	linux) NATIVE_LIB="libpopulous_native.linux.template_release.x86_64.so" ;;
+esac
+NATIVE_DIR="${NATIVE_DIR:-$PROJ/native/bin}"
+[ -f "$NATIVE_DIR/$NATIVE_LIB" ] || {
+	echo "BUILD FAILED: no $NATIVE_DIR/$NATIVE_LIB (scons -C native platform=... target=template_release; native/README.md)"; exit 2; }
 GODOT="${GODOT:-$(command -v godot || echo /Applications/Godot.app/Contents/MacOS/Godot)}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/popbuild.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
@@ -72,11 +88,14 @@ STAGE="$WORK/stage"
 mkdir -p "$STAGE" "$OUT"
 
 cd "$PROJ"
-ID="$(git rev-parse --short=8 HEAD)"
-git diff --quiet HEAD -- . || echo "WARNING: uncommitted changes are NOT in this build (it builds HEAD $ID)"
+# BUILD_REV: the commit to build (default HEAD). To try uncommitted work
+# without committing it: BUILD_REV=$(git stash create) tools/release/build.sh ...
+REV="${BUILD_REV:-HEAD}"
+ID="$(git rev-parse --short=8 "$REV")"
+[ "$REV" = HEAD ] && { git diff --quiet HEAD -- . || echo "WARNING: uncommitted changes are NOT in this build (it builds HEAD $ID)"; }
 
-echo "== 1. stage HEAD $ID"
-git archive HEAD -- . \
+echo "== 1. stage $REV $ID"
+git archive "$REV" -- . \
 	':!gamedata' ':!gamefiles' ':!docs' ':!populous_menu_screenshots' \
 	':!enhanced' ':!footage' ':!reference' ':!ascension_data' ':!ascension' \
 	| tar -x -C "$STAGE"
@@ -86,7 +105,14 @@ printf '{"id": "%s", "date": "%s"}\n' "$ID" "$(date +%Y-%m-%d)" > "$STAGE/build_
 # player's converter cannot make it (it runs the exe in Unicorn), so the
 # build carries the committed one. A 0/1/2 per hut slot (Main._variants_ready).
 mkdir -p "$STAGE/release"
-git show HEAD:gamedata/level_variants.json > "$STAGE/release/level_variants.json"
+# A checkout without the committed table (the public repository) takes the
+# one its own convert_assets.sh run wrote.
+if ! git show "$REV":gamedata/level_variants.json > "$STAGE/release/level_variants.json" 2>/dev/null; then
+	[ -s gamedata/level_variants.json ] || {
+		echo "BUILD FAILED: no gamedata/level_variants.json, committed or local (run tools/convert_assets.sh)"; exit 1; }
+	cp gamedata/level_variants.json "$STAGE/release/level_variants.json"
+	echo "level_variants.json: the local gamedata/ copy (not committed in this checkout)"
+fi
 
 echo "== 2. export $PRESET (first import of the stage takes a few minutes)"
 if [ "$PLATFORM" = mac ]; then
@@ -106,6 +132,10 @@ if [ "$PLATFORM" = mac ]; then
 	plutil -replace CFBundleName -string "Populous: Ascension" "$APP/Contents/Info.plist"
 	plutil -replace CFBundleDisplayName -string "Populous: Ascension" "$APP/Contents/Info.plist"
 	DEST="$APP/Contents/Resources"            # ascension_data.zip + converter/
+	# Godot's loader looks in Contents/Frameworks for a library the PCK cannot
+	# hold (sim/NativeRoute.gd beside_exe); codesign (step 5) seals it there.
+	mkdir -p "$APP/Contents/Frameworks"
+	cp "$NATIVE_DIR/$NATIVE_LIB" "$APP/Contents/Frameworks/"
 	PCK="$(find "$DEST" -maxdepth 1 -name '*.pck' | head -1)"
 else
 	APP="$WORK/PopulousAscension"
@@ -117,6 +147,7 @@ else
 		grep -E "ERROR" -A2 "$WORK/export.log" | head -30
 		echo "BUILD FAILED: export produced no exe + pck (log above)"; exit 1; }
 	DEST="$APP"                               # everything beside the executable
+	cp "$NATIVE_DIR/$NATIVE_LIB" "$APP/"      # sim/NativeRoute.gd beside_exe
 	PCK="$APP/PopulousAscension.pck"
 fi
 
@@ -167,6 +198,8 @@ python3 "$PROJ/tools/release/pck_list.py" "$PCK" > "$WORK/pck.txt"
 if grep -E " (res://)?(gamedata|gamefiles|oldgamefiles|tests|docs)/" "$WORK/pck.txt"; then
 	echo "BUILD FAILED: the PCK carries files it must not (above)"; exit 1
 fi
+grep -q "native/populous_native.gdext.cfg" "$WORK/pck.txt" || {
+	echo "BUILD FAILED: the PCK has no native/populous_native.gdext.cfg (the route library would never load)"; exit 1; }
 echo "PCK: $(wc -l < "$WORK/pck.txt") entries, $(du -h "$PCK" | cut -f1)"
 
 ZIP="$OUT/PopulousAscension-$ID-$SUFFIX.zip"

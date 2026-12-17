@@ -337,8 +337,16 @@ func _no_unpackable_paths(t) -> void:
 	# build carries the committed one and Main falls back to it.
 	var mg := FileAccess.get_file_as_string("res://Main.gd")
 	var ep := FileAccess.get_file_as_string("res://tools/release/export_presets.template.cfg")
-	t.check(bm.contains("git show HEAD:gamedata/level_variants.json > \"$STAGE/release/level_variants.json\""),
+	t.check(bm.contains("git show \"$REV\":gamedata/level_variants.json > \"$STAGE/release/level_variants.json\""),
 		"build.sh ships the level variants table as release/level_variants.json")
+	t.check(bm.contains("cp gamedata/level_variants.json \"$STAGE/release/level_variants.json\""),
+		"...or, in a checkout without it committed (the public repo), the local converted one")
+	# The route planner's library ships in every build (native/README.md).
+	for lib in ["macos.template_release.arm64.dylib", "windows.template_release.x86_64.dll",
+			"linux.template_release.x86_64.so"]:
+		t.check(bm.contains("libpopulous_native." + lib), "build.sh ships the native route library: " + lib)
+	t.check(bm.contains("Contents/Frameworks"), "...in the macOS app's Frameworks folder")
+	t.check(ep.count("native/populous_native.gdext.cfg") == 3, "...and every preset packs its config")
 	t.check(ep.count("release/level_variants.json") == 3, "...all three export presets include it")
 	t.check(mg.contains("vpath = \"res://release/level_variants.json\""),
 		"...and Main reads it when the mounted data has none")

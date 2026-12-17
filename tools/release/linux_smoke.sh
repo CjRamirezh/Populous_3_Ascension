@@ -71,7 +71,7 @@ run() {  # name seconds args...   pictures at half time and at the end
 	wait "$PID" || rc=$?; PID=""
 	echo "$name closed with exit code $rc"
 	[ "$rc" = 0 ] || { tail -30 "$OUT/$name.log"; echo "SMOKE FAILED: $name crashed on exit"; exit 1; }
-	grep -E "Vulkan|OpenGL|DATA_MOUNT|ASSET_MOUNT|SETUP" "$OUT/$name.log" || true
+	grep -E "Vulkan|OpenGL|DATA_MOUNT|ASSET_MOUNT|ROUTE_LIB|SETUP" "$OUT/$name.log" || true
 	if grep -E "SCRIPT ERROR|SHADER ERROR|Parse Error|Failed to load script" -A3 "$OUT/$name.log"; then
 		echo "SMOKE FAILED: errors in $name"; exit 1
 	fi
@@ -79,6 +79,8 @@ run() {  # name seconds args...   pictures at half time and at the end
 
 run setup 30
 grep -q "DATA_MOUNT setup needed" "$OUT/setup.log" || { echo "SMOKE FAILED: Setup did not open"; exit 1; }
+grep "ROUTE_LIB" "$OUT/setup.log"
+grep -q "ROUTE_LIB native" "$OUT/setup.log" || { echo "SMOKE FAILED: the route planner's native library did not load"; exit 1; }
 DATA="$HOME/.local/share/Populous Ascension"
 [ -d "$DATA" ] || { find "$HOME" -maxdepth 5 | head -40; echo "SMOKE FAILED: no $DATA"; exit 1; }
 "$APP/converter/convert_all" --player --src "$GAME" --out "$DATA" > "$OUT/convert.log"

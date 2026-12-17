@@ -8,8 +8,18 @@
 #            then tools/release/build.sh linux; then the UNPACKED package itself
 #            started on a virtual screen with an empty home folder
 #
+#   native-linux    the route planner's C++ library (native/README.md), built in
+#                   the same 20.04 container; package ships it beside the binary
+#                   and the smoke test fails unless the game logs ROUTE_LIB native
+#   native-windows  the same library cross-built with mingw-w64; build.sh win
+#                   takes this artifact as --native
+#   native-windows-check  the published beta 3 with this commit's PCK and that
+#                   .dll beside the .exe, started on a Windows runner: it must
+#                   log ROUTE_LIB native
+#
 # The repo's game copy has no Fmv/, so the movies are not covered here.
-# Artifacts: `linux-build` (the .tar.gz + LGPL sources), `linux-pictures`.
+# Artifacts: `linux-build` (the .tar.gz + LGPL sources), `linux-pictures`,
+# `native-linux`, `native-windows`.
 name: linux-build
 
 on:
@@ -52,6 +62,124 @@ jobs:
           path: ffmpeg-out
           retention-days: 3
 
+  native-linux:
+    if: ${{ !contains(github.event.head_commit.message, '[windows only]') }}
+    runs-on: ubuntu-latest
+    container: ubuntu:20.04
+    timeout-minutes: 60
+    steps:
+      - name: Toolchain
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends git ca-certificates build-essential python3 python3-pip
+          python3 -m pip install -q scons
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: native
+      # godot-cpp's bindings are most of the build (~35 min on a Mac): keep them.
+      - uses: actions/cache@v4
+        with:
+          path: native/godot-cpp
+          key: godot-cpp-e83fd09-linux-x86_64-release-gcc9
+      - name: Build
+        run: |
+          git config --global --add safe.directory '*'
+          native/fetch_godot_cpp.sh
+          scons -C native platform=linux arch=x86_64 target=template_release -j"$(nproc)"
+          ls -l native/bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-linux
+          path: native/bin/libpopulous_native.linux.template_release.x86_64.so
+          retention-days: 14
+
+  native-windows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Toolchain
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y -qq --no-install-recommends mingw-w64
+          # godot-cpp needs the posix-threads flavour (std::mutex, std::thread).
+          sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
+          sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
+          python3 -m pip install -q scons
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: native
+      - uses: actions/cache@v4
+        with:
+          path: native/godot-cpp
+          key: godot-cpp-e83fd09-windows-x86_64-release-mingw
+      - name: Build
+        run: |
+          native/fetch_godot_cpp.sh
+          scons -C native platform=windows use_mingw=yes arch=x86_64 target=template_release -j"$(nproc)"
+          ls -l native/bin
+          # Static libstdc++/libgcc (godot-cpp's default for mingw): nothing beyond Windows' own DLLs.
+          x86_64-w64-mingw32-objdump -p native/bin/*.dll | grep 'DLL Name' | sort -u
+          ! x86_64-w64-mingw32-objdump -p native/bin/*.dll | grep -i -E 'DLL Name: (libstdc|libgcc|libwinpthread)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-windows
+          path: native/bin/libpopulous_native.windows.template_release.x86_64.dll
+          retention-days: 14
+
+  native-windows-check:
+    needs: native-windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false && git config --global core.protectNTFS false
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/docs/
+            !/media/
+            !/populous_menu_screenshots/
+          sparse-checkout-cone-mode: false
+      - name: Published beta 3, and Godot
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o b.zip https://github.com/Josh-Ascension/Populous_3_Ascension/releases/download/v0.1.0-beta.3/PopulousAscension-2776d634-windows.zip
+          echo "6efb656ebc233682a34286c7c3f0102e55627d36865dfe006c6217a2d45f1a4f  b.zip" | sha256sum -c
+          7z x -y b.zip > /dev/null && rm b.zip
+          curl -fsSL --retry 3 -o g.zip https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_win64.exe.zip
+          7z x -y -ogodot g.zip > /dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-windows
+          path: ${{ runner.temp }}/PopulousAscension
+      - name: This commit's PCK beside it
+        run: |
+          S="$(cygpath -u "$RUNNER_TEMP")/stage"; mkdir -p "$S/release"
+          git archive HEAD -- . ':!gamedata' ':!gamefiles' ':!docs' ':!media' ':!populous_menu_screenshots' ':!enhanced' ':!ascension_data' ':!ascension' | tar -x -C "$S"
+          cp tools/release/export_presets.template.cfg "$S/export_presets.cfg"
+          echo '{"id": "nativecheck", "date": "2026-12-17"}' > "$S/build_info.json"
+          git show HEAD:gamedata/level_variants.json > "$S/release/level_variants.json"
+          rm "$RUNNER_TEMP/PopulousAscension/PopulousAscension.pck"
+          "$RUNNER_TEMP"/godot/Godot_v4.6.3-stable_win64_console.exe --headless --path "$(cygpath -w "$S")" \
+            --export-pack "Windows (tester)" "$(cygpath -w "$RUNNER_TEMP/PopulousAscension/PopulousAscension.pck")" > "$RUNNER_TEMP/export.log" 2>&1 || true
+          ls -l "$RUNNER_TEMP/PopulousAscension"; [ -s "$RUNNER_TEMP/PopulousAscension/PopulousAscension.pck" ] || { tail -40 "$RUNNER_TEMP/export.log"; exit 1; }
+      - name: Start it; the route library must load
+        shell: pwsh
+        run: |
+          $d = "$env:RUNNER_TEMP\PopulousAscension"
+          $p = Start-Process "$d\PopulousAscension.exe" -ArgumentList '--audio-driver Dummy --resolution 1280x720' -PassThru `
+            -WorkingDirectory $d -RedirectStandardOutput "$env:RUNNER_TEMP\run.log" -RedirectStandardError "$env:RUNNER_TEMP\run.err"
+          Start-Sleep 40
+          $p.Refresh(); $null = $p.CloseMainWindow()
+          if (-not $p.WaitForExit(60000)) { $p.Kill() }
+          Get-Content "$env:RUNNER_TEMP\run.log", "$env:RUNNER_TEMP\run.err" -ErrorAction SilentlyContinue | Select-String 'ROUTE_LIB|ASSET_MOUNT|DATA_MOUNT|SCRIPT ERROR'
+          if (-not (Select-String -Path "$env:RUNNER_TEMP\run.log" -Pattern 'ROUTE_LIB native' -Quiet)) { "the route library did not load"; exit 1 }
+
   suite:
     if: ${{ !contains(github.event.head_commit.message, '[no suite]') && !contains(github.event.head_commit.message, '[windows only]') }}
     runs-on: ubuntu-latest
@@ -84,7 +212,7 @@ jobs:
           retention-days: 3
 
   package:
-    needs: ffmpeg
+    needs: [ffmpeg, native-linux]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -110,6 +238,10 @@ jobs:
         with:
           name: ffmpeg-linux
           path: ${{ runner.temp }}/freeze/dist/convert_all/ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-linux
+          path: native/bin
       - name: Convert the game with it, in an empty environment
         run: |
           chmod +x "$RUNNER_TEMP"/freeze/dist/convert_all/ffmpeg/ff*

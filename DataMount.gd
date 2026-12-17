@@ -52,6 +52,7 @@ func _init() -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mount_own_assets()
+	log_native_route()
 	var args := LaunchArgs.user_args()
 	forced = "--force-setup" in args
 	if forced:
@@ -91,6 +92,17 @@ static func mount_own_assets() -> bool:
 			return ok
 	print("ASSET_MOUNT no %s beside %s — Ascension assets unavailable" % [OWN_ZIP, exe_dir])
 	return false
+
+
+# An exported build says once, at start-up, whether the route planner's C++
+# library loaded from beside the executable (sim/NativeRoute.gd beside_exe), so
+# a player's log and the CI smoke tests can tell; a dev checkout says nothing
+# here (Main logs ROUTE_PLANNER when the first level builds its planner).
+static func log_native_route() -> void:
+	if not OS.has_feature("template"):
+		return
+	var nr = load("res://sim/NativeRoute.gd")
+	print("ROUTE_LIB %s (%s)" % ["native" if nr.available() else "missing", nr.load_note])
 
 
 # Mount `dir`/gamedata.zip over res://. False if Godot refused it.

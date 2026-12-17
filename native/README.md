@@ -53,6 +53,26 @@ build, repeat the platform command with `target=template_release`.
 [NativeRoute.gd](../sim/NativeRoute.gd) loads the extension when the
 matching library is present.
 
+## Release builds
+
+Every release build ships the release library, so players get the C++
+search. An exported game cannot load a library from inside its PCK, so
+[build.sh](../tools/release/build.sh) puts it beside the executable on
+Windows and Linux, and in `Contents/Frameworks` inside the macOS app,
+where Godot's loader looks when the `res://` path is missing. The PCK
+carries only the config file, and the build fails without the library or
+the config.
+
+| Platform | Where the library comes from |
+|---|---|
+| macOS | `native/bin/`, built on the Mac with the release command above (`--native DIR` to use another folder) |
+| Windows | the `native-windows` artifact of the linux-build workflow (cross-built with mingw-w64), passed as `--native` |
+| Linux | the `native-linux` artifact, built in an Ubuntu 20.04 container so it runs on the same distributions as the game |
+
+An exported build logs `ROUTE_LIB native` at start-up when the library
+loaded, or `ROUTE_LIB missing` with the reason. The Linux smoke test and
+the workflow's Windows check both fail on anything but `native`.
+
 ## Comparing results
 
 The [route tests](../tests/native_route_tests.gd) cover islands, narrow
