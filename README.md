@@ -198,8 +198,9 @@ tools/screenshot.sh /tmp/shot.png 40
 Special thanks to the [Populous: Reincarnated](https://www.popre.net/)
 community for keeping the game alive for over two decades.
 
-[Community tools and research](docs/community-tools.md) helped identify
-the original model formats and AI instructions. The [sound credits](ascension/sounds/sacrifice/README.md)
+[Community tools and research](docs/community-tools.md), many of them from
+[The Beginning](https://thebeginning.uk/) and its Multiverse Launcher and
+World Editor, helped identify the original model formats and AI instructions. The [sound credits](ascension/sounds/sacrifice/README.md)
 list the Freesound contributors.
 
 AI tools assisted with code analysis, implementation, testing and artwork.
