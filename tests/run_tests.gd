@@ -801,6 +801,7 @@ func _init() -> void:
 	_run("test_level_vehicles")
 	_run("test_angel_facing")
 	_run("test_cast_facing")
+	_run("test_housed_shaman")
 	_run("test_fighter_mover")
 	_run("test_unit_models")
 	_run("test_unit_bench")
@@ -847,6 +848,7 @@ func _init() -> void:
 	_run("test_panel_reveals_later")
 	_run("test_spell_tile_rects")
 	_run("test_panel_icon_scale")
+	_run("test_panel_count_scale")
 	_run("test_custom_spells")
 	_run("test_person_record")
 	_run("test_person_update")
@@ -22320,6 +22322,43 @@ func test_spell_tile_rects() -> void:
 							tag, (c as Control).size, Vector2(bw, bh)])
 		check(bt > 0, "%s: the buildings page has tiles to check" % tag)
 		svp.queue_free()
+
+
+# OURS (Ascension, no row): panel_count_scale. "engine" blits the count font at
+# 1:1 screen pixels like the original; "scaled" draws it at an integer multiple
+# so a count stays readable on a large window.
+func test_panel_count_scale() -> void:
+	print("\n[panel: count digit size (engine / scaled)]")
+	const S := preload("res://Settings.gd")
+	const Rows := preload("res://ui/LookRows.gd")
+	const P := preload("res://ui/SidePanel.gd")
+	eq(String(S.LOOK_FAITHFUL["panel_count_scale"]), "engine", "Faithful look: the engine's 1:1 digits")
+	var st = S.new()
+	eq(String(st.panel_count_scale), "scaled", "Ascension default: scaled")
+	check(Rows.row_for("panel_count_scale").is_empty() and Rows.desc_for("panel_count_scale") == "",
+		"Ascension-only: no row on the Ascension page")
+	st.set_look("faithful")
+	eq(String(st.panel_count_scale), "engine", "look=faithful flips it")
+	st.set_look("ascension")
+	eq(String(st.panel_count_scale), "scaled", "look=ascension flips it back")
+	var main_src := FileAccess.get_file_as_string("res://Main.gd")
+	check(main_src.contains("panel.count_scale_mode = settings.panel_count_scale"),
+		"Main pushes the setting into the panel")
+	check(main_src.contains('"panel_count_scale",') and main_src.contains("const LOOK_UI_KEYS"),
+		"a live flip reaches the panel (LOOK_UI_KEYS)")
+	check(FileAccess.get_file_as_string("res://Settings.gd").contains('or k == "panel_count_scale"'),
+		"a stale saved value cannot pin it (the loader skips it)")
+	# The helper: 1 under the engine rule at every size; an integer, by the
+	# smaller ratio, under "scaled".
+	for wh in [Vector2(640, 480), Vector2(1920, 1080), Vector2(3840, 2160)]:
+		eq(P.count_k(wh.x, wh.y, "engine"), 1, "engine: 1:1 at %dx%d" % [wh.x, wh.y])
+	eq(P.count_k(640, 480, "scaled"), 1, "scaled: 1 at 640x480")
+	eq(P.count_k(1280, 720, "scaled"), 1, "scaled: 1 at 720p (min 2.0, 1.5)")
+	eq(P.count_k(1920, 1080, "scaled"), 2, "scaled: 2 at 1080p")
+	eq(P.count_k(2560, 1440, "scaled"), 3, "scaled: 3 at 1440p")
+	eq(P.count_k(3840, 2160, "scaled"), 4, "scaled: 4 at 4K (min 6, 4.5)")
+	eq(P.count_k(5120, 1440, "scaled"), 3, "scaled: an ultrawide follows its height")
+	eq(P.count_k(320, 200, "scaled"), 1, "scaled: never below 1")
 
 
 # OURS (Ascension): panel_icon_scale. "width" is the engine's rule (icons by
@@ -62356,6 +62395,12 @@ func test_fighter_mover() -> void:
 # The cast turn to the exact point - tests/cast_facing_tests.gd.
 func test_cast_facing() -> void:
 	preload("res://tests/cast_facing_tests.gd").new().run(self)
+
+
+# The shaman indoors is still the player's shaman: portrait select, spell
+# click, panel - tests/housed_shaman_tests.gd, docs/engine/decodes/housed_shaman.md.
+func test_housed_shaman() -> void:
+	preload("res://tests/housed_shaman_tests.gd").new().run(self)
 
 
 # The angel flies nose-first - tests/angel_facing_tests.gd.

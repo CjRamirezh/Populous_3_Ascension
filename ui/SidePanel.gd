@@ -132,6 +132,17 @@ signal disguise_strip_clicked(n: int)
 		icon_scale_mode = v
 		if _layout != null:
 			_rebuild()
+# How the COUNT digits are sized (Settings.panel_count_scale): "engine" (the
+# Faithful default here) blits the font at 1:1 screen pixels as the engine's
+# count paints do, whatever the window; "scaled" (OURS, Ascension) draws it at
+# count_k, an integer multiple, so it keeps its 640x480 size against its tile.
+@export_enum("engine", "scaled") var count_scale_mode := "engine":
+	set(v):
+		if v == count_scale_mode:
+			return
+		count_scale_mode = v
+		if _layout != null:
+			_rebuild()
 # --- Inspector knobs ----------------------------------------------------------
 #
 # Editable live: open ui/SidePanel.tscn, select the root node, change one of
@@ -2234,6 +2245,7 @@ func _build_chrome() -> void:
 	# red at the cap. All of it lives in _PopGauge.
 	_pop_gauge = _PopGauge.new()
 	_pop_gauge.px = 1.0 / maxf(ui_zoom, 0.01)
+	_pop_gauge.foot = 10 * _ck()
 	_pop_gauge.small_screen = _sx * 640.0 < 640.0 and _sy * 480.0 < 480.0
 	_pop_gauge.frame_box = PanelChrome.nine_slice("panel_button_down",
 			PanelChrome.BORDER_ONLY, _k)
@@ -2952,6 +2964,23 @@ static func count_font_small(screen_w: float, screen_h: float) -> bool:
 	return screen_w < DESIGN_W or screen_h < DESIGN_H
 
 
+# Screen px per font px for the count digits: 1 under "engine" (the engine's
+# 1:1 blit), else the largest INTEGER not above min(w/640, h/480) — integer so
+# the bitmap font stays crisp, min so a wide window does not outgrow its band.
+static func count_k(vw: float, vh: float, mode: String) -> int:
+	if mode != "scaled":
+		return 1
+	return maxi(1, floori(minf(vw / DESIGN_W, vh / DESIGN_H)))
+
+
+# The live panel's count scale (count_k for this window). The 8-px band a
+# count sits in under a glyph, and the gauge's 10-px foot, grow by it too, so
+# scaled digits never overlap the art (the engine's own bands are 1:1 px).
+func _ck() -> int:
+	var zoom := maxf(ui_zoom, 0.01)
+	return count_k(_sx * zoom * DESIGN_W, _sy * zoom * DESIGN_H, count_scale_mode)
+
+
 static func count_text(n: int) -> String:
 	return "%02d" % n
 
@@ -2960,7 +2989,7 @@ func _unit_count_label() -> _Digits:
 	var count := _Digits.new()
 	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	count.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	count.px = 1.0 / maxf(ui_zoom, 0.01)
+	count.px = float(_ck()) / maxf(ui_zoom, 0.01)
 	count.small_screen = count_font_small(_sx * maxf(ui_zoom, 0.01) * DESIGN_W,
 		_sy * maxf(ui_zoom, 0.01) * DESIGN_H)
 	count.local = _commandee_on
@@ -2973,7 +3002,7 @@ func _centre_in_cell(icon: Control, x: float, y: float, w: float, h: float) -> v
 	var sz := icon.size
 	icon.position = Vector2(
 		floorf(cell.position.x + (cell.size.x - sz.x) * 0.5),
-		floorf(cell.position.y + (cell.size.y - sz.y - 8.0) * 0.5))
+		floorf(cell.position.y + (cell.size.y - sz.y - 8.0 * _ck()) * 0.5))
 
 
 func _place_tile(tile: Control, x: float, y: float, w: float, h: float) -> void:
@@ -3278,7 +3307,7 @@ func _refresh_people_cell(key: Vector2i) -> void:
 		glyph.custom_minimum_size = sz
 		glyph.position = Vector2(
 			floorf(cellr.position.x + (cellr.size.x - sz.x) * 0.5),
-			floorf(cellr.position.y + (cellr.size.y - sz.y - 8.0) * 0.5))
+			floorf(cellr.position.y + (cellr.size.y - sz.y - 8.0 * _ck()) * 0.5))
 
 
 # A unit silhouette centred in a native-space cell on the people page.
@@ -4771,6 +4800,7 @@ static func gauge_fill_top(top: int, bottom: int, cur: int, limit: int) -> int:
 class _PopGauge extends Control:
 	var px := 1.0                  # local units per screen pixel
 	var small_screen := false      # screen_w < 640 AND screen_h < 480: c = 1
+	var foot := 10                 # the bottom inset; 10 * count_k when scaled
 	var frame_box: StyleBox
 	var cur := 1
 	var limit := 1
@@ -4808,7 +4838,7 @@ class _PopGauge extends Control:
 		var ox0 := 4
 		var oy0 := 4
 		var ox1 := w - 4
-		var oy1 := h - 10
+		var oy1 := h - foot
 		if ox1 <= ox0 or oy1 <= oy0:
 			return
 		if frame_box != null:

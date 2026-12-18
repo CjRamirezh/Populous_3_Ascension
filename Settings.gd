@@ -1358,6 +1358,14 @@ var panel_glyphs := "engine"
 # 640x480 icon-to-tile proportion at every window shape. The live portrait
 # follows it too (SidePanel.portrait_k).
 var panel_icon_scale := "fit"
+# How big the side panel's COUNT digits are drawn (ui/SidePanel.gd
+# count_scale_mode): "engine" - Faithful: the engine's font blitted at 1:1
+# screen pixels at every resolution (the 0x404909 / 0x404bf8 count paints), so
+# on a 4K window a count is ~6 px tall under a glyph ~6x its art size;
+# "scaled" - OURS: the same font at an integer scale, floor(min(w/640,
+# h/480)), so a count keeps its 640x480 size against its tile. Ascension-only,
+# no row (rule 5): nobody would turn it off inside Ascension.
+var panel_count_scale := "scaled"
 var invert_pan_x := false   # flip A/D map scrolling
 var invert_pan_y := false   # flip W/S map scrolling
 
@@ -1796,7 +1804,7 @@ const LOOK_FAITHFUL := {
 	"cloud_style": "original",
 	"sky_seam": "off",
 	"region_fill": false, "popup_scale": 1.0, "menu_scale": 1.0,
-	"title_smooth": false, "panel_glyphs": "engine", "panel_icon_scale": "width",
+	"title_smooth": false, "panel_glyphs": "engine", "panel_icon_scale": "width", "panel_count_scale": "engine",
 	"drag_region": "band", "drag_style": "original", "drag_fill": "mesh", "drag_beam": "kite", "unit_marker": "classic", "hover_style": "rim",
 	"hover_bracket": "fixed", "health_bar_px": "fixed", "hover_rim_px": "fixed",
 	"sky_marquee": "off",
@@ -2135,7 +2143,8 @@ func load_look(cfg: ConfigFile) -> void:
 			if k == "hut_crest" or k == "ground_detail" or k == "footprint_grid" \
 					or k == "stride_sync" or k == "terrain_scale" \
 					or k == "terrain_detail" or k == "sky_art" or k == "sky_lens" \
-					or k == "hurricane_clouds" or k == "smoke_blend" or k == "pray_motion":
+					or k == "hurricane_clouds" or k == "smoke_blend" or k == "pray_motion" \
+					or k == "panel_count_scale":
 				continue   # no longer player choices (2026-11-18): Meshy panels; High
 			if k == "guardpost_model" and not (vals[k] in GUARDPOST_ROW):
 				guardpost_model = "fire_low"
@@ -2353,6 +2362,7 @@ func _apply_gfx_kv(k: String, v: String) -> void:
 		"unit_marker": unit_marker = v
 		"hover_style": hover_style = v if v in ["rim", "d3d"] else "d3d"
 		"panel_icon_scale": panel_icon_scale = v if v in ["fit", "width"] else "width"
+		"panel_count_scale": panel_count_scale = "engine" if v in ["engine", "off", "0", "false"] else "scaled"
 		"hover_bracket": hover_bracket = v if v in ["fixed", "scaled"] else "fixed"
 		"health_bar_px": health_bar_px = v if v in ["fixed", "scaled"] else "fixed"
 		"hover_rim_px": hover_rim_px = v if v in ["fixed", "scaled"] else "fixed"

@@ -14574,7 +14574,7 @@ var shaman_omni := false
 # DECODED no-shaman point (`_queue_spell_shot`, `launch_pt`). Null when there
 # is neither.
 func _caster_for(gx: int, gy: int):
-	var sh = _player_shaman()
+	var sh = _player_shaman_any()
 	if sh == null and shaman_omni:
 		return {"gx": gx, "gy": gy, "fx": float(gx), "fy": float(gy), "owner": 0,
 			"subtype": Person.M_PERSON_MEDICINE_MAN, "kind": "shaman", "omni": true,
@@ -14590,6 +14590,56 @@ func _player_shaman():
 				and (int(u.get("flags2", 0)) & Person.FLAG2_GHOST) == 0:
 			return u
 	return null
+
+
+# THE HOUSED SHAMAN (docs/engine/decodes/housed_shaman.md). Going indoors
+# (FUN_004d80e0 mode 0) hides her and sets +0x0c bits 0x4000 / 0x800000 and
+# touches nothing else: she stays on her player's people list and stays the
+# player record's shaman pointer `player[+0x89d]`. Here a hut's lodger is
+# retired from `units` (`_enter_walker`), so `_player_shaman()` cannot see her.
+# Returns [building_id, record] for owner's non-ghost, living shaman while she
+# is INDOORS in a building that took her off the map, else []. A yard's or a
+# tower's occupant is on the map, in `units`, and is not this. Do NOT fold it
+# into `_player_shaman()`: its callers assume a record with a sprite on the
+# map (`node`, facing, cast pose); the housed-aware gates use this instead.
+func _shaman_lodged(owner: int) -> Array:
+	if buildings == null:
+		return []
+	for id in buildings.items:
+		var b: Dictionary = buildings.items[id]
+		if int(b.get("owner", -1)) != owner:
+			continue
+		for q in b["lodgers"]:
+			if q == null or q.has("yard") or q.has("tower"):
+				continue
+			if int(q.get("subtype", 0)) != Person.M_PERSON_MEDICINE_MAN \
+					or bool(q.get("dead", false)):
+				continue
+			if (int(q.get("flags2", 0)) & Person.FLAG2_GHOST) != 0:
+				continue
+			if (int(q.get("flags", 0)) & Buildings.FLAG_IN_BUILDING) == 0:
+				continue
+			return [int(id), q]
+	return []
+
+
+# `player[+0x89d]` wherever she is: the shaman on the map, else the housed one
+# (a record with no sprite: `node` is null). Used only at the gates the engine
+# reads through the pointer — the portrait's select, the spell click, the panel.
+func _player_shaman_any():
+	var sh = _player_shaman()
+	if sh != null:
+		return sh
+	var e := _shaman_lodged(0)
+	return e[1] if not e.is_empty() else null
+
+
+# True for a shaman record that is indoors with no sprite (FUN_0040a3f0's
+# "a building on my cell" for a lodger taken off the map).
+func _is_housed(sh) -> bool:
+	return sh != null and sh is Dictionary and not bool(sh.get("omni", false)) \
+			and sh.get("node") == null and not units.any(func(u): return is_same(u, sh)) \
+			and (int(sh.get("flags", 0)) & Buildings.FLAG_IN_BUILDING) != 0
 
 
 func _cast_blast(screen_pos: Vector2) -> void:
@@ -17435,7 +17485,8 @@ func _push_shaman_health() -> void:
 	if panel == null or sim_ticks == _hp_pushed_tick:
 		return
 	_hp_pushed_tick = sim_ticks
-	var sh = _player_shaman()
+	# player[+0x89d] stays set while she is indoors, so the bar keeps reading her.
+	var sh = _player_shaman_any()
 	if sh == null or bool(sh.get("dead", false)):
 		panel.set_shaman_health(0, 0)
 	else:
@@ -19277,13 +19328,27 @@ func _face_shaman_at(sh, gx: int, gy: int, target_pt := Vector2i(-1, -1)) -> voi
 		to_pt = Vector2i(Combat.cell_centre(gx), Combat.cell_centre(gy))
 	var face := cast_facing(_caster_pos(sh), to_pt)
 	sh["pface"] = face
-	if sh.node is UnitSpriteScene and camera != null:
+	if sh.get("node") is UnitSpriteScene and camera != null:
 		var cam_b := int(roundf(cam_bearing / TAU * 2048.0)) & 0x7ff
 		sh.node.direction = UnitAnimation.direction_from_facing(cam_b, face)
 	# 0x4c1c04: a LOCKED shaman skips the state change to the cast pose.
 	if PrisonSim.casts_without_pose(sh):
 		return
-	if not (sh.node is UnitSpriteScene) or camera == null:
+	if _is_housed(sh):
+		# A HOUSED shaman (docs/engine/decodes/housed_shaman.md section 4).
+		# INFERRED (0x4d2c78): the cast pose's entry finds a building on her
+		# cell (FUN_0040a3f0) and skips the pose animation, setting only the
+		# 10-turn timer, and ejects nobody — so she casts from inside and
+		# stays in; the shot leaves from her cell (the +0x41 += 0x30 nudge is
+		# skipped indoors and is not modelled here anyway). Still OPEN: which
+		# state she returns to when the 10 turns end — if one whose entry is
+		# 0xa with a command that does not keep her in, 0x43d510 would put her
+		# out then. Needs confirming against the exe or retail footage.
+		_cast_pose = {"shaman": sh, "left": CAST_POSE_TURNS, "time": 0.0}
+		print("CAST_POSE housed (no animation) cell=(%d,%d) turns=%d"
+			% [sh.gx, sh.gy, CAST_POSE_TURNS])
+		return
+	if not (sh.get("node") is UnitSpriteScene) or camera == null:
 		return
 	sh.node.stand_bank = SpriteIds.tribe_bank(
 		SpriteIds.SHAMAN_CAST_BANK, int(sh.get("owner", 0)))
@@ -30092,6 +30157,7 @@ func _apply_ui_scale() -> void:
 	if panel != null and is_instance_valid(panel):
 		panel.glyph_centring = settings.panel_glyphs
 		panel.icon_scale_mode = settings.panel_icon_scale
+		panel.count_scale_mode = settings.panel_count_scale
 		panel.ui_zoom = settings.ui_scale
 	# The popups sit on their own UNSCALED layer and take their scale here
 	# (Settings.popup_scale): the original's 1:1, or by default the same factor
@@ -30671,7 +30737,7 @@ func _apply_water_style() -> void:
 const LOOK_ENV_KEYS := ["sky", "sky_art", "sky_brightness", "sky_lens", "sky_seam", "sky_style",
 	"cloud_style",
 	"ssao", "glow"]
-const LOOK_UI_KEYS := ["popup_scale", "panel_glyphs", "panel_icon_scale"]
+const LOOK_UI_KEYS := ["popup_scale", "panel_count_scale", "panel_glyphs", "panel_icon_scale"]
 
 
 # The Debug chord: Ctrl + ` (or Ctrl + section sign). FREE in the original: the
@@ -30976,7 +31042,7 @@ func _refresh_portrait() -> void:
 		return
 	if _portrait_find_tick != sim_ticks:
 		_portrait_find_tick = sim_ticks
-		_portrait_unit = _player_shaman()
+		_portrait_unit = _player_shaman_any()
 	var sh = _portrait_unit
 	# The box colour inputs (0x49fe70): present, melee 0x19 / duel 0x1d, and the
 	# drawn-frame clock for the 4-on / 4-off flash.
@@ -30995,6 +31061,11 @@ func _refresh_portrait() -> void:
 	var n = sh.get("node")
 	if n is UnitSpriteScene and is_instance_valid(n):
 		_push_portrait_frame(n, int(sh["pface"]) if sh.has("pface") else -1)
+	elif _is_housed(sh):
+		# INDOORS (0x49ff50 tests only the pointer, which stays set): the box
+		# keeps her figure. INFERRED: the pose drawn for a hidden person was not
+		# followed in the exe; ours is her standing frame, facing as she last did.
+		_push_portrait_housed(sh)
 
 
 # The portrait's bank direction: her FACING (+0x26) against the camera bearing,
@@ -31007,17 +31078,42 @@ func _portrait_direction(us, facing: int) -> int:
 	return UnitAnimation.direction_from_facing(cam_b, facing)
 
 
+const _PORTRAIT_HOUSED_ID := 1      # `_portrait_node_id` stand-in: no node
+
+
+# The portrait for a shaman with no sprite (housed): her tribe's standing bank,
+# frame 0, at her last facing against the camera bearing.
+func _push_portrait_housed(sh: Dictionary) -> void:
+	if panel == null or unit_anim == null or atlas == null:
+		return
+	var owner := int(sh.get("owner", 0))
+	var bank := SpriteIds.tribe_bank(SpriteIds.SHAMAN_STAND_BANK, owner)
+	var facing := int(sh["pface"]) if sh.has("pface") else -1
+	var pdir := 0
+	if facing >= 0:
+		var cam_b := int(roundf(cam_bearing / TAU * 2048.0)) & 0x7ff
+		pdir = UnitAnimation.direction_from_facing(cam_b, facing)
+	_push_portrait_elements(bank, pdir, 0, {1: 2 * clampi(owner, 0, 3)},
+		_PORTRAIT_HOUSED_ID)
+
+
 func _push_portrait_frame(us, facing: int = -1) -> void:
 	if panel == null or unit_anim == null or atlas == null or us == null:
 		return
 	var pdir := _portrait_direction(us, facing)
-	var key := Vector3i(us.bank, pdir, us._frame)
-	if key == _portrait_key and us.get_instance_id() == _portrait_node_id:
+	_push_portrait_elements(us.bank, pdir, us._frame, us.selection(),
+		us.get_instance_id(), us)
+
+
+func _push_portrait_elements(bank: int, pdir: int, frame: int, sel: Dictionary,
+		node_id: int, us = null) -> void:
+	var key := Vector3i(bank, pdir, frame)
+	if key == _portrait_key and node_id == _portrait_node_id:
 		return
 	_portrait_key = key
-	_portrait_node_id = us.get_instance_id()
-	var els: Array = unit_anim.elements(us.bank, pdir, us._frame,
-		func(id): return atlas.sprite_size(id).x, us.selection())
+	_portrait_node_id = node_id
+	var els: Array = unit_anim.elements(bank, pdir, frame,
+		func(id): return atlas.sprite_size(id).x, sel)
 	var out: Array = []
 	for e in els:
 		if bool(e.get("shadow", false)):
@@ -31037,7 +31133,7 @@ func _push_portrait_frame(us, facing: int = -1) -> void:
 	# from 34 to 45 art px tall against a 33.8 art px interior — so "she slides
 	# off to the right" was the top of her staff being cut and her feet lifting,
 	# not a horizontal error. Compare against a retail crop of the same box.
-	if "--portrait-debug" in LaunchArgs.user_args():
+	if us != null and "--portrait-debug" in LaunchArgs.user_args():
 		var x0 := 9999.0
 		var x1 := -9999.0
 		var y0 := 9999.0
@@ -32527,7 +32623,10 @@ func _is_spell_mode(m: String) -> bool:
 # range, -3 an illegal target. (Its UI gate — the pointer over a panel — is
 # the caller's: a release over the panel never reaches the world.)
 func _human_cast_check(spell: String, gx: int, gy: int) -> int:
-	var sh = _player_shaman()
+	# player[+0x89d]: the housed shaman is still THE shaman (indoors sets none
+	# of the refusing bits), so the same gates and the range test run from the
+	# cell she went in on.
+	var sh = _player_shaman_any()
 	# FUN_004c24f0 (DECODED 2026-10-24, spell-cast-orders.md "The cast test"):
 	# no shaman -> 1 under SHAMAN_OMNI (`player+0x93f & 8`, 0x4c26f4), else -1.
 	# A shaman: the omni bit (on HER owner, 0x4c265f) skips only the "can she
@@ -32754,10 +32853,10 @@ func _track_shot_dest(s: Dictionary) -> void:
 
 func _human_cast_at(spell: String, gx: int, gy: int, ctrl: bool, alt: bool, shift: bool) -> void:
 	var code := _human_cast_check(spell, gx, gy)
-	var shp = _player_shaman()
+	var shp = _player_shaman_any()
 	print("CAST_CLICK %s (%d,%d) code=%d ctrl=%s alt=%s lockout=%d shaman=%s tick=%d"
 		% [spell, gx, gy, code, str(ctrl), str(alt), _cast_lockout,
-			"(%d,%d) f=(%.2f,%.2f) px=%s" % [int(shp.gx), int(shp.gy), float(shp.get("fx", -1)),
+			("lodged " if _is_housed(shp) else "") + "(%d,%d) f=(%.2f,%.2f) px=%s" % [int(shp.gx), int(shp.gy), float(shp.get("fx", -1)),
 				float(shp.get("fy", -1)), str(shp.get("px", "-"))] if shp != null else "none",
 			sim_ticks])
 	if code == 1:
@@ -32776,10 +32875,24 @@ func _human_cast_at(spell: String, gx: int, gy: int, ctrl: bool, alt: bool, shif
 			_disarm_spell()
 	elif code == -2:
 		var sh = _player_shaman()
-		if sh == null:
+		var lodged := _shaman_lodged(0) if sh == null else []
+		if sh == null and lodged.is_empty():
 			return
-		if PrisonSim.refuses_walk_cast(sh):
+		if PrisonSim.refuses_walk_cast(sh if sh != null else lodged[1]):
 			return                                    # 0x440cca: the lock test refuses command 0x6e
+		if sh == null:
+			# State 0x26's entry (0x4d2ff9) puts an INSIDE person out of the
+			# building on her cell before she walks (docs/engine/decodes/
+			# housed_shaman.md section 4), exactly the eject an order gives.
+			var bid := int(lodged[0])
+			var q: Dictionary = lodged[1]
+			if not buildings.eject_person(bid, q):
+				return
+			_ai_eject_from_building(bid, q)
+			print("CAST_EJECT shaman out of hut %d for %s tick=%d" % [bid, spell, sim_ticks])
+			sh = _player_shaman()
+			if sh == null:
+				return
 		_order_walk_cast(sh, spell, gx, gy, settings.autocast != alt)
 		_event_sfx(SND_CONFIRM)
 		if not ctrl:
@@ -32891,7 +33004,7 @@ func _walk_cast_go_free(sh, gx: int, gy: int) -> void:
 # single-player game (sim/SpellTarget.gd has why). No charge is spent, the
 # spell stays armed, and the cursor shows no slash — the cursor never asks.
 func _cast_hint_refuses(spell: String, gx: int, gy: int) -> bool:
-	var sh = _player_shaman()
+	var sh = _player_shaman_any()
 	if sh == null or people == null:
 		return false
 	var hint := SpellTarget.cast_hint(_spell_id_of(spell), int(sh.get("owner", 0)),
@@ -35613,7 +35726,8 @@ func _on_portrait_clicked(subtype: int) -> void:
 		return
 	# 0x4a0fb1: the latch, only when the player has a shaman (0x4a0faf: none
 	# -> `ret` at 0x4a1000, and select_followers finds nobody either).
-	if _shaman_of_owner(_local_player()) != null:
+	# It tests the pointer, not the map, so a housed shaman counts.
+	if _shaman_of_owner(_local_player()) != null or not _shaman_lodged(_local_player()).is_empty():
 		_shaman_icon_latch(SHAMAN_ICON_LEFT)
 	var shift := Input.is_key_pressed(KEY_SHIFT)
 	var n := select_followers(Person.M_PERSON_MEDICINE_MAN,
@@ -35621,11 +35735,20 @@ func _on_portrait_clicked(subtype: int) -> void:
 	if n == 0:
 		print("PORTRAIT_SELECT no shaman")
 		return
-	if selected_unit != null:
+	if _player_shaman() != null and selected_unit != null:
 		_play_select_bark(selected_unit)
 		print("PORTRAIT_SELECT shaman at (%d,%d) mode=%s tick=%d"
 			% [selected_unit.gx, selected_unit.gy,
 				"all" if shift else "one", sim_ticks])
+	elif _player_shaman() == null:
+		# Selected while indoors (0x441b66 has no position or indoors test):
+		# the next order ejects her through _eject_selected_lodgers.
+		var lg := _shaman_lodged(0)
+		if not lg.is_empty():
+			_lodger_select_voice(lg[1])
+			print("PORTRAIT_SELECT shaman lodged in %d at (%d,%d) mode=%s tick=%d"
+				% [int(lg[0]), int(lg[1].gx), int(lg[1].gy),
+					"all" if shift else "one", sim_ticks])
 
 
 # Portrait RIGHT click, D3D 0x4a1010: `FUN_004de810(7, 0, shift)` — the People
@@ -36313,6 +36436,15 @@ func select_followers(subtype: int, mode: String) -> int:
 			if bool(u.get("selected", false)):
 				return 0
 			_set_selected(u, true)
+			return 1
+		# No shaman on the map: the pointer may still name her indoors (0x441b66
+		# never asks where she is). The 0x7d arm only ever SETS the bit.
+		var lg := _shaman_lodged(0)
+		if not lg.is_empty():
+			var q: Dictionary = lg[1]
+			if bool(q.get("selected", false)):
+				return 0
+			q["selected"] = true
 			return 1
 		return 0
 	var want := SELECT_MANY_COUNT if mode == "five" else 1
@@ -41331,7 +41463,8 @@ func _in_cast_range(sh, gx: int, gy: int, base: int) -> bool:
 		return true
 	var pos := _caster_pos(sh)
 	var t := Vector2i(SpellRange.cell_centre(gx), SpellRange.cell_centre(gy))
-	if _range_target.x >= 0 and sh == _player_shaman():
+	var ps = _player_shaman_any()
+	if _range_target.x >= 0 and ps != null and is_same(sh, ps):
 		t = _range_target
 	return SpellRange.distance(pos.x, pos.y, t.x, t.y) <= _cast_range(sh, base)
 
