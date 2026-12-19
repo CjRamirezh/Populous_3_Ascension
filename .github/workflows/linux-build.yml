@@ -18,7 +18,8 @@
 #                   log ROUTE_LIB native
 #
 # The repo's game copy has no Fmv/, so the movies are not covered here.
-# Artifacts: `linux-build` (the .tar.gz + LGPL sources), `linux-pictures`,
+# Artifacts: `linux-build` (the .tar.gz + LGPL sources; hand-started runs
+# only, kept 1 day), `linux-pictures`,
 # `native-linux`, `native-windows`.
 name: linux-build
 
@@ -303,9 +304,14 @@ jobs:
           name: linux-pictures
           path: ${{ runner.temp }}/pics
           retention-days: 3
+      # The ~600 MB package is uploaded only when the workflow is started by
+      # hand (a release build): Actions storage is billed by the month, and one
+      # package per push filled the plan's 0.5 GB in a few days. A push still
+      # builds the package and runs the smoke test above.
       - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' }}
         with:
           name: linux-build
           path: ${{ runner.temp }}/build
           compression-level: 0
-          retention-days: 3
+          retention-days: 1

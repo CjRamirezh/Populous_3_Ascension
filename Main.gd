@@ -17695,6 +17695,13 @@ func _apply_tornado_events(evs: Array) -> void:
 					Vector2(float((x & 511) - 256) / 512.0, float((y & 511) - 256) / 512.0))
 			"pickup":
 				var p: Dictionary = e["person"]
+				# Put out of his building first (Tornado._eject_first): the
+				# tower's man drops his tower pose, a yard's worker its claim.
+				if String(e.get("left", "")) == "tower":
+					_tower_render_reset(p)
+				if String(e.get("left", "")) != "" and p.has("yard") and yards != null:
+					yards.release(p)
+					p.erase("yard")
 				p["ordered"] = false
 				p["fanim"] = "fly"
 				_event_sfx_at(int(e["sound"]), float(p["gx"]), float(p["gy"]))

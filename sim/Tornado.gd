@@ -41,6 +41,7 @@ const Phys = preload("res://sim/EnginePhysics.gd")
 const ThingOrder = preload("res://sim/ThingOrder.gd")
 const WalkCast = preload("res://sim/WalkCast.gd")
 const DebrisFlight = preload("res://sim/DebrisFlight.gd")
+const TowerOccupant = preload("res://sim/TowerOccupant.gd")
 
 const STATE_WHIRLWIND := 0x18
 
@@ -446,6 +447,7 @@ func _person_case(t: Dictionary, p: Dictionary) -> void:     # 0x50f6d9..0x50f7b
 		return
 	if int(p["state"]) == STATE_WHIRLWIND:
 		return
+	var left := _eject_first(p)
 	if (int(p.get("flags", 0)) & Person.FLAG_LOCKED) != 0:
 		return
 	people.set_state(p, STATE_WHIRLWIND)
@@ -468,7 +470,44 @@ func _person_case(t: Dictionary, p: Dictionary) -> void:     # 0x50f6d9..0x50f7b
 	var sid := SND_INTO_WWIND
 	if int(p["subtype"]) == Person.M_PERSON_MEDICINE_MAN:
 		sid = SND_SCREAM if int(p["owner"]) == 0 else SND_ESCREAM
-	events.append({"kind": "pickup", "person": p, "tornado": t, "sound": sid})
+	events.append({"kind": "pickup", "person": p, "tornado": t, "sound": sid,
+		"left": left})
+
+
+# INSIDE A BUILDING, HE IS PUT OUT FIRST (0x50f71b..0x50f74e, tornado.md 2.2):
+# `if (P[+0x0c] & 0x800000) FUN_00407490(thing(cell_at(P.pos)[+8] & 0x3ff), P)`
+# — before the lock test, so a locked man is put out and then left. The
+# people on the map with that bit are a guard tower's man (FUN_004d80e0 mode
+# 0 keeps him on the cell, FROZEN) and a vehicle yard's worker (mode 3).
+# FUN_00407490 clears his slot only when this building holds him, and its
+# mode 1 (0x4d81b8..0x4d821f) clears FROZEN and the inside bit and drops him
+# to the ground WHERE HE STANDS (guard-tower.md 8). Ours used to carry the
+# tower's man off with his tower record still on him: simulated where the
+# funnel threw him, drawn on top of the tower he had left, unpickable and
+# unreachable for the rest of the level. Returns "tower" / "inside" when he
+# was put out (Main undoes the render half: the tower pose, a yard's claim),
+# "" when not.
+func _eject_first(p: Dictionary) -> String:
+	if (int(p.get("flags", 0)) & FLAG_IN_BUILDING) == 0 or buildings == null:
+		return ""
+	var cx := int(p.get("gx", 0)) & 127
+	var cy := int(p.get("gy", 0)) & 127
+	if p.has("px") and p.has("py"):
+		cx = (int(p["px"]) >> 9) & 127
+		cy = (int(p["py"]) >> 9) & 127
+	var bid: int = int(buildings.building_on_cell(cx, cy))
+	if bid < 0 or not buildings.eject_person(bid, p):
+		return ""
+	var was_tower := p.has("tower")
+	var keep_x = p.get("px")
+	var keep_y = p.get("py")
+	if was_tower:
+		TowerOccupant.vacate(p, people)
+	if keep_x != null and keep_y != null:
+		p["px"] = int(keep_x)
+		p["py"] = int(keep_y)
+	p["flags"] = int(p.get("flags", 0)) & ~(FLAG_FROZEN | FLAG_IN_BUILDING)
+	return "tower" if was_tower else "inside"
 
 
 # Case 7 on a Swarm insect (effect 0x1b) whose `+0x2d` is below 4 — every one
@@ -860,6 +899,7 @@ func launch(p: Dictionary, owner: int, by_order := -1) -> void:
 # touched), the physics runs on his next think with the held velocity: he
 # flies from where the exit left him (`_release_latched`).
 const FLAG_FROZEN := 0x4000        # +0x0c, FUN_004e6d00's early-out (0x4e6d14)
+const FLAG_IN_BUILDING := 0x800000  # +0x0c, inside a building (Buildings.FLAG_IN_BUILDING)
 
 
 func _latch(p: Dictionary, owner: int) -> void:

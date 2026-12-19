@@ -2838,8 +2838,20 @@ func set_spell_defence(player: int, args: Array) -> void:
 # FUN_004f25b0 for a shaman of ours: her state's flag 8 and no task. An unordered
 # shaman of ours stands in her type's idle state, which is the engine's 17/19;
 # up a tower she is in 21. Both have the flag.
-func _sd_available(sh: Dictionary) -> bool:
+#
+# "No task" is `+0xaf == 0` (0x4f25c3, guard_gather.md), the claim an attack's
+# gather puts on every member — ours is membership of an attack party
+# (`_in_any_party`, as is_shaman_available_for_attack reads it). Without it the
+# machine took a shaman who had just reached her attack's waypoint, standing
+# idle, and walked her home to her tower; the attack's Land Bridge step then
+# found her out of range and dropped the spell (level 6: Matak's shaman
+# "approaches the shore ... turns around and returns" every attack).
+func _sd_available(sh: Dictionary, player := -1) -> bool:
 	if sh.is_empty() or bool(sh.get("dead", false)) or bool(sh.get("drafted", false)):
+		return false
+	if int(sh.get("ai_claim", 0)) != 0:
+		return false
+	if player >= 0 and _in_any_party(player, sh):
 		return false
 	if sh.has("tower"):
 		return true
@@ -2882,7 +2894,7 @@ func _shaman_defence_step(player: int, game_turn: int) -> void:
 	var on: Dictionary = spell_defence.get(player, {})
 	var sh := _shaman_of(player)
 	var run := not on.is_empty() and not sh.is_empty()
-	if run and not _sd_available(sh) and int(m["state"]) != 0:
+	if run and not _sd_available(sh, player) and int(m["state"]) != 0:
 		run = false
 	if run:
 		run = tasks_of_type(player, SD_TASK_TYPE_GET_WILDS) == 0
@@ -2911,7 +2923,7 @@ func _shaman_defence_step(player: int, game_turn: int) -> void:
 					var out = buildings.pull_first(bid)
 					if out != null and eject_from_building.is_valid():
 						eject_from_building.call(bid, out)
-				if _sd_available(sh) and order_shaman_into.is_valid() \
+				if _sd_available(sh, player) and order_shaman_into.is_valid() \
 						and bool(order_shaman_into.call(player, sh, bid)):
 					if log_commands:
 						print("AI_SD_TOWER p=%d tower=%d" % [player, bid])

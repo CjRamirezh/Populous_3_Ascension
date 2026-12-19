@@ -1017,6 +1017,7 @@ func _init() -> void:
 	_run("test_middle_drag")
 	_run("test_shaman_beach")
 	_run("test_tower_blast")
+	_run("test_tower_tornado")
 	_run("test_wp03")
 	_run("test_d2c_queue")
 	_run("test_d2e_queue")
@@ -26542,6 +26543,20 @@ func test_ai_shaman_defence_skips_rite() -> void:
 	check(ai._sd_available(sh), "(staged) an idle shaman is available")
 	sh["in_rite"] = true
 	check(not ai._sd_available(sh), "...not while the rite's order holds her")
+
+	# "No task" is +0xaf == 0 (0x4f25c3): an attack's member is claimed, so the
+	# machine never walks her home from the waypoint before her Land Bridge
+	# (level 6, Matak: "approaches the shore ... returns without casting").
+	sh.erase("in_rite")
+	check(ai._sd_available(sh, 3), "(staged) idle and in no party: available")
+	ai.tasks[3] = [{"type": 1, "party": [sh]}]
+	check(not ai._sd_available(sh, 3), "...not while she is a member of an attack party")
+	check(ai._sd_available(sh, 2), "...another player's party does not claim her")
+	ai.tasks[3] = []
+	sh["ai_claim"] = 2
+	check(not ai._sd_available(sh, 3), "...nor while the AI has claimed her (+0xaf)")
+	sh["tower"] = 5
+	check(not ai._sd_available(sh, 3), "...even up a tower")
 
 
 # A fresh 10 -> 17 -> 19 entry: the 17 enter's point steer (FUN_004e9dd0 at
@@ -65175,6 +65190,11 @@ func test_middle_drag() -> void:
 # A Blast on a guard tower's man - tests/tower_blast_tests.gd.
 func test_tower_blast() -> void:
 	preload("res://tests/tower_blast_tests.gd").new().run(self)
+
+
+# A Tornado over a guard tower's man - tests/tower_tornado_tests.gd.
+func test_tower_tornado() -> void:
+	preload("res://tests/tower_tornado_tests.gd").new().run(self)
 
 
 # A shaman Blasted onto the beach - tests/shaman_beach_tests.gd.
