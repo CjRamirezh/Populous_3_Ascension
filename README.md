@@ -10,7 +10,7 @@ ground up in Godot 4. [Relive the original campaign](#playing) as you
 remember it, or experience the world of Populous in a whole new light
 with **Ascension**.
 
-![The starting island of the first level, split down the middle, with Ascension on the left and Faithful on the right](media/readme/faithful_vs_ascension.jpg)
+![The opening flyby of the first level, playing side by side, with Ascension on the left and Faithful on the right](media/readme/level1_flyby.webp)
 
 *Ascension on the left, Faithful on the right.*
 

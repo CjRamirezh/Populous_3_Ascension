@@ -1222,6 +1222,7 @@ func _finish() -> void:
 	_run("test_audit_hooks")
 	_run("test_cast_lightning")
 	_run("test_level_preview")
+	_run("test_graphics_prep")
 	_report_count_drift()
 	print("  SUITE_TIME total_in_script=%.1fs" % ((Time.get_ticks_msec() - _t_start) / 1000.0))
 	print("  MEM_PEAK static=%.0f MB peak=%.0f MB orphans=%d" % [OS.get_static_memory_usage() / 1048576.0, OS.get_static_memory_peak_usage() / 1048576.0, int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))])
@@ -65285,6 +65286,11 @@ func test_wp14() -> void:
 # in tests/setup_tests.gd.
 func test_tester_setup() -> void:
 	preload("res://tests/setup_tests.gd").new().run(self)
+
+
+# OURS: the first-launch "Preparing graphics" screen (ui/GraphicsPrep.gd).
+func test_graphics_prep() -> void:
+	preload("res://tests/graphics_prep_tests.gd").new().run(self)
 
 
 # Work package WP13 (side panel, popups, messages, tooltips) - bodies in

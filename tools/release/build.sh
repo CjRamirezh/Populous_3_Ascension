@@ -9,7 +9,8 @@
 #    gamefiles/, docs/ or authoring folders), so the export never sees the
 #    checkout's symlinks, untracked files or the original game, and never
 #    writes .import/.uid churn into it.
-# 2. Export the platform's "(tester)" preset headless from the stage.
+# 2. Export the platform's "(tester)" preset from the stage, headless on
+#    win/linux. mac exports with Godot's window open, to pre-build the shaders.
 # 3. Pack our own assets RAW into a stored ascension_data.zip (the game reads
 #    them with GLTFDocument/Image.load_from_file/FileAccess, which an exported
 #    PCK cannot serve; DataMount.mount_own_assets mounts this zip).
@@ -133,7 +134,17 @@ fi
 
 echo "== 2. export $PRESET (first import of the stage takes a few minutes)"
 if [ "$PLATFORM" = mac ]; then
-	"$GODOT" --headless --path "$STAGE" --export-release "$PRESET" "$WORK/export.zip" \
+	# Pre-built shaders (the preset's shader_baker/enabled): a first launch then
+	# starts in seconds and compiles about a third less. Godot bakes only when
+	# it runs with a real renderer, so this export opens its window for a
+	# minute; --headless would skip the baking without a word. Ours are
+	# assembled in play, so they are written out for the baker to find first.
+	mkdir -p "$STAGE/ascension_data"
+	git show "$REV":ascension_data/shader_manifest.json > "$STAGE/ascension_data/shader_manifest.json"
+	"$GODOT" --headless --path "$STAGE" -s res://tools/release/bake_shaders.gd -- \
+		res://release/baked_shaders.tres > "$WORK/bake.log" 2>&1 || {
+		tail -20 "$WORK/bake.log"; echo "BUILD FAILED: no shader list to bake"; exit 1; }
+	"$GODOT" --path "$STAGE" --export-release "$PRESET" "$WORK/export.zip" \
 		> "$WORK/export.log" 2>&1 || true
 	[ -s "$WORK/export.zip" ] || { grep -E "ERROR" -A2 "$WORK/export.log" | head -30
 		echo "BUILD FAILED: export produced nothing (log above)"; exit 1; }
@@ -154,6 +165,7 @@ if [ "$PLATFORM" = mac ]; then
 	mkdir -p "$APP/Contents/Frameworks"
 	cp "$NATIVE_DIR/$NATIVE_LIB" "$APP/Contents/Frameworks/"
 	PCK="$(find "$DEST" -maxdepth 1 -name '*.pck' | head -1)"
+	python3 tools/release/check_baked_shaders.py "$PCK" ascension_data/shader_manifest.json
 else
 	APP="$WORK/PopulousAscension"
 	EXE="PopulousAscension.exe"; [ "$PLATFORM" = linux ] && EXE="PopulousAscension.x86_64"

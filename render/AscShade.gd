@@ -51,10 +51,12 @@ static var _sky_cache := {}   # theme -> [horizon Color, cast Color] (sRGB / lin
 static func ensure_globals() -> void:
 	if _globals_ready:
 		return
-	RenderingServer.global_shader_parameter_add(&"asc_horizon",
-		RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0.6, 0.7, 0.9, HAZE_MAX))
-	RenderingServer.global_shader_parameter_add(&"asc_sky",
-		RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(1.0, 1.0, 1.0, 0.0))
+	# project.godot declares them; a scene run without it adds its own.
+	if not ProjectSettings.has_setting("shader_globals/asc_sky"):
+		RenderingServer.global_shader_parameter_add(&"asc_horizon",
+			RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0.6, 0.7, 0.9, HAZE_MAX))
+		RenderingServer.global_shader_parameter_add(&"asc_sky",
+			RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(1.0, 1.0, 1.0, 0.0))
 	_globals_ready = true
 
 

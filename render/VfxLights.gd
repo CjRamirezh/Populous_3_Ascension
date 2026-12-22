@@ -53,16 +53,16 @@ var counters := {"added": 0, "dropped": 0, "peak_live": 0}
 static func ensure_globals() -> void:
 	if _globals_ready:
 		return
-	# Once per process (a static flag): get_list is editor-only, and a second
-	# add of a name is an error. A project that declares them in project.godot
-	# would not need this at all.
-	RenderingServer.global_shader_parameter_add(&"vfx_n",
-		RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
-	for k in range(MAX_LIGHTS):
-		RenderingServer.global_shader_parameter_add(StringName("vfx_p%d" % k),
-			RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, 0, 1, 1))
-		RenderingServer.global_shader_parameter_add(StringName("vfx_c%d" % k),
-			RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4.ZERO)
+	# project.godot declares them; a scene run without it adds its own. Once per
+	# process: a second add of a name is an error.
+	if not ProjectSettings.has_setting("shader_globals/vfx_n"):
+		RenderingServer.global_shader_parameter_add(&"vfx_n",
+			RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
+		for k in range(MAX_LIGHTS):
+			RenderingServer.global_shader_parameter_add(StringName("vfx_p%d" % k),
+				RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, 0, 1, 1))
+			RenderingServer.global_shader_parameter_add(StringName("vfx_c%d" % k),
+				RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4.ZERO)
 	_globals_ready = true
 
 

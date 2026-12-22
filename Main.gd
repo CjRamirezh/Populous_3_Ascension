@@ -1450,6 +1450,22 @@ func _ready() -> void:
 			% settings.ground_colour)
 
 	_setup_render()
+	# OURS, Ascension only: the first launch compiles its shaders behind a bar
+	# (ui/GraphicsPrep.gd) instead of freezing in the level's first frames.
+	# After _setup_render, because the light, shadows and screen effects decide
+	# what a shader compiles to. Nothing of Main may run on half-built state
+	# while it waits.
+	var sm_at := LaunchArgs.user_args().find("--shader-manifest")   # tools/shader_manifest.sh
+	if sm_at >= 0:
+		var sm = load("res://tools/ShaderManifest.gd").new()
+		sm.out_path = LaunchArgs.user_args()[sm_at + 1]
+		add_child(sm)
+	if GraphicsPrep.wanted(settings):
+		_graphics_prep = GraphicsPrep.new()
+		add_child(_graphics_prep)
+		_prep_hold(true)
+		await _graphics_prep.compile_shaders()
+		_prep_hold(false)
 	_rebuild_mesh()
 	_setup_modern_water()
 	_apply_ground_scatter()
@@ -1551,7 +1567,59 @@ var _level_open_pending := false
 
 
 func _open_level_clock() -> void:
+	if _graphics_prep != null:
+		await _prep_level()
 	_level_open_pending = false
+
+
+# --- OURS: the "Preparing graphics" screen (ui/GraphicsPrep.gd) ----------------
+const GraphicsPrep = preload("res://ui/GraphicsPrep.gd")
+var _graphics_prep = null       # up only while a first launch prepares
+
+
+func _prep_hold(on: bool) -> void:
+	set_process(not on)
+	set_physics_process(not on)
+	set_process_input(not on)
+	set_process_unhandled_input(not on)
+
+
+# The built level, drawn under the screen with its clock still held
+# (_level_open_pending): _process runs, so everything is placed as its first
+# frame places it, but no turn, message or start-camera frame passes. The
+# level opens on the planet with the 3D world off, so the world is put on for
+# this and the planet put back after it.
+func _prep_level() -> void:
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	var planet: bool = overview_on
+	var view := cam_view
+	get_viewport().disable_3d = true     # until reveal() has hidden everything
+	if planet:
+		overview_on = false
+		overview.visible = false
+	if _start_cam != null:
+		cam_view = clampi(int(_start_cam.saved_view), 0, cam_states.size() - 1)
+	_cam_prev = cam_view
+	_update_camera()
+	await get_tree().process_frame       # one _process: the people's meshes exist
+	await _graphics_prep.reveal(self)
+	await _graphics_prep.warm_effects(func() -> void:
+		_warm_vfx_families()             # these two warm on the held clock
+		_earth_vfx_turn())
+	if planet:
+		overview_on = true
+		overview.visible = true
+		get_viewport().disable_3d = true
+	cam_view = view
+	_cam_prev = view
+	_update_camera()
+	_graphics_prep.finish()
+	_graphics_prep = null
+	set_process_input(true)
+	set_process_unhandled_input(true)
+	if level_stats != null:
+		level_stats.timer_ms = Time.get_ticks_msec()   # the wait is not play time
 
 
 # --- The front end ------------------------------------------------------------
@@ -2700,19 +2768,9 @@ func _sim_turn(delta: float) -> void:
 		_tick_pending_blasts()
 	if not _spell_shots.is_empty():
 		_tick_spell_shots(delta)
-	if settings != null and _spell_rope_warm != settings.spell_shot_vfx and vfx_warm_take():
-		_prewarm_spell_rope()
 	_pt = _prof("spells", _pt)
-	if _blast_warm != _blast_vfx_variant() and vfx_warm_take():
-		_prewarm_blast_vfx()
-	_pt = _prof("prewarm.blast", _pt)
-	if settings != null and _air_warm != "%s/%s" % [settings.tornado_vfx, settings.swarm_vfx] \
-			and vfx_warm_take():
-		_prewarm_air_vfx()
-	_pt = _prof("prewarm.air", _pt)
-	if _summon_warm != _summon_key() and vfx_warm_take():
-		_prewarm_summon_vfx()
-	_pt = _prof("prewarm.summon", _pt)
+	_warm_vfx_families()
+	_pt = _prof("prewarm", _pt)
 	if not _hurricane_fx.is_empty():
 		_hurricane_draw()
 	if not _thunder_fx.is_empty():
@@ -2731,9 +2789,6 @@ func _sim_turn(delta: float) -> void:
 		_tick_bolts(delta)
 	if not _bolt_after.is_empty():
 		_tick_bolt_after(delta)
-	if _lightning_warm != _lightning_vfx_variant() and vfx_warm_take():
-		_prewarm_lightning_vfx()
-	_pt = _prof("prewarm.lightning", _pt)
 	if _cast_pose != null:
 		_tick_cast_pose(delta)
 	if _msg_left > 0.0:
@@ -2772,20 +2827,6 @@ func _sim_turn(delta: float) -> void:
 	# The Ascension custom spells (OURS): only ever busy after an Ascension cast.
 	if meteor_sim.is_busy():
 		_tick_meteor()
-	if not _meteor_warm and world != null and rules() == "ascension" and vfx_warm_take():
-		_prewarm_meteor_vfx()
-	if not _sac_warm and world != null and rules() == "ascension" and vfx_warm_take():
-		_sac_warm = true
-		for k in SAC_SOUNDS:
-			CustomSfx.load_wav(String((SAC_SOUNDS[k] as Array)[0]))
-		if camera != null and camera.is_inside_tree():
-			var sct := camera.global_transform
-			SacrificeVfx.prewarm_sacrifice(self, sct.origin - sct.basis.z * 90.0)
-	if not _shock_warm and world != null and rules() == "ascension" and vfx_warm_take():
-		_shock_warm = true
-		if camera != null and camera.is_inside_tree():
-			var hct := camera.global_transform
-			ShockwaveVfx.prewarm_shockwave(self, hct.origin - hct.basis.z * 90.0)
 	# NOT gated on spells.is_busy(): a hut lit by a volcano burns for 48 turns
 	# after the eruption ends, and burned ground cools for a thousand more.
 	_pt = _prof("spells", _pt)
@@ -5183,7 +5224,8 @@ func _process(delta: float) -> void:
 	# that opens here holds THIS iteration's turn), then the turn scheduler
 	# (0x4a4b6a) on this frame's wall time and every input turn it grants,
 	# then the draw and one animation-stepper pass.
-	_tick_messages(delta)
+	if _graphics_prep == null:
+		_tick_messages(delta)
 	_flash_button_poll()
 	if _sim_frame(delta):
 		return                       # a saved game is loading: the scene is going
@@ -5206,7 +5248,8 @@ func _process(delta: float) -> void:
 	# sprite frame holds still under the box, as in the original.
 	var _draw_steps := DrawClock.advance(delta, _stepper_paused())
 	for _i in DrawClock.iter_steps:
-		_start_cam_frame()           # FUN_0041bae0 & co., once per drawn frame
+		if _graphics_prep == null:
+			_start_cam_frame()       # FUN_0041bae0 & co., once per drawn frame
 		_ov_frame()                  # the D3D overview's toggles, drag and inertia
 	if not _sinking_heads.is_empty() or not _sinking_vaults.is_empty():
 		_sink_dust_frame()
@@ -13180,10 +13223,43 @@ var _vfx_warm_next := VFX_WARM_AFTER
 
 
 func vfx_warm_take() -> bool:
+	if _graphics_prep != null:
+		return _graphics_prep.take_token()   # behind the first-launch screen
 	if sim_ticks < _vfx_warm_next:
 		return false
 	_vfx_warm_next = sim_ticks + VFX_WARM_GAP
 	return true
+
+
+# Every family that warms on the game's clock, each behind the gate above. Also
+# run by the first-launch screen (_prep_level), whose clock is held. The fire
+# and earth families warm from their own per-frame / per-turn updates.
+func _warm_vfx_families() -> void:
+	if settings != null and _spell_rope_warm != settings.spell_shot_vfx and vfx_warm_take():
+		_prewarm_spell_rope()
+	if _blast_warm != _blast_vfx_variant() and vfx_warm_take():
+		_prewarm_blast_vfx()
+	if settings != null and _air_warm != "%s/%s" % [settings.tornado_vfx, settings.swarm_vfx] \
+			and vfx_warm_take():
+		_prewarm_air_vfx()
+	if _summon_warm != _summon_key() and vfx_warm_take():
+		_prewarm_summon_vfx()
+	if _lightning_warm != _lightning_vfx_variant() and vfx_warm_take():
+		_prewarm_lightning_vfx()
+	if not _meteor_warm and world != null and rules() == "ascension" and vfx_warm_take():
+		_prewarm_meteor_vfx()
+	if not _sac_warm and world != null and rules() == "ascension" and vfx_warm_take():
+		_sac_warm = true
+		for k in SAC_SOUNDS:
+			CustomSfx.load_wav(String((SAC_SOUNDS[k] as Array)[0]))
+		if camera != null and camera.is_inside_tree():
+			var sct := camera.global_transform
+			SacrificeVfx.prewarm_sacrifice(self, sct.origin - sct.basis.z * 90.0)
+	if not _shock_warm and world != null and rules() == "ascension" and vfx_warm_take():
+		_shock_warm = true
+		if camera != null and camera.is_inside_tree():
+			var hct := camera.global_transform
+			ShockwaveVfx.prewarm_shockwave(self, hct.origin - hct.basis.z * 90.0)
 
 
 # Compile the Ascension Blast look's shaders now (BlastVfx.prewarm), once per

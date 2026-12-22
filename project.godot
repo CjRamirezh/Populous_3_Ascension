@@ -43,3 +43,84 @@ anti_aliasing/quality/msaa_3d=2
 [filesystem]
 
 import/blender/enabled=false
+
+[shader_globals]
+
+; OURS: the spell lights (render/VfxLights.gd) and the sky tint (render/AscShade.gd),
+; declared here so an export can compile the shaders that read them.
+vfx_n={
+"type": "float",
+"value": 0.0
+}
+vfx_p0={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+vfx_c0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+vfx_p1={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+vfx_c1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+vfx_p2={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+vfx_c2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+vfx_p3={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+vfx_c3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+vfx_p4={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+vfx_c4={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+vfx_p5={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+vfx_c5={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+vfx_p6={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+vfx_c6={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+vfx_p7={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+vfx_c7={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+asc_horizon={
+"type": "vec4",
+"value": Vector4(0.6, 0.7, 0.9, 0.25)
+}
+asc_sky={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 0)
+}

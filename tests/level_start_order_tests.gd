@@ -99,7 +99,9 @@ func _wiring(t) -> void:
 	var o := src.find("_start_cam_arm(own_focus)")   # queues _start_cam_open
 	t.check(a >= 0 and b > a and o >= 0 and b > o and src.contains("call_deferred(\"_start_cam_open\")"),
 		"the turn clock opens after the rite order and the overview are queued (FIFO)")
-	t.check(src.contains("func _open_level_clock() -> void:\n\t_level_open_pending = false"),
+	# OURS: a first Ascension launch prepares its shaders first, clock still held.
+	t.check(src.contains("func _open_level_clock() -> void:\n\tif _graphics_prep != null:\n"
+		+ "\t\tawait _prep_level()\n\t_level_open_pending = false\n\n"),
 		"opening the clock just lifts the hold")
 
 
