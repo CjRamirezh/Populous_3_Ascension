@@ -30,7 +30,6 @@ const PER_CELL := 2
 # The sun the models are shaded by, on the grid: world (1, 1, 1) is grid
 # (+x, -y) (grid y runs along -Z). Shade leans the other way.
 const SUN_GX := 0.7071
-const SUN_GY := -0.7071
 
 const KIND_BUILDING := 0
 const KIND_TREE := 1
@@ -56,6 +55,9 @@ const S_SHADE := 0.85
 const S_APRON := 0.62
 const S_LEAN := 0.25
 
+# The sun's grid y: -0.7071 is the engine's model sun, +0.7071 the shared
+# north-east one (look key one_sun, GroundPlus.apply).
+var sun_gy := -0.7071
 var tex: ImageTexture
 var counters := {"syncs": 0, "stamps": 0, "clears": 0, "uploads": 0}
 var _px := PackedByteArray()     # RG8, (y * SIZE + x) * 2
@@ -68,6 +70,13 @@ func _init() -> void:
 	_px.resize(SIZE * SIZE * 2)
 	_img = Image.create_from_data(SIZE, SIZE, false, Image.FORMAT_RG8, _px)
 	tex = ImageTexture.create_from_image(_img)
+
+
+# Move the sun; everything standing is stamped again on the next sync.
+func set_sun_gy(v: float) -> void:
+	if v != sun_gy:
+		sun_gy = v
+		clear()
 
 
 func clear() -> void:
@@ -228,7 +237,7 @@ func _stamp(it: Dictionary) -> void:
 					var dy := maxf(maxf(c.y - gy, gy - (c.y + 1)), 0.0)
 					var d := sqrt(dx * dx + dy * dy)
 					var sx := gx + SUN_GX * B_LEAN
-					var sy := gy + SUN_GY * B_LEAN
+					var sy := gy + sun_gy * B_LEAN
 					var ex := maxf(maxf(c.x - sx, sx - (c.x + 1)), 0.0)
 					var ey := maxf(maxf(c.y - sy, sy - (c.y + 1)), 0.0)
 					var ds := sqrt(ex * ex + ey * ey)
@@ -250,7 +259,7 @@ func _stamp(it: Dictionary) -> void:
 		for i in range(i0, i1 + 1):
 			var gx := float(i) / PER_CELL
 			var ex := gx + SUN_GX * lean - x
-			var ey := gy + SUN_GY * lean - y
+			var ey := gy + sun_gy * lean - y
 			var ds := sqrt(ex * ex + ey * ey)
 			var d := sqrt((gx - x) * (gx - x) + (gy - y) * (gy - y))
 			_put(i, j, shade * (1.0 - _smooth(0.1, rad, ds)),

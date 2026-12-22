@@ -410,8 +410,12 @@ func _leave(u: Dictionary) -> void:
 		# mover bit (the drop clears none; the instant turn 0x200000 lasts
 		# until his next state entry, group_walk.md 5): FUN_004e9e50 steers
 		# him back at his waypoint, +0x57 = +0x53, `|= 0x1000`, `&= ~0x80`.
+		# He is still walking, so he wears the WALK pose (FUN_004d4f40, what the
+		# drop runs). This walk is drawn from `fanim`, not from a cell glide:
+		# clearing it here slid every crew into its site on the stand pose.
 		u["g_f37"] = 0
-		u["fanim"] = ""
+		if int(u.get("speed", 0)) > 0:
+			u["fanim"] = "run_wood" if int(u.get("carrying", 0)) > 0 else "run"
 		u.erase("anim_frame")
 		u["dest"] = crew_waypoint(u)
 		u["flags"] = (int(u["flags"]) | PersonMoverO.F_STEER) & ~PersonMoverO.F_ANGLE

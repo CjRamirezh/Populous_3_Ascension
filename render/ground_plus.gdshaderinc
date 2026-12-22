@@ -41,7 +41,7 @@ uniform float gp_grass_k = 1.0;
 
 const vec3 GP_Y = vec3(0.299, 0.587, 0.114);
 // The models' sun (model.gdshader sun_dir), in the flat world's axes.
-const vec3 GP_SUN = vec3(0.5774, 0.5774, 0.5774);
+uniform vec3 gp_sun = vec3(0.5774, 0.5774, 0.5774);   // GroundPlus.apply (one_sun)
 
 
 // Grass fraction 0..1 of a linear ground colour, on the theme's own axis.
@@ -193,7 +193,7 @@ float gp_engine_slope(vec3 n) {
 // The bigf0 column for this fragment: the engine's, with its slope term
 // replaced by the models' sun. Flat ground (n.sun = 0.5774) is unchanged.
 float gp_light_column(float cell_light, vec3 n) {
-	float ndl = max(dot(n, GP_SUN), 0.0);
+	float ndl = max(dot(n, gp_sun), 0.0);
 	float d = -gp_light_k * (ndl - 0.5774);
 	// The lit side is compressed toward 45 columns (bigf0 doubles about every
 	// 60, and the dark-rock themes run to 5x by column 48): a whole hillside
@@ -206,7 +206,7 @@ float gp_light_column(float cell_light, vec3 n) {
 
 // The sky's cast on ground turned away from the sun.
 vec3 gp_light(vec3 c, vec3 n) {
-	float ndl = max(dot(n, GP_SUN), 0.0);
+	float ndl = max(dot(n, gp_sun), 0.0);
 	float shadow = clamp((0.5774 - ndl) / 0.5774, 0.0, 1.0);
 	c *= mix(vec3(1.0), asc_sky.rgb, asc_sky.a * gp_light_cast * shadow * (0.5 + 0.5 * n.y));
 	return c;
@@ -307,7 +307,7 @@ vec3 gp_detail_apply(vec3 c, vec2 g, vec2 dgx, vec2 dgy, float fw, float rock,
 	// Luminance about 1, and a shade from the detail normal under the sun's
 	// ground direction (texture x -> +X, texture y -> +Z).
 	float lum = d.r * 2.0 * gp_detail_k
-		+ (d.b * GP_SUN.x + d.a * GP_SUN.z) * 2.0 * gp_detail_bump;
+		+ (d.b * gp_sun.x + d.a * gp_sun.z) * 2.0 * gp_detail_bump;
 	return c * (1.0 + lum * soilw);
 }
 #endif

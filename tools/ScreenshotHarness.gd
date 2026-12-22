@@ -439,7 +439,7 @@ func _bench_cycle(spec: String) -> void:
 		res[v[0]] = []
 		for k in v[1]:
 			if not base.has(k):
-				base[k] = "false" if k == "ssao_pass" else ("1" if k == "sky_defs" else str(scene.settings.get(k)))
+				base[k] = {"fill_light": "true", "shadow_q": "2", "shadow_pass": "true"}[k] if k in ["fill_light", "shadow_q", "shadow_pass"] else "false" if k == "ssao_pass" else ("1" if k == "sky_defs" else str(scene.settings.get(k)))
 	for round_i in range(int(OS.get_environment("POP_CYCLE_ROUNDS")) if OS.get_environment("POP_CYCLE_ROUNDS") != "" else 6):
 		for v in variants:
 			for k in base:
@@ -508,6 +508,15 @@ func _bench_set(scene: Node, k: String, val: String) -> void:
 	if k == "ssao_pass":
 		scene.ssao_has_receivers = val == "true"
 		scene._rebuild_environment()
+	elif k == "fill_light":
+		scene.fill_light.visible = val == "true"
+	elif k == "shadow_pass":
+		if scene.ground_shadow_pass != (val == "true"):
+			scene.ground_shadow_pass = val == "true"
+			scene._apply_shadows()
+	elif k == "shadow_q":
+		# RenderingServer.ShadowQuality: 0 hard ... 2 soft low (the default)
+		RenderingServer.directional_soft_shadow_filter_set_quality(int(val))
 	elif k == "sky_defs":
 		# the sky shader with / without its build-time #defines
 		scene.sky_defs_mode = val

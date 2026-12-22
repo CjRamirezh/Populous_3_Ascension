@@ -74315,6 +74315,19 @@ func test_cursor_art_look() -> void:
 # kite; the new keys are look keys with rows; the per-frame drawers read the
 # settings live; the shaft's mesh is static and its shader places it.
 func test_drag_ascension_looks() -> void:
+	# What the drag paints ON the ground is measured in the terrain's grid, half
+	# a cell off the things' (GlobeMesh.CELL_SHIFT): the ground read at the
+	# converted point must be the ground a thing at that point stands on.
+	var tw = PopWorld.new()
+	tw.set_alt(40, 50, 700)
+	tw.set_alt(41, 50, 300)
+	for tg in [Vector2(40.0, 50.0), Vector2(39.6, 49.8), Vector2(40.75, 50.25)]:
+		var tq: Vector2 = load("res://Main.gd")._terrain_grid(tg)
+		check(absf(GlobeMesh.alt_bilinear_raw(tw, tq.x, tq.y) - GlobeMesh.alt_bilinear(tw, tg.x, tg.y)) < 1e-3,
+			"the drag glow lies under a follower standing at %s" % tg)
+	var drag_src := FileAccess.get_file_as_string("res://Main.gd")
+	check(drag_src.contains('"drag_o", _terrain_grid(') and drag_src.contains("_drag_caught.append(_terrain_grid("),
+		"the drag pool and the caught rings both go through _terrain_grid")
 	print("\n[drag select: Ascension glow + god ray]")
 	const S := preload("res://Settings.gd")
 	const Rows := preload("res://ui/LookRows.gd")

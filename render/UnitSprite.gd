@@ -284,6 +284,21 @@ func set_art_hidden(on: bool) -> void:
 	_apply()
 
 
+# OURS: the 3D model standing in casts a real sun shadow, so the painted one is
+# hidden too. Its art is mirrored with the pose (VSTART 5..7), so beside a sun
+# shadow it falls the wrong way for half the facings. Only counts while
+# art_hidden: a person given his sprite back gets his painted shadow back.
+var sun_shadowed := false
+
+
+func set_sun_shadowed(on: bool) -> void:
+	if on == sun_shadowed:
+		return
+	sun_shadowed = on
+	_applied = -1
+	_apply()
+
+
 # A whole-sprite alpha, for the soul's 50% blend (the AL0 flag at 0x502bf7).
 # Through modulate, which may DIM but never brighten (CLAUDE.md).
 func set_alpha(a: float) -> void:
@@ -578,7 +593,7 @@ func _apply() -> void:
 		var e: Dictionary = els[i]
 		var tex: Texture2D = _atlas.tribe_texture(e["sprite"], 0)   # stored art
 		if tex == null or (shadow_hidden and bool(e.get("shadow", false))) \
-				or (art_hidden and not bool(e.get("shadow", false))):
+				or (art_hidden and (sun_shadowed or not bool(e.get("shadow", false)))):
 			s.visible = false
 			continue
 		var size: Vector2 = sizes[i]

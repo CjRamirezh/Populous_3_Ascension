@@ -229,6 +229,12 @@ func set_ground_fields(wear, disturb, lo: float, hi: float) -> void:
 
 # --- Frame uniforms --------------------------------------------------------
 
+# Settings.wind: how far a tuft leans, cells at one cell of height; 0 = still.
+func set_wind(k: float) -> void:
+	if _mat != null and _mat.get_shader_parameter("wind") != k:
+		_mat.set_shader_parameter("wind", k)
+
+
 func copy_frame(src: ShaderMaterial) -> void:
 	for u in ["curve_k", "curve_focus", "curve_right_w", "curve_fwd_w",
 			"curve_sinp", "curve_cosp", "region_on", "region_t", "region_a_quad",

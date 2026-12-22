@@ -227,6 +227,13 @@ func _contact(t) -> void:
 	var lee: float = f.value_at(39.5, 61.5).x         # half a cell past the west wall
 	var sun: float = f.value_at(43.5, 61.5).x         # half a cell past the east wall
 	t.check(lee > sun + 0.1, "the shade reaches further on the side away from the sun")
+	# one sun (grid +x, +y): the lean turns with it, and moving the sun restamps
+	t.check(f.value_at(41.5, 63.5).x > f.value_at(41.5, 59.5).x + 0.1, "the engine's model sun leans the shade to +y")
+	f.set_sun_gy(0.7071)
+	t.check(f.item_count() == 0 and f.sync(items, {}, {}), "moving the sun stamps everything again")
+	t.check(f.value_at(41.5, 59.5).x > f.value_at(41.5, 63.5).x + 0.1, "one sun leans it to -y")
+	f.set_sun_gy(-0.7071)
+	f.sync(items, {}, {})
 	# a tree beside it and a stone far away
 	var trees := {Vector2i(50, 61): true}
 	var stones := {Vector2i(100, 20): 9}

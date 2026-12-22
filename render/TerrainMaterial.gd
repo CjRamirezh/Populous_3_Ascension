@@ -309,6 +309,8 @@ static func defines_for(mat: ShaderMaterial) -> PackedStringArray:
 	# material so this reads it back like every other one.
 	if mat.get_shader_parameter("water_stylised") == true:
 		d.append("TERRAIN_WATER_STYLISED")
+		if mat.get_shader_parameter("sea_light_on") == true:
+			d.append("TERRAIN_SEA_LIGHT")
 	if mat.get_shader_parameter("coast_stylised") == true:
 		d.append("TERRAIN_COAST_STYLISED")
 	# Settings.shore_waves "surf": only ever alongside the stylised sea.
@@ -455,6 +457,39 @@ static func specialised(defines: PackedStringArray) -> Shader:
 	sh.code = code.substr(0, at) + inject + code.substr(at)
 	_specialised[key] = sh
 	return sh
+
+
+# THE GROUND'S CAST SHADOWS AS THEIR OWN PASS (OURS, Settings.shadows). Lighting
+# the big ground shader to receive them costs 6-7 ms a frame at 720p on an M1,
+# nearly all of it Godot's lit path round our own code, not the shadow map. This
+# is the same file with TERRAIN_SHADOW_PASS: the same vertices, a few lines of
+# fragment, multiplied over the unshaded ground.
+const SHADOW_PASS_KEYS := ["curve_k", "curve_focus", "curve_right_w", "curve_fwd_w",
+	"curve_sinp", "curve_cosp", "region_on", "region_t", "region_a_quad", "region_a_p",
+	"region_b_quad", "region_b_p", "water_turn", "water_wave", "sea_sink", "sea_sink_min",
+	"sea_sink_ramp", "sink_dist_tex"]
+
+
+static func shadow_pass_for(mat: ShaderMaterial) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = specialised(PackedStringArray(["TERRAIN_SHADOW_PASS"]))
+	sm.render_priority = Material.RENDER_PRIORITY_MIN      # before every other blended mark
+	for u in sm.shader.get_shader_uniform_list():
+		var v = mat.get_shader_parameter(u["name"])
+		if v != null:
+			sm.set_shader_parameter(u["name"], v)
+	return sm
+
+
+# What moves from frame to frame (the drop, the drawn region, the wave).
+static func sync_shadow_pass(mat: ShaderMaterial) -> void:
+	var sp := mat.next_pass as ShaderMaterial
+	if sp == null:
+		return
+	for k in SHADOW_PASS_KEYS:
+		var v = mat.get_shader_parameter(k)
+		if v != null and sp.get_shader_parameter(k) != v:
+			sp.set_shader_parameter(k, v)
 
 
 static func atlas_path(theme: String) -> String:

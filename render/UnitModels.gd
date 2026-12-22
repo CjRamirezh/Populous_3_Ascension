@@ -29,7 +29,8 @@ const LaunchArgs = preload("res://LaunchArgs.gd")   # OURS: tester builds ignore
 # A person whose bank has no clip (or who is not a listed subtype) keeps his
 # sprite for that frame; one with a clip has his sprite's art hidden but its
 # ground SHADOW kept (UnitSprite.art_hidden), which grounds the model the way
-# the original grounds the sprite.
+# the original grounds the sprite - unless the models cast real sun shadows
+# (Main._unit_model_cast), which replace it (UnitSprite.sun_shadowed).
 
 const UnitSpriteScene = preload("res://render/UnitSprite.gd")
 const Combat = preload("res://sim/Combat.gd")
@@ -218,6 +219,13 @@ const LOG_R := 0.052
 const BUNDLE_GLB := "res://ascension_data/models/log_bundle.glb"
 const BUNDLE_SHADER := "res://render/log_bundle.gdshader"
 const BUNDLE_LEN := LOG_LEN * 0.8
+# The colour of cut wood, shared with the pile on the ground (Main.PILE_TINT,
+# fitted there to the original's pile sprite). The bundle's own paint is a
+# little lighter than the pile's, hence its own gain: drawn means, linear,
+# (0.061, 0.038, 0.020) against the pile's (0.063, 0.037, 0.019).
+const WOOD_SATURATION := 0.1
+const WOOD_TINT := Vector3(0.95, 0.70, 0.38)
+const BUNDLE_ALBEDO_GAIN := 0.45
 # Every clip in CARRY_CLIPS that the baked unit holds is a carry clip: the Meshy
 # jog and planted stand of banks 9/10 (the bundle is hugged to the chest, so its
 # anchor is the hands and forearms found in the REST pose, which cannot be
@@ -576,6 +584,9 @@ func _build_carry_prop(pimg: Image, mesh: ArrayMesh) -> void:
 		sm.shader = load(BUNDLE_SHADER)
 		sm.set_shader_parameter("albedo_tex", mb["albedo"])
 		sm.set_shader_parameter("normal_tex", mb["normal"])
+		sm.set_shader_parameter("albedo_gain", BUNDLE_ALBEDO_GAIN)
+		sm.set_shader_parameter("saturation", WOOD_SATURATION)
+		sm.set_shader_parameter("tint", WOOD_TINT)
 		log_mat_meshy = sm
 	log_mm = MultiMesh.new()
 	log_mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -1354,6 +1365,7 @@ func update(units: Array, frac: float) -> void:
 			_clock_turns += 1
 		_clock_last = frac
 		_clock = float(_clock_turns) + frac
+	var casts := mmi != null and mmi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var forced = null
 	if force_clip != "" and clips.has(force_clip):
 		forced = _spec({"clip": force_clip})
@@ -1396,6 +1408,8 @@ func update(units: Array, frac: float) -> void:
 		if not s.art_hidden and side_offset == Vector3.ZERO:
 			s.set_art_hidden(true)
 			_hidden[id] = s
+		# The ghosts' MultiMesh never casts, so a ghost keeps his painted shadow.
+		s.set_sun_shadowed(casts and not draws_as_ghost(u))
 		# FIREBALL FLINCH (OURS): a spared person's one-shot "hit" clip, laid over
 		# whatever he is doing for its length. Drawn art only; nothing is written
 		# back to the person or the sim.

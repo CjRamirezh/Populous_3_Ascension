@@ -64,7 +64,14 @@ shader_type spatial;
 //                          part, so unshadowed ground is today's pixel. The
 //                          terrain itself never casts (Main._apply_shadows),
 //                          so slopes do not shadow valleys.
-#if defined(TERRAIN_UNLIT) && defined(TERRAIN_SHADOWS)
+//   TERRAIN_SHADOW_PASS    (OURS) this file again as a next_pass: the same vertex
+//                          stage, and a fragment that only MULTIPLIES what is
+//                          already drawn by the sun's cast shadow. The big ground
+//                          shader then stays `unshaded`. Compiled alone.
+#ifdef TERRAIN_SHADOW_PASS
+render_mode blend_mul, depth_draw_never, cull_back, ambient_light_disabled, specular_disabled;
+uniform float shadow_strength : hint_range(0.0, 1.0) = 0.6;
+#elif defined(TERRAIN_UNLIT) && defined(TERRAIN_SHADOWS)
 render_mode cull_back, ambient_light_disabled, specular_disabled;
 uniform float shadow_strength : hint_range(0.0, 1.0) = 0.6;
 #elif defined(TERRAIN_UNLIT)
@@ -882,6 +889,9 @@ float wave_sum(vec2 g) {
 #endif
 #ifdef TERRAIN_WATER_STYLISED
 #include "res://render/water_stylised.gdshaderinc"
+#ifdef TERRAIN_SEA_LIGHT
+#include "res://render/sea_light.gdshaderinc"
+#endif
 #endif
 #ifdef TERRAIN_COAST_STYLISED
 #include "res://render/coast_stylised.gdshaderinc"
@@ -985,6 +995,12 @@ void vertex() {
 		VERTEX -= drop * vec3(curve_sinp * curve_fwd_w.x, curve_cosp,
 			curve_sinp * curve_fwd_w.y);
 	}
+#ifdef TERRAIN_SHADOW_PASS
+	// A hair toward the eye, along the sight line: wins the depth test against
+	// the ground it lies on without moving on screen.
+	vec3 eye_l = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
+	VERTEX += normalize(eye_l - VERTEX) * 0.02;
+#endif
 }
 
 
@@ -1464,6 +1480,23 @@ mat2 symmetry(int v) {
 }
 
 
+#ifdef TERRAIN_SHADOW_PASS
+void fragment() {
+	if (flat_world && region_on && !region_test(v_wxz)) {
+		discard;
+	}
+	ALBEDO = vec3(1.0);
+	EMISSION = vec3(1.0);
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+}
+
+void light() {
+	if (LIGHT_IS_DIRECTIONAL) {
+		DIFFUSE_LIGHT -= vec3(shadow_strength * (1.0 - ATTENUATION));
+	}
+}
+#else
 void fragment() {
 	if (flat_world && region_on && !region_test(v_wxz)) {
 		discard;
@@ -1875,6 +1908,10 @@ void fragment() {
 		}
 #endif
 		// 4. LIGHT: grazing sky tint and crest glints, open water only.
+#ifdef TERRAIN_SEA_LIGHT
+		surface = sea_light(surface, UV, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz, sw_fw,
+			smoothstep(0.5, 1.6, sw_d) * (1.0 - land_mask));
+#else
 		vec3 up_v = flat_world ? normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz)
 			: normalize(NORMAL);
 		float fres = pow(1.0 - clamp(dot(up_v, VIEW), 0.0, 1.0), 5.0) * sky_tint;
@@ -1886,6 +1923,7 @@ void fragment() {
 				* smoothstep(1.5, 3.0, sw_d) * (1.0 - smoothstep(0.08, 0.3, sw_fw)) * glint_strength;
 			surface += sea_foam_rgb * glint * (1.0 - land_mask);
 		}
+#endif
 		surface = mix(surface, sea_foam_rgb, foam);
 	}
 #ifdef TERRAIN_COAST_STYLISED
@@ -2067,3 +2105,4 @@ void light() {
 	}
 }
 #endif
+#endif   // TERRAIN_SHADOW_PASS

@@ -98,6 +98,8 @@ uniform bool fullbright = false;
 // less (AscensionModels.TREE_DIM_K), or the dark foliage reads black on the
 // horizon. Unused by the non-Ascension path.
 uniform float asc_dim_k = 1.0;
+// OURS (Settings.wind): how far a tree's crown leans, 0 = still. Trees only.
+uniform float asc_wind = 0.0;
 
 uniform float curve_k = 0.0;
 uniform vec2 curve_focus = vec2(0.0);
@@ -158,6 +160,19 @@ void vertex() {
 		v_spin = sa;
 	}
 #endif
+	if (asc_wind > 0.0) {
+		// Bends with height, so the trunk stays planted; each tree on its own
+		// phase, gusts crossing the land together. The flutter is a function of
+		// position alone, so a seam in the mesh cannot open.
+		vec3 org = MODEL_MATRIX[3].xyz;
+		float h = max(VERTEX.y - org.y, 0.0);
+		float gust = 0.6 + 0.4 * sin(TIME * 0.45 - dot(org.xz, vec2(0.16, 0.11)));
+		float ph = dot(org.xz, vec2(1.7, 2.3));
+		float lean = gust * (0.5 + 0.5 * sin(TIME * 1.3 + ph) + 0.25 * sin(TIME * 2.9 + ph * 1.7));
+		VERTEX.xz += asc_wind * h * h / (0.6 + h) * lean * vec2(0.79, -0.61);
+		VERTEX.xz += asc_wind * 0.22 * min(h, 1.0) * gust
+			* sin(TIME * vec2(3.7, 4.3) + VERTEX.yz * 7.0 + VERTEX.xx * 5.0 + ph);
+	}
 	v_nw = NORMAL;
 	v_fade = 0.0;
 	if (fade_enabled) {

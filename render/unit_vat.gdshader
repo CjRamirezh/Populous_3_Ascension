@@ -102,6 +102,11 @@ varying flat float v_g_seed;
 #include "res://render/asc_shade.gdshaderinc"
 const float ASC_UNIT_HAZE = 0.15;
 const float ASC_UNIT_LIFT = 1.5;
+// OURS (Settings.unit_pop): skin and ground share a hue, so people are told
+// apart by brightness instead: UNIT_POP_LIFT shade rows more and a bright rim.
+uniform float unit_pop = 0.0;
+const float UNIT_POP_LIFT = 2.5;
+const float UNIT_POP_RIM = 1.1;
 #endif
 #if defined(ASC_SHADE) || defined(UNIT_RIM)
 varying vec3 v_asc_wp;
@@ -218,8 +223,12 @@ void fragment() {
 	vec3 vv = normalize(CAMERA_POSITION_WORLD - v_asc_wp);
 #endif
 #ifdef ASC_SHADE
-	ALBEDO = asc_shade(tex, nn, vv, normalize(sun_dir), ambient + ASC_UNIT_LIFT,
-		sun_scale, v_fade, 0.0, ASC_UNIT_HAZE, 1.0);
+	ALBEDO = asc_shade(tex, nn, vv, normalize(sun_dir), ambient + ASC_UNIT_LIFT
+		+ UNIT_POP_LIFT * unit_pop, sun_scale, v_fade, 0.0, ASC_UNIT_HAZE, 1.0);
+	// The rim: strongest on edges that look up, like light off the sky. It
+	// scales the colour, so black hair stays black.
+	ALBEDO *= 1.0 + UNIT_POP_RIM * (unit_pop * pow(1.0 - max(dot(nn, vv), 0.0), 2.2)
+		* (0.35 + 0.65 * clamp(nn.y, 0.0, 1.0)));
 #else
 	float shade = ambient + sun_scale * max(0.0, dot(nn, normalize(sun_dir)));
 	shade = max(1.0, shade - v_fade);

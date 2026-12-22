@@ -216,6 +216,7 @@ static func apply(main, sm: ShaderMaterial) -> bool:
 	_on = (mask & BIT_CONTACT) != 0
 	if mask == 0:
 		return changed
+	sm.set_shader_parameter("gp_sun", AscShadeScript.sun_for(str(settings.one_sun)))
 	if mask & BIT_LIGHT:
 		# The sky globals the haze and the shade's cast read (the model shade
 		# pushes the same values; this covers model_shade != ascension).
@@ -238,6 +239,7 @@ static func apply(main, sm: ShaderMaterial) -> bool:
 	if mask & BIT_CONTACT:
 		if contact == null:
 			contact = GroundContactScript.new()
+		contact.set_sun_gy(0.7071 if str(settings.one_sun) == "on" else -0.7071)
 		sm.set_shader_parameter("contact_tex", contact.tex)
 		_turn_seen = -1000      # look at the set on the next pump
 	if mask & BIT_DETAIL:

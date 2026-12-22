@@ -221,6 +221,15 @@ func _crew_formation(t) -> void:
 		and (int(far["flags"]) & PersonMover.F_STEER) != 0
 		and (int(far["flags"]) & Formations.FC_INSTANT_TURN) != 0,
 		"leaving, a crew walker keeps his engine position and instant turn and steers back at his waypoint")
+	# He is drawn from `fanim` (no cell glide under him), so the drop must leave
+	# him in the walk pose, not the stand pose an empty `fanim` draws.
+	for load_wood in [0, 100]:
+		far["carrying"] = load_wood
+		fw._walk_pose({"u": far, "spd": 0})
+		fw._leave(far)
+		t.eq(String(far["fanim"]), "run_wood" if load_wood > 0 else "run",
+			"...and walks on in the walk pose (carrying %d)" % load_wood)
+	far["carrying"] = 0
 
 
 func _crew_person(thing: int, gx: int, gy: int) -> Dictionary:

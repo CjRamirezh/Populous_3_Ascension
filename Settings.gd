@@ -584,6 +584,20 @@ var carry_bundle := "meshy"
 #                  clip turn for turn with the sprite (bow to arms up in two
 #                  turns). Draw only.
 var pray_motion := "calm"
+#   one_sun        "on": models, people, cast shadows, contact shade and the sea's
+#                  highlight all take the north-east sun the ground and the sky
+#                  are already painted with. "off": the engine's own model sun
+#                  (south-east) and our older shadow light (north-west). Draw only.
+var one_sun := "on"
+#   sea_light      "on": sun sparkle and the sky's reflection on the stylised sea
+#                  (render/sea_light.gdshaderinc), in place of its older glints.
+var sea_light := "on"
+#   wind           "on": the Ascension trees and the grass sway. Draw only; holds
+#                  still with sky_wind=0 (A/B renders).
+var wind := "on"
+#   unit_pop       "on": 3D people are lit a little brighter than the ground they
+#                  stand on, with a thin bright rim (unit_vat.gdshader UNIT_POP).
+var unit_pop := "on"
 var vfx_kit := "on"
 # Sky: "backdrop" = THE DECODED ONE — a screen-space band `horizon_row` rows
 # deep with the cloud sheet mapped through the engine's own perspective ceiling
@@ -1849,7 +1863,7 @@ const LOOK_FAITHFUL := {
 	"ground_contact": "off", "ground_shade": "engine", "ground_material": "original",
 	"vfx_lights": "off", "camera_impulse": "off", "spell_flash": "rect",
 	"ground_scars": "off", "lightning_afterimage": "off", "spell_peak": "off",
-	"firestorm_detail": "off", "refract_ring": "off", "vfx_kit": "off", "cast_lightning": "off", "stride_sync": "off", "carry_bundle": "simple", "pray_motion": "turn",
+	"firestorm_detail": "off", "refract_ring": "off", "vfx_kit": "off", "cast_lightning": "off", "stride_sync": "off", "carry_bundle": "simple", "pray_motion": "turn", "one_sun": "off", "sea_light": "off", "wind": "off", "unit_pop": "off",
 	"ssao": false, "render_cap": "off", "draw_cap": 40, "flyby_smooth": false,
 }
 # The Ascension solar system's sub-looks: key -> choices, Ascension's first.
@@ -2144,7 +2158,7 @@ func load_look(cfg: ConfigFile) -> void:
 					or k == "stride_sync" or k == "terrain_scale" \
 					or k == "terrain_detail" or k == "sky_art" or k == "sky_lens" \
 					or k == "hurricane_clouds" or k == "smoke_blend" or k == "pray_motion" \
-					or k == "panel_count_scale":
+					or k == "panel_count_scale" or k == "one_sun" or k == "sea_light" or k == "wind" or k == "unit_pop":
 				continue   # no longer player choices (2026-11-18): Meshy panels; High
 			if k == "guardpost_model" and not (vals[k] in GUARDPOST_ROW):
 				guardpost_model = "fire_low"
@@ -2320,6 +2334,10 @@ func _apply_gfx_kv(k: String, v: String) -> void:
 		"cast_lightning": cast_lightning = "on" if v in ["on", "1", "true"] else "off"
 		"stride_sync": stride_sync = "on" if v in ["on", "1", "true"] else "off"
 		"carry_bundle": carry_bundle = "simple" if v in ["simple", "off", "0", "false"] else "meshy"
+		"wind": wind = "on" if v in ["on", "1", "true"] else "off"
+		"unit_pop": unit_pop = "on" if v in ["on", "1", "true"] else "off"
+		"sea_light": sea_light = "on" if v in ["on", "1", "true"] else "off"
+		"one_sun": one_sun = "on" if v in ["on", "1", "true"] else "off"
 		"pray_motion": pray_motion = "turn" if v in ["turn", "off", "0", "false"] else "calm"
 		"vfx_kit": vfx_kit = "on" if v in ["on", "1", "true"] else "off"
 		"fire_blend": fire_blend = v

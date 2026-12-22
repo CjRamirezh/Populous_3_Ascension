@@ -197,11 +197,29 @@ func on_frame(src: ShaderMaterial) -> void:
 
 # --- ground patches -------------------------------------------------------------
 
+# Which grid a patch's UV (the shader's offset from the anchor, in cells) counts
+# in. A patch's verts are ALTITUDE POINTS, drawn CELL_SHIFT behind the grid that
+# people and pins stand on. An effect that reshapes the ground (quake, erosion,
+# flatten, bridge) moves altitude points, so its pattern stays on them: false. One
+# centred on a cell things stand in (the rite's ring, the swamp's pool) sets this
+# before ground_patch, or its ground half lands half a cell off its own lights.
+#
+# Such a patch also lies ON the ground: things stand in the middle of it, and the
+# shader's default pull toward the eye (0.30 cells, for a whole-cell mesh over a
+# terrain drawn in half cells) painted it over the foot of a rising stone. It is
+# built on the terrain's own half cells instead (_half_cells), and SEAT_PULL only
+# breaks the tie with the ground it matches.
+var on_thing_grid := false
+const SEAT_PULL := 0.03
+
+
 # A patch over the grid points [x0..x1] x [y0..y1], offsets from the anchor.
 func ground_patch(kind: int, x0: int, y0: int, x1: int, y1: int) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = ground_shader()
 	mat.set_shader_parameter("kind", kind)
+	if on_thing_grid:
+		mat.set_shader_parameter("depth_pull", SEAT_PULL)
 	mat.set_shader_parameter("seed", float(int(ax) * 3 + int(ay) * 5 % 17))
 	var mi := MeshInstance3D.new()
 	mi.material_override = mat
@@ -229,6 +247,7 @@ func _mesh_patch(g: Dictionary) -> void:
 	var y0: int = g["y0"]
 	var x1: int = g["x1"]
 	var y1: int = g["y1"]
+	var sh := GlobeMesh.terrain_shift() if on_thing_grid else 0.0
 	var nx := x1 - x0 + 1
 	var ny := y1 - y0 + 1
 	var hw := GlobeMesh.height_wu() / float(PopWorld.MAX_ALT)
@@ -257,11 +276,18 @@ func _mesh_patch(g: Dictionary) -> void:
 			var dy := y0 + j
 			var vi := j * nx + i
 			verts[vi] = Vector3(float(dx), h * hw, -float(dy))
-			uvs[vi] = Vector2(float(dx), float(dy))
+			uvs[vi] = Vector2(float(dx) - sh, float(dy) - sh)
 			# Downhill, alt units / cell / 1024 (central difference).
 			uv2[vi] = Vector2(float(a[k - 1] - a[k + 1]), float(a[k - nx - 2] - a[k + nx + 2])) \
 					/ 2048.0
 			cols[vi] = Color(1, 1, 1, 1.0 if h > 0.0 else 0.0)
+	if on_thing_grid:
+		verts = _half_cells(verts, nx, ny)
+		uvs = _half_cells(uvs, nx, ny)
+		uv2 = _half_cells(uv2, nx, ny)
+		cols = _half_cells(cols, nx, ny)
+		nx = nx * 2 - 1
+		ny = ny * 2 - 1
 	var idx := PackedInt32Array()
 	for j in range(ny - 1):
 		for i in range(nx - 1):
@@ -277,6 +303,22 @@ func _mesh_patch(g: Dictionary) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	(g["mi"] as MeshInstance3D).mesh = mesh
+
+
+# A per-vertex array of an nx x ny grid, bilinear at every half cell: the points
+# the terrain mesh is drawn on (GlobeMesh.SUBDIV 2, same diagonal).
+static func _half_cells(src, nx: int, ny: int):
+	var out = src.duplicate()
+	var fx := nx * 2 - 1
+	out.resize(fx * (ny * 2 - 1))
+	for j in range(ny * 2 - 1):
+		var r0 := (j >> 1) * nx
+		var r1 := ((j + 1) >> 1) * nx
+		for i in range(fx):
+			var c0 := i >> 1
+			var c1 := (i + 1) >> 1
+			out[j * fx + i] = (src[r0 + c0] + src[r0 + c1] + src[r1 + c0] + src[r1 + c1]) * 0.25
+	return out
 
 
 # --- shared earth pieces ----------------------------------------------------------

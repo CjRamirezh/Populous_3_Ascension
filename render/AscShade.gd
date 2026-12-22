@@ -32,6 +32,13 @@ const SKY_CAST := 0.45
 const CAST_MIN := 0.62
 const CAST_MAX := 1.45
 
+# ONE SUN (OURS, look key `one_sun`; docs/ascension/README.md "One sun"). The
+# engine lights its models from world (1, 1, 1), grid south-east, and bakes its
+# terrain light from grid north-east (GlobeMesh.cell_light_at); the sky art's
+# sun is north-east too. With the key on the models join the other two.
+const SUN_ENGINE := Vector3(0.5774, 0.5774, 0.5774)
+const SUN_ONE := Vector3(0.5774, 0.5774, -0.5774)
+
 static var _globals_ready := false
 static var _root_of := {}     # variant Shader id -> its root Shader
 static var _variants := {}    # "<root id>|DEF,DEF" -> Shader
@@ -145,6 +152,22 @@ static func apply(mat: Material, defs: Array) -> bool:
 	var out: Shader = VfxLights.with_define(want, lit)
 	sm.shader = out
 	_settled[out.get_instance_id()] = true
+	return true
+
+
+static func sun_for(one_sun: String) -> Vector3:
+	return SUN_ONE if one_sun == "on" else SUN_ENGINE
+
+
+# Point `mat`'s model sun along `sun`. True if it moved.
+static func set_sun(mat: Material, sun: Vector3) -> bool:
+	if not (mat is ShaderMaterial):
+		return false
+	var sm := mat as ShaderMaterial
+	var cur = sm.get_shader_parameter("sun_dir")
+	if (cur if cur is Vector3 else SUN_ENGINE) == sun:
+		return false
+	sm.set_shader_parameter("sun_dir", sun)
 	return true
 
 

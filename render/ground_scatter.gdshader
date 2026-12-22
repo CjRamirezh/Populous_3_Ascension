@@ -59,6 +59,9 @@ uniform sampler2D disturb_tex : filter_linear, repeat_enable;
 uniform float wear_lo = 0.06;
 uniform float wear_hi = 0.85;
 
+// OURS (Settings.wind): grass and flowers bend, in cells at one cell of height.
+uniform float wind = 0.0;
+
 varying vec2 v_uv;
 varying vec3 v_col;
 varying flat float v_tile;
@@ -107,6 +110,12 @@ void vertex() {
 			vis = false;
 		}
 		v_fogmul = exp2(2.2 * (floor(fog + 0.01) - 32.0) / 16.0);
+	}
+	if (vis && wind > 0.0 && INSTANCE_CUSTOM.x < 1.5) {
+		float h = max(VERTEX.y - org.y, 0.0);
+		float gust = 0.6 + 0.4 * sin(TIME * 0.45 - dot(org.xz, vec2(0.16, 0.11)));
+		VERTEX.xz += wind * h * gust * (0.5 + 0.5 * sin(TIME * 2.4
+			+ dot(org.xz, vec2(1.1, 1.9)))) * vec2(0.79, -0.61);
 	}
 	if (!vis) {
 		VERTEX = org;               // degenerate: no fragments at all

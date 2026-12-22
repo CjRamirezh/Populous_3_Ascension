@@ -2840,6 +2840,7 @@ func _tick_water(delta: float) -> void:
 		_water_turn += 1
 	var mat: ShaderMaterial = terrain_mat
 	mat.set_shader_parameter("water_turn", float(_water_turn & 0xff))
+	TerrainMaterial.sync_shadow_pass(mat)
 
 
 # The lava crust's clock: the INPUT-turn counter [0x89d184], one per 83 ms
@@ -7294,6 +7295,7 @@ func _setup_lighting() -> void:
 	fill.light_energy = 0.14
 	fill.light_color = Color(0.62, 0.72, 1.0)
 	add_child(fill)
+	fill_light = fill
 
 
 # The key light's shadows from Settings.shadows. Called at setup and by the live
@@ -7333,9 +7335,9 @@ func _ground_shadows_on() -> bool:
 	return settings.shadows and flat_world
 
 
-# The 3D people cast onto the ground while ground shadows are on. Their
-# sprite's art-drawn ground shadow stays (UnitSprite.art_hidden) - it is the
-# original's contact blob, and the sun's shadow falls away from it.
+# The 3D people cast onto the ground while ground shadows are on, and their
+# sprite's painted shadow then goes (UnitSprite.sun_shadowed): it is mirrored
+# with the pose, so half of them fell against the sun.
 func _unit_model_cast(um) -> void:
 	if um == null or not is_instance_valid(um) or um.mmi == null:
 		return
@@ -8440,7 +8442,11 @@ func _update_camera_flat() -> void:
 
 	# Same lighting rig as the sphere's, in the flat world's constant frame.
 	if sun_light:
+		# The way the light travels. One sun: from the north-east, as the ground
+		# and the models are lit; kept at the old height so shadows stay short.
 		var sun_dir := (-up * 0.82 - north * 0.34 + east * 0.46).normalized()
+		if str(settings.one_sun) == "on":
+			sun_dir = (-up * 0.82 - north * 0.405 - east * 0.405).normalized()
 		sun_light.look_at_from_position(focus - sun_dir * 60.0, focus, up)
 
 	_refresh_flat_anchor()
@@ -8487,6 +8493,7 @@ func _refresh_flat_anchor_body() -> void:
 		terrain_mat.set_shader_parameter("region_b_quad",
 			bool(GlobeMesh.region_b.get("quad", false)))
 		terrain_mat.set_shader_parameter("region_b_p", _region_p(GlobeMesh.region_b))
+		TerrainMaterial.sync_shadow_pass(terrain_mat as ShaderMaterial)
 		if modern_water != null and modern_water.visible:
 			modern_water.copy_frame(terrain_mat, GlobeMesh.origin,
 				sun_light.global_transform.basis.z if sun_light != null else Vector3.UP)
@@ -19640,8 +19647,26 @@ func _apply_ground_look(sm: ShaderMaterial) -> void:
 	# define (TERRAIN_SCARS) rides inside the ground pass.
 	var scars_on: bool = settings.ground_scars == "on" and flat_world
 	_apply_ground_scars(scars_on)
+	# OURS: sun and sky on the stylised sea (TERRAIN_SEA_LIGHT), the same way.
+	var sea_on: bool = settings.sea_light == "on" and flat_world
+	if (sm.get_shader_parameter("sea_light_on") == true) != sea_on:
+		sm.set_shader_parameter("sea_light_on", sea_on)
+		sm.shader = TerrainMaterial.specialised(TerrainMaterial.defines_for(sm))
+	if sea_on:
+		sm.set_shader_parameter("sea_sun", AscShade.sun_for(str(settings.one_sun)))
+		# What a sea seen from above mirrors is the sky well over the horizon:
+		# mostly the whole sheet's mean, some of its horizon.
+		var sc: Array = AscShade.sky_colours(str(settings.sky_theme))
+		var hz: Color = (sc[1] as Color).srgb_to_linear().lerp((sc[0] as Color).srgb_to_linear(), 0.25)
+		sm.set_shader_parameter("sea_refl_rgb", Vector3(hz.r, hz.g, hz.b))
 	# OURS: cast shadows on the unlit ground (TERRAIN_SHADOWS), the same way.
-	var shadows_on := _ground_shadows_on()
+	# They come as a pass of their own over the unlit ground; the lit ground
+	# (TERRAIN_SHADOWS) is the harness A/B.
+	var want_pass := _ground_shadows_on() and ground_shadow_pass \
+		and TerrainMaterial.defines_for(sm).has("TERRAIN_UNLIT")
+	if (sm.next_pass != null) != want_pass:
+		sm.next_pass = TerrainMaterial.shadow_pass_for(sm) if want_pass else null
+	var shadows_on := _ground_shadows_on() and not want_pass
 	if (sm.get_shader_parameter("ground_shadows") == true) != shadows_on:
 		sm.set_shader_parameter("ground_shadows", shadows_on)
 		sm.shader = TerrainMaterial.specialised(TerrainMaterial.defines_for(sm))
@@ -27441,8 +27466,8 @@ const PILE_MODEL_NODE := &"PileModel"
 # 28.0). `--pile-colour gain,sat,tr,tg,tb` re-runs the fit. ESTIMATED: the model's
 # end/bark area ratio differs from the sprite's, so the means agree to ~3/255.
 const PILE_ALBEDO_GAIN := 0.5
-const PILE_SATURATION := 0.1
-const PILE_TINT := Vector3(0.95, 0.70, 0.38)
+const PILE_SATURATION := UnitModels.WOOD_SATURATION
+const PILE_TINT := UnitModels.WOOD_TINT
 const PILE_STACK_MAX_LAYERS := 3     # a column stops at 3 layers (the render only)
 const PILE_SPOT := 0.24              # grid spacing/2 inside a cell, cells (a row is 0.42 wide)
 var _pile_stage_force := -1      # --pile-stage N|mixed: draw every pile at stage N (a shot)
@@ -29593,6 +29618,8 @@ static func bored_eligible(u: Dictionary, idle = null) -> bool:
 
 var _ui_layer: CanvasLayer
 var sun_light: DirectionalLight3D
+var fill_light: DirectionalLight3D
+var ground_shadow_pass := true      # false: the lit ground (harness --bench-cycle shadow_pass=false)
 var place_ghost: MeshInstance3D
 var _ghost_cell := Vector2(-1, -1)
 var _wind: AudioStreamPlayer
@@ -30502,7 +30529,7 @@ const LOOK_TERRAIN_KEYS := ["terrain", "terrain_detail", "terrain_scale",
 	"water", "water_wave", "water_style", "coast_style", "shore_waves",
 	"ground_detail", "coast_rag", "ground_cavity", "ground_moisture", "worn_paths",
 	"worn_far", "disturbed_earth", "ground_scars", "ground_macro", "ground_edges", "cloud_shadows",
-	"ground_contact", "ground_shade", "ground_material"]
+	"ground_contact", "ground_shade", "ground_material", "one_sun", "sea_light"]
 
 
 # OURS (Ascension): water_style "modern" — render/ModernWater.gd, a separate
@@ -30644,13 +30671,26 @@ func _apply_model_shade() -> int:
 			print("MODEL_SHADE sky theme=%s horizon=%s cast=%s" % [settings.sky_theme,
 				pushed[0], pushed[1]])
 	var n := 0
+	var windy: bool = str(settings.wind) == "on" and bool(settings.sky_wind)
+	if ground_scatter != null:
+		ground_scatter.set_wind(0.16 if windy else 0.0)
+	var sun: Vector3 = AscShade.sun_for(str(settings.one_sun))
 	if models != null and models.loaded:
 		for m in models.materials():
+			AscShade.set_sun(m, sun)
+			AscensionModels.set_wind(m, 0.075 if windy else 0.0)
 			if AscShade.apply(m, defs):
 				n += 1
+	if _pile_mat != null:
+		AscShade.set_sun(_pile_mat, sun)
 	if _pile_mat != null and AscShade.apply(_pile_mat, defs):
 		n += 1
 	for r in unit_model_renderers():
+		if r != null:
+			AscShade.set_sun(r.mat, sun)
+			if r.mat != null:
+				r.mat.set_shader_parameter("unit_pop", 1.0 if str(settings.unit_pop) == "on" else 0.0)
+			AscShade.set_sun(r.log_mat_meshy, sun)
 		if r != null and r.mat != null and AscShade.apply(r.mat, defs):
 			n += 1
 		if r != null and r.log_mat_meshy != null and AscShade.apply(r.log_mat_meshy, defs):
@@ -30663,7 +30703,7 @@ func _tick_model_shade(delta: float) -> void:
 	if _model_shade_t < 0.25:
 		return
 	_model_shade_t = 0.0
-	if not _model_shade_defs().is_empty():
+	if not _model_shade_defs().is_empty() or str(settings.one_sun) == "on" or str(settings.wind) == "on":
 		_apply_model_shade()
 	if str(settings.unit_outline) == "on":
 		_apply_unit_outline()
@@ -30848,7 +30888,8 @@ func _apply_look_live(changed: Array) -> void:
 		SmokeColumnView.d3d_blend = str(settings.smoke_blend) != "poptb"
 	if "model_shade" in changed and models != null:
 		models.set_shade_law(0 if str(settings.model_shade) == "d3d" else 1)
-	if "model_shade" in changed or "unit_rim" in changed:
+	if "model_shade" in changed or "unit_rim" in changed or "one_sun" in changed \
+			or "wind" in changed or "sky_wind" in changed or "unit_pop" in changed:
 		_apply_model_shade()
 	if "unit_outline" in changed:
 		_apply_unit_outline()
@@ -35287,6 +35328,12 @@ static func beam_extremes(pts: Array, screen: Vector2) -> Array:
 
 # Corner `i` of the band's rectangle in render-grid coordinates, UNWRAPPED
 # relative to corner 0 (so a band across the seam stays one piece).
+# A thing's grid point as the terrain shader's UV holds it (GlobeMesh.CELL_SHIFT):
+# anything painted on the ground by position goes through here.
+static func _terrain_grid(g: Vector2) -> Vector2:
+	return g + Vector2.ONE * GlobeMesh.terrain_shift()
+
+
 func _drag_band_grid(rc: PackedInt32Array, i: int) -> Vector2:
 	var x0 := float(rc[0] - 256) / 512.0
 	var y0 := float(rc[1] - 256) / 512.0
@@ -35414,7 +35461,8 @@ func _draw_drag_chalk() -> void:
 	var rc: PackedInt32Array = _drag_band["rect"]
 	var p0 := _drag_band_grid(rc, 0)
 	var m: ShaderMaterial = terrain_mat
-	m.set_shader_parameter("drag_o", p0)
+	# The shader measures in the TERRAIN's grid, half a cell off the things'.
+	m.set_shader_parameter("drag_o", _terrain_grid(p0))
 	m.set_shader_parameter("drag_e1", _drag_band_grid(rc, 1) - p0)
 	m.set_shader_parameter("drag_e3", _drag_band_grid(rc, 3) - p0)
 	# K is in the engine's SCREEN pixels; the shader's derivatives are taken at
@@ -35537,8 +35585,8 @@ func _drag_glow_caught(m: ShaderMaterial) -> void:
 		for u in _units_in_band(recs):
 			if _drag_caught.size() >= DRAG_CAUGHT_MAX:
 				break
-			_drag_caught.append(Vector2(float(u.get("fx", float(u.gx))),
-				float(u.get("fy", float(u.gy)))))
+			_drag_caught.append(_terrain_grid(Vector2(float(u.get("fx", float(u.gx))),
+				float(u.get("fy", float(u.gy))))))
 	var arr := _drag_caught.duplicate()
 	arr.resize(DRAG_CAUGHT_MAX)
 	m.set_shader_parameter("drag_caught", arr)

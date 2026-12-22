@@ -644,6 +644,31 @@ func run_shaman(t) -> void:
 	t.check(allhidden, "all four shaman sprites and the brave's are hidden behind their models")
 	for owner in range(4):
 		t.eq(int(ums[owner]._buf[15]), owner, "%s's instance carries owner %d" % [SHAMAN_TRIBES[owner], owner])
+	# The carried wood wears the ground pile's colour, not Meshy's orange.
+	if bm.log_mat_meshy != null:
+		t.eq(bm.log_mat_meshy.get_shader_parameter("tint"), UnitModels.WOOD_TINT, "the bundle has the pile's tint")
+		t.eq(float(bm.log_mat_meshy.get_shader_parameter("saturation")), UnitModels.WOOD_SATURATION, "...and its saturation")
+	# The painted shadow goes exactly while the model casts a real one: it is
+	# mirrored with the pose, so it fell against the sun for half the facings.
+	br._atlas = preload("res://render/SpriteAtlas.gd").new()
+	br._atlas.load_atlas()
+	var painted := func() -> int:
+		br.set_bank(6)
+		br._applied = -1
+		br._apply()
+		var n := 0
+		for q in br._pool:
+			n += 1 if q.visible else 0
+		return n
+	bm.mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bm.update(people, 0.0)
+	t.eq(painted.call(), 1, "no sun shadow: the painted one alone still draws")
+	bm.mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	bm.update(people, 0.0)
+	t.eq(painted.call(), 0, "a casting model's painted shadow is hidden")
+	bm.mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bm.update(people, 0.0)
+	t.eq(painted.call(), 1, "...and comes back live when the casting stops")
 	var um = ums[1]                               # red: the flows below
 	var sh = sprites[1]
 	var p_sh: Dictionary = people[1]

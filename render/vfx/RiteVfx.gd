@@ -27,7 +27,7 @@ extends "res://render/vfx/EarthFx.gd"
 #   * AFTER: the levelled disc keeps a faint light until the order ends.
 #
 # Cost: nothing per frame but eight uniform writes. Per think: 32 ground heights
-# and, while the flatten moves the ground, one 13x13-point patch rebuild.
+# and, while the flatten moves the ground, one 14x14-point patch rebuild.
 
 const ReincSite = preload("res://sim/ReincarnationSite.gd")
 
@@ -88,7 +88,8 @@ func _build() -> void:
 	_heights.resize(HEADS)
 	# The ground patch: EarthFx's mesh (corners at the terrain's altitudes),
 	# our shader.
-	_gmat = ground_patch(0, -6, -6, 6, 6)
+	on_thing_grid = true               # the ring is centred on the shaman, not on an altitude point
+	_gmat = ground_patch(0, -6, -6, 7, 7)
 	_gmat.shader = _load(GROUND_FILE)
 	_gmat.set_shader_parameter("c_core", C_CORE)
 	_gmat.set_shader_parameter("c_gold", C_GOLD)

@@ -11,13 +11,12 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D normal_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float normal_strength = 1.0;
 // Meshy's bark is painted bright; under a person's light (x1.0-1.8) it read as neon
-// orange beside the brave. A linear gain of 0.72 sits it with the hut thatch. ESTIMATED, by eye.
+// orange beside the brave. Both users set their own (UnitModels.BUNDLE_ALBEDO_GAIN, Main.PILE_ALBEDO_GAIN).
 uniform float albedo_gain = 0.72;
-// 1 = the baked colour; the ground wood pile (Main._pile_mat) pulls it toward grey so the
-// red bark sits with the ground and the huts instead of glowing.
+// 1 = the baked colour; the bundle and the ground wood pile both pull it toward grey
+// (UnitModels.WOOD_SATURATION) so the red bark sits with the ground and the huts.
 uniform float saturation = 1.0;
-// A per-channel multiplier on the albedo (linear); 1,1,1 = none. The ground wood pile
-// fits it to the original pile sprite's colours (Main.PILE_TINT).
+// A per-channel multiplier on the albedo (linear); 1,1,1 = none. Fitted (UnitModels.WOOD_TINT) to the original pile sprite's colours (Main.PILE_TINT).
 uniform vec3 tint = vec3(1.0);
 
 // A person's numbers (unit_vat.gdshader): his sunlit side a little over the

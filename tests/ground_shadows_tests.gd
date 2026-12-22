@@ -36,6 +36,32 @@ func _defines(t) -> void:
 	m.set_shader_parameter("ground_shadows", true)
 	t.check(TerrainMaterial.defines_for(m).has("TERRAIN_SHADOWS"),
 		"flag on an unlit material: TERRAIN_SHADOWS")
+	# The pass that draws them over the unshaded ground (TERRAIN_SHADOW_PASS).
+	m.set_shader_parameter("curve_k", 0.25)
+	var sp: ShaderMaterial = TerrainMaterial.shadow_pass_for(m)
+	t.check(sp.shader.code.contains("\n#define TERRAIN_SHADOW_PASS"), "the shadow pass compiles its own variant")
+	t.eq(sp.get_shader_parameter("curve_k"), 0.25, "...and starts on the ground's own curvature")
+	t.eq(sp.render_priority, Material.RENDER_PRIORITY_MIN, "...under every other blended mark")
+	m.next_pass = sp
+	m.set_shader_parameter("curve_k", 0.5)
+	m.set_shader_parameter("water_turn", 7.0)
+	TerrainMaterial.sync_shadow_pass(m)
+	t.check(sp.get_shader_parameter("curve_k") == 0.5 and sp.get_shader_parameter("water_turn") == 7.0,
+		"...and follows it from frame to frame")
+	m.next_pass = null
+	# Sun and sky on the sea (Settings.sea_light): only beside the stylised sea.
+	m.set_shader_parameter("sea_light_on", true)
+	m.set_shader_parameter("water_stylised", false)
+	t.check(not TerrainMaterial.defines_for(m).has("TERRAIN_SEA_LIGHT"), "sea light without the stylised sea: nothing")
+	m.set_shader_parameter("water_stylised", true)
+	t.check(TerrainMaterial.defines_for(m).has("TERRAIN_SEA_LIGHT"), "sea light on the stylised sea: compiled in")
+	m.set_shader_parameter("sea_light_on", false)
+	t.check(not TerrainMaterial.defines_for(m).has("TERRAIN_SEA_LIGHT"), "key off: gone")
+	m.set_shader_parameter("water_stylised", false)
+	var St = preload("res://Settings.gd")
+	for k in ["one_sun", "sea_light", "wind", "unit_pop"]:
+		t.eq(St.LOOK_FAITHFUL.get(k, "?"), "off", "%s: the Faithful look is off" % k)
+		t.eq(str(St.new().get(k)), "on", "%s: on in Ascension" % k)
 	m.set_shader_parameter("ground_shadows", false)
 	t.check(not TerrainMaterial.defines_for(m).has("TERRAIN_SHADOWS"), "flag off: gone again")
 	# A shaded (not unlit) terrain keeps the old meaning: no shadow variant.
@@ -50,11 +76,11 @@ func _source(t) -> void:
 	var code: String = TerrainMaterial.SHADER.code
 	# Every block of ours sits under the pair, so the default unlit variant's
 	# code is the old one (unshaded, no light()).
-	var guard := "#if defined(TERRAIN_UNLIT) && defined(TERRAIN_SHADOWS)"
+	var guard := "if defined(TERRAIN_UNLIT) && defined(TERRAIN_SHADOWS)"
 	t.eq(code.count("TERRAIN_SHADOWS)"), code.count(guard),
 		"every TERRAIN_SHADOWS test is the UNLIT+SHADOWS pair")
 	t.check(code.count(guard) >= 3, "render mode, output and light() are all guarded")
-	var li := code.find("void light()")
+	var li := code.rfind("void light()")   # the first is the shadow pass's own
 	t.check(li > code.rfind(guard), "light() lives inside the last guarded block")
 	t.check(code.contains("DIFFUSE_LIGHT -=") and not code.contains("DIFFUSE_LIGHT +="),
 		"light() only ever darkens: unshadowed ground keeps today's colour")

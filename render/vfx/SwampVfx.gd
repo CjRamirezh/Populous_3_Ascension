@@ -19,7 +19,8 @@ var _turns := 0
 
 func _build() -> void:
 	tail_len = 2.0
-	_mat = ground_patch(4, -3, -3, 3, 3)
+	on_thing_grid = true               # the pool lies over the 3x3 cells people sink in
+	_mat = ground_patch(4, -3, -3, 4, 4)
 	_mat.set_shader_parameter("fade", 1.0)
 	# Bubbles: small pale beads that rise a hand's breadth and pop.
 	var bm := pmat(ParticleProcessMaterial.EMISSION_SHAPE_BOX, Vector3(1.2, 0.0, 1.2),

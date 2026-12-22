@@ -104,6 +104,12 @@ func _node(t) -> void:
 	t.check(n._gmat != null and n._gmat.shader != null, "the ground patch carries the rite shader")
 	t.eq(n._glints.multimesh.instance_count, 32, "one MultiMesh of 32 glints")
 	t.check(not n._glints.visible, "...hidden until the heads live")
+	_on_anchor(t, n, true, "the rite's ground ring")
+	for f in [["Swamp", "murky", true], ["Quake", "ascension", false]]:
+		var e: Node3D = load("res://render/vfx/%sVfx.gd" % f[0]).new()
+		e.setup(w, {"cx": 40, "cy": 41}, f[1])
+		_on_anchor(t, e, f[2], "%s's ground" % f[0])
+		e.free()
 	t.check(n.frame(0.016), "an idle node stays (the cast is still running)")
 	t.close(float(n._gmat.get_shader_parameter("ring")), 0.0, 1e-6, "no ring light before the first think")
 	# The ring: eased half a think either side of the decoded step.
@@ -156,6 +162,35 @@ func _node(t) -> void:
 	t.eq(w.alt, before, "nothing wrote the world")
 	t.eq(rec, rec_before, "...or the rite's record")
 	n.free()
+
+
+# A ground patch's UV is the shader's distance from the effect's centre. For an
+# effect centred on a THING's cell it must be zero where things stand (the patch
+# node rides CELL_SHIFT behind that grid); a ground-shaping one counts from the
+# altitude point it moves.
+func _on_anchor(t, n: Node3D, things: bool, what: String) -> void:
+	if not GlobeMesh.flat:
+		return
+	var arr: Array = (n._patches[0]["mi"] as MeshInstance3D).mesh.surface_get_arrays(0)
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var back := GlobeMesh.CELL_SHIFT if things else 0.0
+	if things:
+		# On the drawn ground exactly, so the shader needs no pull that would
+		# paint it over the foot of what stands there.
+		t.eq(GlobeMesh.SUBDIV, 2, "%s: _half_cells is the terrain's own subdivision" % what)
+		var off := 0.0
+		for v in vs:
+			off = maxf(off, absf(v.y - GlobeMesh.alt_bilinear_raw(n.world, n.ax + v.x, n.ay - v.z)
+				/ float(PopWorld.MAX_ALT) * GlobeMesh.height_wu()))
+		t.check(off < 1e-4, "%s lies on the drawn ground at every half cell" % what)
+		t.check(float((n._patches[0]["mat"] as ShaderMaterial).get_shader_parameter("depth_pull")) < 0.05,
+			"%s is not pulled over what stands in it" % what)
+	var worst := 0.0
+	for i in range(vs.size()):
+		worst = maxf(worst, (uv[i] - (Vector2(vs[i].x, -vs[i].z) - Vector2.ONE * back)).length())
+	t.check(worst < 1e-5, "%s is centred on the %s" % [what,
+		"cell people stand in" if things else "altitude point it moves"])
 
 
 func _cord(t) -> void:

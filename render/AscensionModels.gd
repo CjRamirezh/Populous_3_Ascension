@@ -2126,3 +2126,12 @@ func _build_monument(model: String, src: Mesh, xf: Transform3D, original: ArrayM
 	print("ASCENSION_MONUMENT %s surfaces=%d shapes=%d absolute_targets=%s" % [model,
 		out.get_surface_count(), out.get_blend_shape_count(), str(absolute)])
 	return out
+
+
+# Settings.wind: sway for the tree materials (the ones with TREE_DIM_K), 0 = still.
+static func set_wind(mat: Material, k: float) -> void:
+	var sm := mat as ShaderMaterial
+	if sm == null or sm.get_shader_parameter("asc_dim_k") != TREE_DIM_K:
+		return
+	if sm.get_shader_parameter("asc_wind") != k:
+		sm.set_shader_parameter("asc_wind", k)
