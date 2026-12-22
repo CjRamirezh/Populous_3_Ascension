@@ -272,10 +272,16 @@ jobs:
             --require media/drones --near media/drones --near blast_vfx --allow gamedata/media/media.json
       # The steps below run even after a failed comparison, so one run shows
       # every problem; the job still fails.
+      # The export pre-builds the shaders, which needs a screen and a Vulkan driver.
+      - name: Virtual screen and software Vulkan
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb xauth mesa-vulkan-drivers imagemagick python3-xlib
       - name: Package
         if: ${{ !cancelled() }}
         run: |
-          tools/release/build.sh linux --converter "$RUNNER_TEMP/freeze/dist/convert_all" --out "$RUNNER_TEMP/build"
+          xvfb-run -a -s "-screen 0 1280x720x24" tools/release/build.sh linux --converter "$RUNNER_TEMP/freeze/dist/convert_all" --out "$RUNNER_TEMP/build"
           ls -l "$RUNNER_TEMP/build"
       - name: Unpack as a player would; oldest Linux it can run on
         if: ${{ !cancelled() }}
@@ -294,8 +300,6 @@ jobs:
       - name: Start the package on a virtual screen
         if: ${{ !cancelled() }}
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends xvfb mesa-vulkan-drivers imagemagick python3-xlib
           mkdir -p "$RUNNER_TEMP/pics"
           tools/release/linux_smoke.sh "$RUNNER_TEMP/play/PopulousAscension" "$PWD/gamefiles/extracted" "$RUNNER_TEMP/pics"
       - uses: actions/upload-artifact@v4
