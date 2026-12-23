@@ -935,6 +935,7 @@ func _init() -> void:
 	_run("test_model_shade_law")
 	_run("test_asc_model_shade")
 	_run("test_asc_model_file_cache")
+	_run("test_no_depth_prepass")
 	_run("test_pray_pose_clock")
 	_run("test_capture_badge")
 	_run("test_fog_of_war")
@@ -76157,6 +76158,21 @@ func test_cycle_breaker() -> void:
 # docs/ascension/README.md "Debris"). A shattered Meshy building throws chunks
 # of itself instead of the original's face polygons - the SAME pieces, flown by
 # the same engine arithmetic (sim/DebrisFlight.gd); only the drawing changes.
+func test_no_depth_prepass() -> void:
+	# OURS (project.godot [rendering]): the depth pre-pass stays off. With the
+	# fixed downward camera it cost more than the overdraw it saved (GTX 1650,
+	# 1080p: GPU time per frame 14-36% lower on levels 1, 14 and 25).
+	# Saving Project Settings in the editor can quietly put it back. It is not an
+	# Options row because Godot 4.7 cannot switch it while running: set through
+	# ProjectSettings mid-game, the opaque pass drew nothing.
+	print("\n[depth pre-pass]")
+	eq(ProjectSettings.get_setting("rendering/driver/depth_prepass/enable", true), false,
+		"depth pre-pass: off in project.godot (an override.cfg turning it on is an A/B)")
+	var txt := FileAccess.get_file_as_string("res://project.godot")
+	check(txt.contains("driver/depth_prepass/enable=false"),
+		"depth pre-pass: ...written in project.godot itself, not only an override")
+
+
 func test_asc_model_file_cache() -> void:
 	# A level change builds a new AscensionModels. The glbs the last level parsed
 	# are not read and decoded again (a Meshy building file is ~0.5 s); the new
