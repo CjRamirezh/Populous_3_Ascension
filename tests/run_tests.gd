@@ -935,6 +935,7 @@ func _init() -> void:
 	_run("test_model_shade_law")
 	_run("test_asc_model_shade")
 	_run("test_asc_model_file_cache")
+	_run("test_asc_model_texture_memory")
 	_run("test_pray_pose_clock")
 	_run("test_capture_badge")
 	_run("test_fog_of_war")
@@ -76201,6 +76202,102 @@ func test_asc_model_file_cache() -> void:
 	eq(AM.parse_count, n1 + 2, "parse cache: a file two levels back is parsed again")
 	AM.clear_parse_cache()
 	eq(AM.parse_cached_count(), 0, "parse cache: clear_parse_cache() empties it")
+
+
+# TEXTURE MEMORY (AscensionModels "TEXTURE MEMORY"). A model's albedo goes to
+# the GPU once, finished by cap_textures (capped, mipmapped): the parse cache's
+# glb material and every loader's ShaderMaterial share that one texture instead
+# of the cache keeping a second, never drawn copy. The albedos stay uncompressed
+# (a tribe panel's mask is a few levels of the texel's blue); the object-space
+# normal maps are RGB565 unless --asc-tex-compress 0, and kept across levels.
+func test_asc_model_texture_memory() -> void:
+	print("\n[ascension model texture memory]")
+	var AM = load("res://render/AscensionModels.gd")
+	if not FileAccess.file_exists(AM.meshy_building_glb("dwelling1_large_tribes")):
+		print("  SKIP - no Meshy dwellings")
+		skipped += 1
+		return
+	var was_comp: int = AM._tex_compress
+	var was_crest: String = AM.crest_look
+	AM.crest_look = "meshy"
+	for comp in [1, 0]:
+		var tag := "compress %d: " % comp
+		AM._tex_compress = comp
+		eq(AM.tex_compress(), comp == 1, tag + "tex_compress() follows the switch")
+		AM.clear_parse_cache()
+		var am = AM.new()
+		# --- a tribe-panel dwelling (obj150, the red large hut)
+		var mesh: ArrayMesh = am.hut_meshy_mesh("obj150", "meshy")
+		check(mesh != null and mesh.get_surface_count() > 0, tag + "obj150 loads")
+		if mesh == null or mesh.get_surface_count() == 0:
+			continue
+		var mat := mesh.surface_get_material(0) as ShaderMaterial
+		var tex: Texture2D = mat.get_shader_parameter("albedo_tex") if mat != null else null
+		check(tex != null and tex.has_meta(AM.TEX_READY), tag + "obj150: the albedo is a finished model texture")
+		if tex == null:
+			continue
+		var img := tex.get_image()
+		check(img != null and img.has_mipmaps() and not img.is_compressed(),
+			tag + "obj150: ...mipmapped, uncompressed (the tribe panel reads its texels)")
+		check(img != null and maxi(img.get_width(), img.get_height()) <= AM.tex_max(),
+			tag + "obj150: ...within the texture cap")
+		# one copy: the parse cache's glb material holds that same texture
+		var cached := 0
+		var other := 0
+		for pk in AM._parse_cache:
+			for part in AM._parse_cache[pk]:
+				var pm: Mesh = part[1]
+				for si in range(pm.get_surface_count()):
+					var bm = pm.surface_get_material(si)
+					if bm is BaseMaterial3D and (bm as BaseMaterial3D).albedo_texture != null:
+						if (bm as BaseMaterial3D).albedo_texture == tex:
+							cached += 1
+						elif not (bm as BaseMaterial3D).albedo_texture.has_meta(AM.TEX_READY):
+							other += 1
+		check(cached > 0, tag + "the parse cache's glb material holds the very texture drawn")
+		eq(other, 0, tag + "...and no glb albedo is kept unfinished beside it")
+		var am2 = AM.new()
+		var mesh2: ArrayMesh = am2.hut_meshy_mesh("obj150", "meshy")
+		var mat2: ShaderMaterial = (mesh2.surface_get_material(0) as ShaderMaterial) if mesh2 != null else null
+		check(mat2 != null and mat2 != mat and mat2.get_shader_parameter("albedo_tex") == tex,
+			tag + "the next level's loader: its own material, the same texture")
+		# its object-space normal map, made once a session
+		var nt: Texture2D = mat.get_shader_parameter("normal_tex")
+		if nt == null:
+			print("  SKIP normal map - obj150 has none")
+			skipped += 1
+		else:
+			var ni := nt.get_image()
+			check(ni.has_mipmaps() and maxi(ni.get_width(), ni.get_height()) <= AM.tex_max(),
+				tag + "the normal map: mipmapped, within the cap")
+			eq(ni.get_format(), Image.FORMAT_RGB565 if comp == 1 else Image.FORMAT_RGB8,
+				tag + "the normal map: %s" % ("RGB565" if comp == 1 else "RGB8"))
+			check(mat2 != null and mat2.get_shader_parameter("normal_tex") == nt,
+				tag + "the next level's loader draws the same normal map")
+			AM.clear_parse_cache()
+			var am3 = AM.new()
+			var mesh3: ArrayMesh = am3.hut_meshy_mesh("obj150", "meshy")
+			var mat3: ShaderMaterial = (mesh3.surface_get_material(0) as ShaderMaterial) if mesh3 != null else null
+			check(mat3 != null and mat3.get_shader_parameter("normal_tex") is Texture2D
+				and mat3.get_shader_parameter("normal_tex") != nt,
+				tag + "clear_parse_cache() makes the next loader read the normal map again")
+		# the crest painted on it
+		am.set_crest_look("new")
+		var crest: Texture2D = mat.get_shader_parameter("albedo_tex")
+		if crest != null and crest != tex:
+			var ci := crest.get_image()
+			check(ci.has_mipmaps() and not ci.is_compressed(),
+				tag + "the crest texture: mipmapped, uncompressed (format %d)" % ci.get_format())
+		am.set_crest_look("meshy")
+		# --- a model without a panel (obj013, a tree): same rule
+		var tree: ArrayMesh = am.mesh_for("obj013")
+		var tm: ShaderMaterial = (tree.surface_get_material(0) as ShaderMaterial) if tree != null and tree.get_surface_count() > 0 else null
+		var tt: Texture2D = tm.get_shader_parameter("albedo_tex") if tm != null else null
+		check(tt != null and tt.has_meta(AM.TEX_READY) and tt.get_image().has_mipmaps(),
+			tag + "obj013: the albedo is a finished, mipmapped model texture")
+	AM._tex_compress = was_comp
+	AM.crest_look = was_crest
+	AM.clear_parse_cache()
 
 
 func test_asc_debris() -> void:
