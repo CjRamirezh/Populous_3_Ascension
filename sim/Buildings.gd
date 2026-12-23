@@ -2537,6 +2537,17 @@ func turn(world, tribe_counts := {}) -> Array:
 			_emit("destroyed", g, {"burned": false, "wood": false, "dismantled": true})
 			dead.append(id)
 			continue
+		# The same teardown, FUN_00403860, puts everyone inside out on this path
+		# too (BuildingAttack.prison_teardown: "both the dismantle and the
+		# destroy path"). A tornado hit (Tornado, Hurricane) drops wood without
+		# the accumulator's stage-3 eject, so a hut it brought down - or one
+		# hammered down after it had fallen below stage 3 - vanished with its
+		# lodgers still flagged inside and still on the census: nowhere to be
+		# seen or killed, and the tribe's population never reached 0, so the
+		# level could not be won (issue #6, level 2).
+		if int(g["occupants"]) > 0:
+			_emit("eject", g, {"stunned": false, "n": g["occupants"],
+				"people": eject_all(int(id))})
 		if bool(g.get("scorch_pending", false)):
 			_scorch_footprint(g)
 		# A wood death is FUN_0040b230 + destroy: the accumulator (0x4094a7)

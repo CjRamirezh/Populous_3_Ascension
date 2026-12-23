@@ -897,6 +897,7 @@ func _init() -> void:
 	_run("test_crew_wood_at_door")
 	_run("test_building_wobble")
 	_run("test_housed_mana")
+	_run("test_wood_death_ejects")
 	_run("test_command_mana")
 	_run("test_land_sparkles")
 	_run("test_land_sparkle_stall_window")
@@ -25532,6 +25533,63 @@ func test_housed_mana() -> void:
 			"unregister": b.unregister(502)
 		eq(int(c["flags"]) & Bld.FLAG_IN_BUILDING, 0, "%s clears the flag" % exit)
 		b.unregister(502)
+
+
+# A building that dies of DAMAGE puts its occupants out, as a dismantled one
+# does: both go through the engine's one teardown, FUN_00403860. A tornado hit
+# (Tornado, Hurricane) drops wood without the accumulator's stage-3 eject, so
+# its lodgers stayed inside the damaged hut, and the wood-death sweep erased it
+# with them still flagged inside and still on the census - unseen, unkillable:
+# the owner's population never reached 0 and the level could not be won
+# (issue #6, level 2's green huts). Hammering a hut the tornado had already
+# brought below stage 3 left them the same way.
+func test_wood_death_ejects() -> void:
+	print("\n-- a building that dies of damage puts its occupants out --")
+	const People := preload("res://sim/People.gd")
+	const Person := preload("res://sim/Person.gd")
+	const Bld := preload("res://sim/Buildings.gd")
+	var GameConstants = load("res://sim/GameConstants.gd")
+	var c = GameConstants.new()
+	if not c.load_file():
+		skipped += 1
+		print("  (skip: no constants)")
+		return
+	for how in ["tornado", "tornado then hammered"]:
+		var ppl = People.new()
+		var b = Bld.new(c)
+		b.register(1, "obj145", 64, 64, 0, 1, 3)          # a green hut, 300 wood
+		b.set_capacity(1, 3)
+		var a: Dictionary = ppl.spawn(Person.M_PERSON_BRAVE, 3, 64, 67)
+		var d: Dictionary = ppl.spawn(Person.M_PERSON_WARRIOR, 3, 65, 67)
+		check(b.enter(1, 3, a) and b.enter(1, 3, d), how + ": two go inside")
+		ppl.census_resync()
+		eq(ppl.count(3), 2, how + ": both on the census inside")
+		var events: Array = []
+		var hits := 3 if how == "tornado" else 1
+		for _i in range(hits):                            # 100 wood a hit
+			b.tornado_hit(1, 0)
+			events.append_array(b.turn(PopWorld.new()))
+		if how != "tornado":
+			# followers' blows into the accumulator, a load of wood out per
+			# threshold - from stage 2 now, under the stage-3 eject
+			b.get_building(1)["dmg"] = 0xffff
+			for _t in range(64):
+				events.append_array(b.turn(PopWorld.new()))
+				if b.get_building(1) == null or (b.get_building(1) as Dictionary).is_empty():
+					break
+		var gone: bool = b.get_building(1) == null or (b.get_building(1) as Dictionary).is_empty()
+		check(gone, how + ": the building is gone")
+		var ejected := []
+		for e in events:
+			if String(e.get("kind", "")) == "eject":
+				ejected.append_array(e.get("people", []))
+		check(ejected.has(a) and ejected.has(d), how + ": an eject event hands both lodgers back (%d)" % ejected.size())
+		eq(int(a["flags"]) & Bld.FLAG_IN_BUILDING, 0, how + ": the brave is no longer flagged inside")
+		eq(int(d["flags"]) & Bld.FLAG_IN_BUILDING, 0, how + ": nor the warrior")
+		a["dead"] = true
+		d["dead"] = true
+		ppl.census_resync()
+		eq(ppl.count(3), 0, how + ": once they are killed outside, the tribe's population is 0")
 
 
 func test_spell_range_ring() -> void:
