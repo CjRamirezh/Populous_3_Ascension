@@ -28563,8 +28563,11 @@ func test_ai_game_sim() -> void:
 		# an absence there, not an oversight here.
 		eq(sim.internal(0, 1049), 0, "BURN has no cost constant, so 0")
 		eq(sim.internal(0, 1065), 0, "…nor WRATH_OF_GOD")
-		eq(GameAISim.SPELL_COST_CONSTANT.size(), 15,
-			"fifteen of the seventeen cost symbols map to a constant")
+		# SHIELD sits apart at 1242: the engine reads spell 19's cost (0x48f93b).
+		eq(sim.internal(0, 1242), consts.geti("SPELL_SHIELD", -1),
+			"symbol 1242 is MAGICAL SHIELD's cost")
+		eq(GameAISim.SPELL_COST_CONSTANT.size(), 16,
+			"fifteen of the seventeen 1049..1065 symbols, and 1242")
 
 	# Every unmodelled symbol answers 0 — the engine's own default arm — and
 	# the seam records that it was ASKED, so the holes are visible.
